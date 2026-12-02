@@ -114,6 +114,21 @@ export function WhyChooseSection({ onBookCounseling }: WhyChooseSectionProps) {
     >
       {/* Top Dark Sapphire Educational Stage */}
       <div className="stage-sapphire-dark relative overflow-hidden pb-0 pt-16 text-white sm:pt-20">
+        {/* Left Photorealistic Architectural Clinic Flank (3D Spine, Plant & Stacked Textbooks) */}
+        <img
+          src="/images/env/why-left-studio.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-right pointer-events-none absolute bottom-10 left-0 top-6 hidden w-[210px] select-none object-cover object-left opacity-92 xl:block 2xl:w-[250px]"
+        />
+        {/* Right Photorealistic Architectural Clinic Flank (Luminous Sapphire Globe & Stethoscope) */}
+        <img
+          src="/images/env/why-right-studio.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-left pointer-events-none absolute bottom-10 right-0 top-6 hidden w-[225px] select-none object-cover object-right opacity-92 xl:block 2xl:w-[270px]"
+        />
+
         {/* Ambient Architectural Light Beams */}
         <div
           aria-hidden="true"
@@ -144,7 +159,7 @@ export function WhyChooseSection({ onBookCounseling }: WhyChooseSectionProps) {
           />
 
           {/* 3x3 Grid of 9 Illuminated Sapphire Glass Feature Cards */}
-          <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:max-w-[54rem]">
             {FEATURE_CARDS.map((card) => {
               const Icon = card.icon;
               return (

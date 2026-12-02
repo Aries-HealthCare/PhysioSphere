@@ -99,6 +99,13 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 bottom-12 h-72 w-72 rounded-full bg-[#E2B765]/15 blur-3xl"
       />
+      {/* Bottom-Right Luminous Wireframe Globe Horizon Prop */}
+      <img
+        src="/images/env/mock-right-globe.jpg"
+        alt=""
+        aria-hidden="true"
+        className="env-fade-left pointer-events-none absolute bottom-0 right-0 hidden w-48 select-none object-contain object-right-bottom opacity-85 lg:block xl:w-56"
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <LaurelHeading
@@ -109,18 +116,29 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
           subtitle="Try an exam-style physiotherapy clinical quiz with instant feedback and evidence-based rationales."
         />
 
-        <div className="mt-12 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-          {/* Left Column: Clinical Domain Volumes + 4 Illuminated Feature Badges */}
-          <div className="flex flex-col justify-between gap-6 lg:col-span-4">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+        <div className="mt-12 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+          {/* Far-Left Photorealistic Clinical Lab Studio, Stacked PT Volumes & Luminous 3D Spine */}
+          <div className="hidden lg:col-span-3 lg:block">
+            <div className="relative mx-auto">
+              <img
+                src="/images/env/mock-left-lab.jpg"
+                alt="Physiotherapy clinical anatomy laboratory with luminous 3D spinal column model resting on five core clinical textbooks and stethoscope"
+                className="env-fade-oval w-full select-none object-contain"
+              />
+            </div>
+          </div>
+
+          {/* Center-Left Column: 4 Illuminated Feature Badges + 5 Core Clinical Domains */}
+          <div className="flex flex-col justify-between gap-4 lg:col-span-3">
+            <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-1">
               {LAB_FEATURES.map((feat) => {
                 const Icon = feat.icon;
                 return (
                   <div
                     key={feat.label}
-                    className="glass-sapphire-card flex items-center gap-3.5 rounded-2xl px-4 py-3.5"
+                    className="glass-sapphire-card flex items-center gap-3 rounded-2xl px-3.5 py-3"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E2B765]/55 bg-[#E2B765]/14 text-[#FFE5A0] shadow-[0_0_16px_rgba(226,183,101,0.22)]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E2B765]/55 bg-[#E2B765]/14 text-[#FFE5A0] shadow-[0_0_16px_rgba(226,183,101,0.22)]">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="text-xs font-semibold text-white sm:text-sm">
@@ -132,24 +150,24 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
             </div>
 
             {/* Domain Stack Indicator */}
-            <div className="glass-obsidian rounded-2xl p-4">
-              <div className="text-[11px] font-bold tracking-[0.16em] text-[#FFE5A0] uppercase">
+            <div className="glass-obsidian rounded-2xl p-3.5">
+              <div className="text-[10px] font-bold tracking-[0.16em] text-[#FFE5A0] uppercase">
                 5 Core Clinical Domains
               </div>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-2.5 space-y-1.5">
                 {CLINICAL_DOMAINS.map((dom, idx) => {
                   const isCurrent =
                     phase === "active" && currentQuestion?.domain === dom;
                   return (
                     <li
                       key={dom}
-                      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
+                      className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-all ${
                         isCurrent
                           ? "border-[#38BDF8] bg-[#0284C7]/25 text-white shadow-[0_0_18px_rgba(56,189,248,0.3)]"
                           : "border-[#E2B765]/25 bg-[#071529]/80 text-slate-300"
                       }`}
                     >
-                      <span>{dom}</span>
+                      <span className="truncate">{dom}</span>
                       <span className="font-serif text-[11px] font-bold text-[#FFE5A0]">
                         0{idx + 1}
                       </span>
@@ -161,7 +179,7 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
           </div>
 
           {/* Right Column: Glowing Cyan-Gold Interactive Quiz Console */}
-          <div className="glass-obsidian relative flex flex-col justify-between overflow-hidden rounded-3xl border-[#38BDF8]/45 p-6 shadow-[0_26px_70px_-24px_rgba(0,0,0,0.85),0_0_34px_-12px_rgba(56,189,248,0.32)] sm:p-8 lg:col-span-8">
+          <div className="glass-obsidian relative flex flex-col justify-between overflow-hidden rounded-3xl border-[#38BDF8]/45 p-6 shadow-[0_26px_70px_-24px_rgba(0,0,0,0.85),0_0_34px_-12px_rgba(56,189,248,0.32)] sm:p-8 lg:col-span-6">
             {phase === "intro" && (
               <div className="flex h-full flex-col justify-between">
                 <div>

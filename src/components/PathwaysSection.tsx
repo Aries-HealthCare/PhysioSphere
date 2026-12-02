@@ -96,14 +96,49 @@ export function PathwaysSection({
       id="pathways"
       className="relative overflow-hidden bg-gradient-to-b from-[#F5F7FB] via-[#F8FAFD] to-[#F3F5F9] py-20 text-[#0B172A] sm:py-24"
     >
+      {/* Luxury Top-Left International Licensure Passport & Top-Right Soaring Jet + Sapphire Globe */}
+      <img
+        src="/images/env/pathways-passport.jpg"
+        alt=""
+        aria-hidden="true"
+        className="env-fade-corner-tl pointer-events-none absolute left-0 top-0 hidden w-44 select-none object-contain object-left-top opacity-95 md:block lg:w-56 xl:w-64"
+      />
+      <img
+        src="/images/env/pathways-globe-plane.jpg"
+        alt=""
+        aria-hidden="true"
+        className="env-fade-corner-tr pointer-events-none absolute right-0 top-0 hidden w-48 select-none object-contain object-right-top opacity-95 md:block lg:w-64 xl:w-76"
+      />
+
+      {/* Sweeping Champagne-Gold Silk Ambient Ribbons */}
+      <svg
+        viewBox="0 0 1440 420"
+        fill="none"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-12 w-full opacity-55"
+      >
+        <path
+          d="M-60 220 C260 60, 640 340, 1080 140 C1240 68, 1380 110, 1500 70"
+          stroke="#E2B765"
+          strokeOpacity="0.45"
+          strokeWidth="2"
+        />
+        <path
+          d="M-40 280 C340 160, 760 400, 1480 190"
+          stroke="#38BDF8"
+          strokeOpacity="0.22"
+          strokeWidth="1.5"
+        />
+      </svg>
+
       {/* Subtle Silk Ambient Accents */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-200/35 blur-3xl"
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-200/30 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#E5C16C]/18 blur-3xl"
+        className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#E5C16C]/16 blur-3xl"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

@@ -89,16 +89,31 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="hero-atmosphere relative overflow-hidden border-b border-[#E2B765]/25 pb-14 pt-24 text-white sm:pb-18 sm:pt-28 lg:pt-30"
+      className="hero-atmosphere relative overflow-hidden border-b border-[#E2B765]/30 pb-28 pt-24 text-white sm:pb-34 sm:pt-28 lg:pb-38 lg:pt-30"
     >
-      {/* Subtle Architectural Floor Reflection Sheen */}
-      <div
+      {/* Far-Left Architectural Studio Prop (Anatomical Model, Greenery & Brass Wire Globe) */}
+      <img
+        src="/images/env/hero-left-studio.jpg"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#030914] via-[#0B203D]/35 to-transparent"
+        className="env-fade-right pointer-events-none absolute bottom-20 left-0 top-12 hidden w-[86px] select-none object-cover object-left opacity-90 xl:block 2xl:w-[104px]"
       />
+
+      {/* Reflective Gold-Veined Dark Marble Foreground Desk with Licensure Book & Stethoscope */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#E2B765]/65 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 select-none overflow-hidden sm:h-40"
+      >
+        <img
+          src="/images/env/hero-marble-desk.jpg"
+          alt=""
+          className="h-full w-full object-cover object-bottom opacity-95"
+        />
+        <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#060D1A] via-[#060D1A]/75 to-transparent" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-gradient-to-r from-transparent via-[#E2B765]/75 to-transparent"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

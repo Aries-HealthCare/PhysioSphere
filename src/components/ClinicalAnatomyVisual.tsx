@@ -31,6 +31,26 @@ export function ClinicalAnatomyVisual({ domain }: ClinicalAnatomyVisualProps) {
     );
   }
 
+  // Musculoskeletal uses our photorealistic glowing 3D knee joint visual
+  if (lower.includes("musculoskeletal")) {
+    return (
+      <div className="relative overflow-hidden rounded-2xl border border-[#38BDF8]/35 bg-[#040C1A] shadow-[0_14px_34px_rgba(0,0,0,0.7)]">
+        <img
+          src="/images/mock-test-knee.jpg"
+          alt="3D anatomical translucent blue knee joint with illuminated articular structures"
+          className="aspect-[4/3] w-full object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10"
+        />
+        <div className="absolute bottom-2.5 left-2.5 rounded-full border border-[#E2B765]/50 bg-[#050D1A]/85 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#FFE5A0] uppercase backdrop-blur-md">
+          Musculoskeletal
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#38BDF8]/35 bg-gradient-to-b from-[#071A34] via-[#051024] to-[#030A17] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.7)]">
       <div

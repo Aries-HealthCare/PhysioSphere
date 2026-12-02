@@ -18,7 +18,6 @@ import { FAQS } from "@/data/faqs";
 import {
   GoldWaveDivider,
   LaurelHeading,
-  SculpturalGlobeAndBooks,
 } from "@/components/LuxuryPrimitives";
 
 const FAQ_ICONS = [Target, Scale, Users, Laptop, BookOpen, Calendar] as const;
@@ -38,7 +37,15 @@ export function FaqSection() {
     <section id="faq" className="relative overflow-hidden bg-white">
       {/* Dark Luxury Architectural FAQ Stage */}
       <div className="stage-sapphire-dark relative overflow-hidden pt-16 text-white sm:pt-20">
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+        {/* Far-Right Warm Academic Bookshelf & Indoor Greenery Flank */}
+        <img
+          src="/images/env/faq-right-studio.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-left pointer-events-none absolute bottom-12 right-0 top-8 hidden w-[112px] select-none object-cover object-right opacity-90 xl:block 2xl:w-[138px]"
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
           <LaurelHeading
             prefix="Frequently Asked"
             highlight="Questions"
@@ -51,16 +58,13 @@ export function FaqSection() {
             </span>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Left Decorative 3D Globe & Stacked Academic Books */}
-            <div className="hidden lg:col-span-4 lg:block">
-              <SculpturalGlobeAndBooks
-                bookLabels={[
-                  "Licensing",
-                  "Exam Preparation",
-                  "Clinical Readiness",
-                  "International Practice",
-                ]}
+          <div className="mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            {/* Left Photorealistic 3D Sapphire Globe Atop Stacked Hardcover Books & Stethoscope */}
+            <div className="hidden lg:col-span-4 lg:flex lg:justify-center">
+              <img
+                src="/images/env/faq-globe-books.jpg"
+                alt="Illuminated 3D sapphire and gold globe resting on four leather-bound physiotherapy licensure textbooks and a silver stethoscope"
+                className="env-fade-oval w-full max-w-[320px] select-none object-contain"
               />
             </div>
 

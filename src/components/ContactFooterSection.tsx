@@ -30,7 +30,6 @@ import {
   formatConsultationMessage,
 } from "@/lib/contact";
 import { BrandMark } from "@/components/BrandMark";
-import { SculpturalGlobeAndBooks } from "@/components/LuxuryPrimitives";
 
 const QUALIFICATIONS = [
   "BPT Graduate",
@@ -136,6 +135,13 @@ export function ContactFooterSection({
         id="contact"
         className="stage-sapphire-dark relative overflow-hidden border-t border-[#E2B765]/30 pb-14 pt-20 text-white sm:pb-18 sm:pt-24"
       >
+        {/* Far-Right Warm Sunlit Architectural Office & Plant Flank */}
+        <img
+          src="/images/env/contact-right-studio.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-left pointer-events-none absolute right-0 top-10 hidden h-[440px] w-[96px] select-none object-cover object-right opacity-85 xl:block"
+        />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFE5A0]/70 to-transparent"
@@ -163,17 +169,13 @@ export function ContactFooterSection({
                 out your fastest path to international licensure.
               </p>
 
-              {/* Sculptural Globe + Books alongside the 4 Contact Channel Cards */}
-              <div className="mt-7 grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
-                <div className="hidden sm:col-span-5 sm:block">
-                  <SculpturalGlobeAndBooks
-                    showAircraft
-                    bookLabels={[
-                      "Licensure",
-                      "Exam Prep",
-                      "Clinical Readiness",
-                      "Global Practice",
-                    ]}
+              {/* Photorealistic 3D Globe, Soaring Aircraft & Stacked Books alongside the 4 Contact Cards */}
+              <div className="mt-7 grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
+                <div className="hidden sm:col-span-5 sm:flex sm:justify-center">
+                  <img
+                    src="/images/env/contact-globe-jet.jpg"
+                    alt="Luminous 3D sapphire globe with ascending passenger aircraft, four leather-bound licensure textbooks, and stethoscope"
+                    className="env-fade-oval w-full max-w-[260px] select-none object-contain"
                   />
                 </div>
 

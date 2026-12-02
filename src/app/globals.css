@@ -262,6 +262,40 @@ body {
   animation: pulse-halo 3.6s ease-in-out infinite;
 }
 
+/* Seamless multi-axis alpha-feathered masks for architectural environment layers */
+.env-fade-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 52%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, #000 52%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+.env-fade-left {
+  -webkit-mask-image: linear-gradient(270deg, #000 52%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(270deg, #000 52%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+.env-fade-oval {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+.env-fade-corner-tl {
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 15% 15%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 15% 15%, #000 60%, transparent 100%);
+}
+.env-fade-corner-tr {
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 85% 15%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 85% 15%, #000 60%, transparent 100%);
+}
+
 /* =========================================================
    3D STANDING HARDCOVER BOOKS & GOLD PEDESTALS
    ========================================================= */

@@ -89,6 +89,40 @@ export function FounderSection() {
     >
       {/* Top Cinematic Midnight Sapphire Founder Stage */}
       <div className="stage-sapphire-dark relative overflow-hidden text-white">
+        {/* Far-Left Subtle Illuminated Anatomical Spine Prop */}
+        <img
+          src="/images/env/founder-spine-edge.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-right pointer-events-none absolute left-0 top-6 hidden h-[340px] w-14 select-none object-cover object-left opacity-80 xl:block"
+        />
+        {/* Warm Backlit Academic Library Bookshelf & Antique Brass Globe Bokeh Backdrop */}
+        <img
+          src="/images/env/founder-bookshelf-bokeh.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-oval pointer-events-none absolute left-[35%] top-4 hidden h-[380px] w-36 select-none object-cover opacity-75 lg:block"
+        />
+        {/* Sweeping Champagne-Gold Architectural Light Ribbon */}
+        <svg
+          viewBox="0 0 1440 260"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 w-full opacity-55"
+        >
+          <path
+            d="M720 10 C1020 35, 1260 110, 1480 40"
+            stroke="#E2B765"
+            strokeOpacity="0.6"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M840 0 C1100 50, 1300 95, 1480 12"
+            stroke="#FFE5A0"
+            strokeOpacity="0.35"
+            strokeWidth="1.2"
+          />
+        </svg>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#E2B765]/15 blur-3xl"
@@ -98,7 +132,7 @@ export function FounderSection() {
           className="pointer-events-none absolute bottom-0 left-1/4 h-72 w-72 rounded-full bg-[#38BDF8]/16 blur-3xl"
         />
 
-        <div className="mx-auto max-w-7xl px-4 pb-18 pt-16 sm:px-6 sm:pb-22 sm:pt-20 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-18 pt-16 sm:px-6 sm:pb-22 sm:pt-20 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Left: Approved Studio Founder Portrait (Preserving Exact Identity) */}
             <div className="relative lg:col-span-5">

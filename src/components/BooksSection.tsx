@@ -69,7 +69,22 @@ export function BooksSection() {
     >
       {/* Dark Luxury Showroom Stage */}
       <div className="stage-sapphire-dark relative overflow-hidden pt-16 text-white sm:pt-20">
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+        {/* Left Library Showroom Flank (Backlit Bookshelves, Plant, Hardcover Stack & Stethoscope) */}
+        <img
+          src="/images/env/books-left-studio.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-right pointer-events-none absolute bottom-12 left-0 top-6 hidden w-[118px] select-none object-cover object-left opacity-90 xl:block 2xl:w-[148px]"
+        />
+        {/* Right Library Showroom Flank (Backlit Bookshelves & Luminous Sapphire Globe on Brass Stand) */}
+        <img
+          src="/images/env/books-right-studio.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-left pointer-events-none absolute bottom-12 right-0 top-6 hidden w-[130px] select-none object-cover object-right opacity-90 xl:block 2xl:w-[162px]"
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
           <LaurelHeading
             showBookCrest
             prefix="Published Books by"

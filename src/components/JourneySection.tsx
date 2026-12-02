@@ -121,6 +121,21 @@ export function JourneySection({
     >
       {/* Top Cinematic Sapphire Registration Journey Stage */}
       <div className="stage-sapphire-dark relative overflow-hidden pt-16 text-white sm:pt-20">
+        {/* Left Photorealistic Global Licensure Passport, Luminous Globe & Stethoscope Flank */}
+        <img
+          src="/images/env/journey-left-props.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-right pointer-events-none absolute bottom-12 left-0 top-10 hidden w-[235px] select-none object-contain object-left-bottom opacity-95 xl:block 2xl:w-[275px]"
+        />
+        {/* Right Photorealistic Golden World Landmarks Skyline & Soaring Jet Flank */}
+        <img
+          src="/images/env/journey-right-skyline.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-left pointer-events-none absolute bottom-12 right-0 top-6 hidden w-[240px] select-none object-contain object-right-bottom opacity-95 xl:block 2xl:w-[285px]"
+        />
+
         {/* Decorative Ascending Jet Trail SVG */}
         <svg
           viewBox="0 0 1200 180"
@@ -190,7 +205,7 @@ export function JourneySection({
           </div>
 
           {/* Illuminated 5-Step Gold-Bordered Timeline Box */}
-          <div className="relative mx-auto mt-10 max-w-6xl">
+          <div className="relative mx-auto mt-10 max-w-4xl">
             <div className="mb-[-18px] flex justify-center relative z-20">
               <span className="btn-gold pointer-events-none inline-flex items-center rounded-full px-6 py-2 text-xs font-bold tracking-wide sm:text-sm">
                 The Registration Pathway in 5 Simple Steps
