@@ -10,6 +10,8 @@ export const CONTACT = {
   instagramUrl: "https://www.instagram.com/Physiospherein",
   instagramHandle: "@Physiospherein",
   websiteUrl: "https://physiosphere.in",
+  designerName: "Aries HealthCare International Pvt Ltd",
+  designerWhatsappNumber: "919372681410",
 } as const;
 
 export interface ConsultationInput {
@@ -25,6 +27,16 @@ export function buildWhatsAppUrl(message: string): string {
     return `https://wa.me/${CONTACT.whatsappNumber}`;
   }
   return `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(clean)}`;
+}
+
+export function buildDesignerWhatsAppUrl(
+  message = "Hello Aries HealthCare International Pvt Ltd, I visited PhysioSphere and would like to connect."
+): string {
+  const clean = message.trim();
+  if (!clean) {
+    return `https://wa.me/${CONTACT.designerWhatsappNumber}`;
+  }
+  return `https://wa.me/${CONTACT.designerWhatsappNumber}?text=${encodeURIComponent(clean)}`;
 }
 
 export function buildMailtoUrl(subject: string, body: string): string {

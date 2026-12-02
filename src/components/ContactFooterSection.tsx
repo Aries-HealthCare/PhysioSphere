@@ -25,6 +25,7 @@ import {
 import { PATHWAYS } from "@/data/pathways";
 import {
   CONTACT,
+  buildDesignerWhatsAppUrl,
   buildMailtoUrl,
   buildWhatsAppUrl,
   formatConsultationMessage,
@@ -61,7 +62,7 @@ export function ContactFooterSection({
   const [message, setMessage] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
-  const [showFloatingWa, setShowFloatingWa] = useState(false);
+  const [showFloatingWa, setShowFloatingWa] = useState(true);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -69,11 +70,7 @@ export function ContactFooterSection({
   }, [defaultPathwayId]);
 
   useEffect(() => {
-    const onScroll = () => {
-      setShowFloatingWa(window.scrollY > 560);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    setShowFloatingWa(true);
   }, []);
 
   useEffect(() => {
@@ -584,9 +581,15 @@ export function ContactFooterSection({
             />
             <p className="text-center font-serif text-xs tracking-wide text-slate-300 sm:text-sm">
               Design By{" "}
-              <span className="text-gold-shine font-semibold italic">
-                Aries HealthCare International Pvt Ltd
-              </span>
+              <a
+                href={buildDesignerWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Contact Aries HealthCare International Pvt Ltd on WhatsApp"
+                className="text-gold-shine font-semibold italic underline-offset-4 transition-opacity hover:opacity-90 hover:underline"
+              >
+                {CONTACT.designerName}
+              </a>
             </p>
             <span
               aria-hidden="true"
@@ -596,16 +599,16 @@ export function ContactFooterSection({
         </div>
       </footer>
 
-      {/* Floating Emerald WhatsApp Pill (Appears After Scrolling Beyond Hero) */}
+      {/* Fixed Floating Emerald WhatsApp Pill */}
       {showFloatingWa && (
         <a
           href={floatingWaHref}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with PhysioSphere on WhatsApp"
-          className="btn-emerald whatsapp-float-pulse fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold"
+          className="whatsapp-float-btn whatsapp-float-pulse inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="hidden sm:inline">WhatsApp Us</span>
         </a>
       )}

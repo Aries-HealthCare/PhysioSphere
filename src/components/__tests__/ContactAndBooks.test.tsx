@@ -54,5 +54,16 @@ describe("BooksSection, FaqSection, and ContactFooterSection", () => {
     expect(screen.getAllByRole("link", { name: /\+91 97699 40263/i }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByRole("link", { name: /Physiosphereinc@gmail\.com/i }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByRole("link", { name: /@Physiospherein/i }).length).toBeGreaterThanOrEqual(1);
+
+    // Floating WhatsApp Us pill & Aries HealthCare WhatsApp credit link
+    const floatingWa = screen.getByRole("link", { name: /Chat with PhysioSphere on WhatsApp/i });
+    expect(floatingWa.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/919769940263\?text=/);
+
+    const ariesCredit = screen.getByRole("link", {
+      name: /Contact Aries HealthCare International Pvt Ltd on WhatsApp/i,
+    });
+    expect(ariesCredit.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/919372681410\?text=/);
+    expect(ariesCredit.getAttribute("target")).toBe("_blank");
+    expect(ariesCredit.getAttribute("rel")).toContain("noopener");
   });
 });
