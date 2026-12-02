@@ -1,0 +1,534 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Html, Line, OrbitControls } from "@react-three/drei";
+import * as THREE from "three";
+import {
+  ORIGIN_MUMBAI,
+  WORLD_LAND_DOTS,
+  computeGeodesicArcPoints,
+  latLonToVector3,
+} from "@/lib/geo";
+import { GLOBE_HUBS, PATHWAYS, type GlobeHub } from "@/data/pathways";
+
+const GLOBE_RADIUS = 2.02;
+
+interface LicensureGlobeSceneProps {
+  activePathwayId: string;
+  onSelectPathway: (pathwayId: string) => void;
+  reducedMotion: boolean;
+  isTouchDevice: boolean;
+}
+
+const atmosphereVertexShader = `
+  varying vec3 vNormal;
+  varying vec3 vPositionNormal;
+  void main() {
+    vNormal = normalize(normalMatrix * normal);
+    vPositionNormal = normalize((modelViewMatrix * vec4(position, 1.0)).xyz);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const atmosphereFragmentShader = `
+  varying vec3 vNormal;
+  varying vec3 vPositionNormal;
+  void main() {
+    float intensity = pow(0.66 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
+    vec3 cyanGlow = vec3(0.22, 0.78, 0.99);
+    vec3 goldTint = vec3(0.90, 0.76, 0.42);
+    vec3 col = mix(cyanGlow, goldTint, smoothstep(-0.85, -0.25, vNormal.y) * 0.35);
+    gl_FragColor = vec4(col, clamp(intensity * 1.15, 0.0, 0.95));
+  }
+`;
+
+function DotMatrixContinents() {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+
+  const { positions, colors } = useMemo(() => {
+    const pos: [number, number, number][] = [];
+    const cols: THREE.Color[] = [];
+    const cyan = new THREE.Color("#4FD3FF");
+    const paleIce = new THREE.Color("#9AE6FF");
+    const warmGold = new THREE.Color("#F5DF9E");
+
+    for (const [lat, lon] of WORLD_LAND_DOTS) {
+      pos.push(latLonToVector3(lat, lon, GLOBE_RADIUS + 0.015));
+      // Gently warm dots around India/UAE/Europe hubs to evoke the luxury gold-cyan aesthetic
+      const nearIndiaOrUae =
+        Math.hypot(lat - 21, lon - 68) < 22 ||
+        Math.hypot(lat - 50, lon - 5) < 15;
+      if (nearIndiaOrUae) {
+        cols.push(warmGold.clone().lerp(cyan, 0.35));
+      } else {
+        cols.push(cyan.clone().lerp(paleIce, ((lat + 60) % 25) / 40));
+      }
+    }
+    return { positions: pos, colors: cols };
+  }, []);
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    positions.forEach((p, idx) => {
+      dummy.position.set(p[0], p[1], p[2]);
+      dummy.lookAt(0, 0, 0);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(idx, dummy.matrix);
+      mesh.setColorAt(idx, colors[idx]);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [positions, colors]);
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[undefined, undefined, positions.length]}
+    >
+      <circleGeometry args={[0.022, 6]} />
+      <meshBasicMaterial side={THREE.DoubleSide} toneMapped={false} />
+    </instancedMesh>
+  );
+}
+
+function MeridianGrid() {
+  const lines = useMemo(() => {
+    const out: [number, number, number][][] = [];
+    // Latitude rings
+    for (const lat of [-45, -22.5, 0, 22.5, 45, 67.5]) {
+      const pts: [number, number, number][] = [];
+      for (let lon = -180; lon <= 180; lon += 6) {
+        pts.push(latLonToVector3(lat, lon, GLOBE_RADIUS + 0.006));
+      }
+      out.push(pts);
+    }
+    // Longitude meridians
+    for (let lon = -180; lon < 180; lon += 30) {
+      const pts: [number, number, number][] = [];
+      for (let lat = -84; lat <= 84; lat += 6) {
+        pts.push(latLonToVector3(lat, lon, GLOBE_RADIUS + 0.006));
+      }
+      out.push(pts);
+    }
+    return out;
+  }, []);
+
+  return (
+    <group>
+      {lines.map((pts, i) => (
+        <Line
+          key={i}
+          points={pts}
+          color="#38BDF8"
+          lineWidth={0.6}
+          transparent
+          opacity={0.14}
+        />
+      ))}
+    </group>
+  );
+}
+
+function GeodesicArc({
+  hub,
+  isActive,
+  reducedMotion,
+}: {
+  hub: GlobeHub;
+  isActive: boolean;
+  reducedMotion: boolean;
+}) {
+  const pulseRef = useRef<THREE.Mesh>(null);
+  const points = useMemo(
+    () =>
+      computeGeodesicArcPoints(
+        ORIGIN_MUMBAI.lat,
+        ORIGIN_MUMBAI.lon,
+        hub.lat,
+        hub.lon,
+        GLOBE_RADIUS + 0.02,
+        48,
+        isActive ? 0.56 : 0.42
+      ),
+    [hub.lat, hub.lon, isActive]
+  );
+
+  const offset = useMemo(
+    () => Math.abs((hub.lat * 17 + hub.lon * 13) % 100) / 100,
+    [hub.lat, hub.lon]
+  );
+
+  useFrame(({ clock }) => {
+    if (!pulseRef.current) return;
+    if (reducedMotion) {
+      const mid = points[Math.floor(points.length * 0.5)];
+      pulseRef.current.position.set(mid[0], mid[1], mid[2]);
+      return;
+    }
+    const speed = isActive ? 0.34 : 0.18;
+    const t = (clock.getElapsedTime() * speed + offset) % 1;
+    const idx = Math.min(points.length - 1, Math.floor(t * (points.length - 1)));
+    const p = points[idx];
+    pulseRef.current.position.set(p[0], p[1], p[2]);
+  });
+
+  return (
+    <group>
+      <Line
+        points={points}
+        color={isActive ? "#F7E4AD" : "#E5C16C"}
+        lineWidth={isActive ? 2.4 : 1.1}
+        transparent
+        opacity={isActive ? 0.95 : 0.36}
+      />
+      <mesh ref={pulseRef}>
+        <sphereGeometry args={[isActive ? 0.048 : 0.028, 12, 12]} />
+        <meshBasicMaterial
+          color={isActive ? "#FFF4D2" : "#38BDF8"}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function DestinationBeacon({
+  hub,
+  isActive,
+  onSelect,
+  reducedMotion,
+}: {
+  hub: GlobeHub;
+  isActive: boolean;
+  onSelect: () => void;
+  reducedMotion: boolean;
+}) {
+  const ringRef = useRef<THREE.Mesh>(null);
+  const pos = useMemo(
+    () => latLonToVector3(hub.lat, hub.lon, GLOBE_RADIUS + 0.03),
+    [hub.lat, hub.lon]
+  );
+
+  const quaternion = useMemo(() => {
+    const dir = new THREE.Vector3(...pos).normalize();
+    const q = new THREE.Quaternion();
+    q.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+    return q;
+  }, [pos]);
+
+  useFrame(({ clock }) => {
+    if (!ringRef.current || reducedMotion) return;
+    const pulse = 1 + Math.sin(clock.getElapsedTime() * 3.2) * (isActive ? 0.35 : 0.18);
+    ringRef.current.scale.setScalar(pulse);
+  });
+
+  return (
+    <group position={pos} quaternion={quaternion}>
+      <mesh
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect();
+        }}
+        onPointerOver={() => {
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = "auto";
+        }}
+      >
+        <sphereGeometry args={[isActive ? 0.07 : 0.048, 16, 16]} />
+        <meshBasicMaterial
+          color={isActive ? "#FFF2C2" : "#38BDF8"}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh ref={ringRef}>
+        <ringGeometry args={[isActive ? 0.095 : 0.068, isActive ? 0.135 : 0.092, 24]} />
+        <meshBasicMaterial
+          color={isActive ? "#E5C16C" : "#38BDF8"}
+          side={THREE.DoubleSide}
+          transparent
+          opacity={isActive ? 0.92 : 0.55}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function AmbientStardust({ reducedMotion }: { reducedMotion: boolean }) {
+  const pointsRef = useRef<THREE.Points>(null);
+
+  const geometry = useMemo(() => {
+    const count = 160;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = 2.85 + ((i * 73) % 100) * 0.018;
+      const theta = i * 2.399963;
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / count);
+      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = r * Math.cos(phi);
+      positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    return geo;
+  }, []);
+
+  useFrame((_, delta) => {
+    if (pointsRef.current && !reducedMotion) {
+      pointsRef.current.rotation.y += delta * 0.025;
+    }
+  });
+
+  return (
+    <points ref={pointsRef} geometry={geometry}>
+      <pointsMaterial
+        size={0.028}
+        color="#F5DF9E"
+        transparent
+        opacity={0.5}
+        sizeAttenuation
+      />
+    </points>
+  );
+}
+
+function GoldPedestalRings({ reducedMotion }: { reducedMotion: boolean }) {
+  const outerRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    if (outerRef.current && !reducedMotion) {
+      outerRef.current.rotation.z = clock.getElapsedTime() * 0.15;
+    }
+  });
+
+  return (
+    <group position={[0, -2.36, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      {/* Inner luminous gold disc ring */}
+      <mesh>
+        <ringGeometry args={[0.92, 1.18, 64]} />
+        <meshBasicMaterial
+          color="#E5C16C"
+          side={THREE.DoubleSide}
+          transparent
+          opacity={0.42}
+        />
+      </mesh>
+      {/* Crisp bevel metallic torus */}
+      <mesh>
+        <torusGeometry args={[1.22, 0.032, 16, 72]} />
+        <meshStandardMaterial
+          color="#F5DF9E"
+          emissive="#D4A645"
+          emissiveIntensity={0.65}
+          metalness={0.85}
+          roughness={0.22}
+        />
+      </mesh>
+      {/* Outer wide atmospheric gold aura ring */}
+      <mesh ref={outerRef} position={[0, 0, 0.08]}>
+        <torusGeometry args={[1.58, 0.014, 12, 80]} />
+        <meshBasicMaterial color="#E5C16C" transparent opacity={0.55} />
+      </mesh>
+      <mesh position={[0, 0, 0.12]}>
+        <ringGeometry args={[0.45, 1.72, 64]} />
+        <meshBasicMaterial
+          color="#E5C16C"
+          side={THREE.DoubleSide}
+          transparent
+          opacity={0.1}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+export function LicensureGlobeScene({
+  activePathwayId,
+  onSelectPathway,
+  reducedMotion,
+  isTouchDevice,
+}: LicensureGlobeSceneProps) {
+  const globeGroupRef = useRef<THREE.Group>(null);
+  const userDraggingRef = useRef(false);
+  const idleTimerRef = useRef(0);
+
+  const activePathway = useMemo(
+    () => PATHWAYS.find((p) => p.id === activePathwayId) ?? PATHWAYS[0],
+    [activePathwayId]
+  );
+
+  // Target Y rotation so the selected destination hub + Mumbai sit beautifully in front of the viewer
+  const targetRot = useMemo(() => {
+    const focusLon = (activePathway.lon * 0.72 + ORIGIN_MUMBAI.lon * 0.28);
+    const focusLat = activePathway.lat * 0.45;
+    const targetY = -((focusLon + 90) * Math.PI) / 180;
+    const targetX = (focusLat * Math.PI) / 180 * 0.55;
+    return { x: targetX, y: targetY };
+  }, [activePathway.lat, activePathway.lon]);
+
+  const manualFocusRef = useRef(true);
+
+  useEffect(() => {
+    manualFocusRef.current = true;
+    idleTimerRef.current = 0;
+  }, [activePathwayId]);
+
+  const mumbaiPos = useMemo(
+    () => latLonToVector3(ORIGIN_MUMBAI.lat, ORIGIN_MUMBAI.lon, GLOBE_RADIUS + 0.04),
+    []
+  );
+
+  const atmosphereMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: atmosphereVertexShader,
+        fragmentShader: atmosphereFragmentShader,
+        blending: THREE.AdditiveBlending,
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+      }),
+    []
+  );
+
+  useFrame((_, delta) => {
+    const group = globeGroupRef.current;
+    if (!group) return;
+
+    if (userDraggingRef.current) {
+      manualFocusRef.current = false;
+      return;
+    }
+
+    if (manualFocusRef.current) {
+      // Smoothly slerp to the chosen pathway orientation
+      const shortestDeltaY =
+        Math.atan2(
+          Math.sin(targetRot.y - group.rotation.y),
+          Math.cos(targetRot.y - group.rotation.y)
+        );
+      group.rotation.y += shortestDeltaY * Math.min(1, delta * 3.4);
+      group.rotation.x += (targetRot.x - group.rotation.x) * Math.min(1, delta * 3.4);
+
+      if (
+        Math.abs(shortestDeltaY) < 0.015 &&
+        Math.abs(targetRot.x - group.rotation.x) < 0.015
+      ) {
+        idleTimerRef.current += delta;
+        if (idleTimerRef.current > 3.2 && !reducedMotion) {
+          manualFocusRef.current = false;
+        }
+      }
+    } else if (!reducedMotion) {
+      group.rotation.y += delta * 0.11;
+    }
+  });
+
+  return (
+    <>
+      <ambientLight intensity={0.7} color="#cfe8ff" />
+      <directionalLight position={[5, 4, 6]} intensity={1.8} color="#f8e6ba" />
+      <pointLight position={[-5, 3, -3]} intensity={1.4} color="#38BDF8" />
+      <pointLight position={[0, -3.5, 2]} intensity={1.1} color="#E5C16C" />
+
+      <group position={[0, 0.14, 0]}>
+        <group
+          ref={globeGroupRef}
+          rotation={[0.22, -((62 + 90) * Math.PI) / 180, 0]}
+        >
+          {/* Obsidian-Sapphire Core Sphere */}
+          <mesh>
+            <sphereGeometry args={[GLOBE_RADIUS, 64, 64]} />
+            <meshPhysicalMaterial
+              color="#071934"
+              emissive="#041127"
+              emissiveIntensity={0.65}
+              roughness={0.34}
+              metalness={0.45}
+              clearcoat={0.75}
+              clearcoatRoughness={0.22}
+            />
+          </mesh>
+
+          <MeridianGrid />
+          <DotMatrixContinents />
+
+          {/* Mumbai Origin Hub Beacon & Glass Pill */}
+          <group position={mumbaiPos}>
+            <mesh>
+              <sphereGeometry args={[0.075, 16, 16]} />
+              <meshBasicMaterial color="#FFF4CC" toneMapped={false} />
+            </mesh>
+            <Html
+              position={[0.14, -0.16, 0.08]}
+              center
+              distanceFactor={7.5}
+              style={{ pointerEvents: "none" }}
+            >
+              <div className="whitespace-nowrap rounded-full border border-[#E5C16C]/70 bg-[#050D1A]/85 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#F5DF9E] shadow-lg backdrop-blur-md">
+                Mumbai
+              </div>
+            </Html>
+          </group>
+
+          {/* 7 Regional Beacons & Geodesic Flight Arcs serving all 9 pathways */}
+          {GLOBE_HUBS.map((hub) => {
+            const isActive = hub.hubId === activePathway.hubId;
+            return (
+              <React.Fragment key={hub.hubId}>
+                <GeodesicArc
+                  hub={hub}
+                  isActive={isActive}
+                  reducedMotion={reducedMotion}
+                />
+                <DestinationBeacon
+                  hub={hub}
+                  isActive={isActive}
+                  reducedMotion={reducedMotion}
+                  onSelect={() => onSelectPathway(hub.pathwayIds[0])}
+                />
+              </React.Fragment>
+            );
+          })}
+        </group>
+
+        {/* Fresnel Atmosphere Rim Halo */}
+        <mesh material={atmosphereMaterial}>
+          <sphereGeometry args={[GLOBE_RADIUS + 0.34, 64, 64]} />
+        </mesh>
+
+        {/* Whisper-thin Tilted Champagne-Gold Orbital Ring */}
+        <mesh rotation={[Math.PI / 2.45, 0.35, -0.22]}>
+          <torusGeometry args={[GLOBE_RADIUS + 0.56, 0.009, 12, 120]} />
+          <meshBasicMaterial color="#E5C16C" transparent opacity={0.48} />
+        </mesh>
+
+        <GoldPedestalRings reducedMotion={reducedMotion} />
+        <AmbientStardust reducedMotion={reducedMotion} />
+      </group>
+
+      {!isTouchDevice && (
+        <OrbitControls
+          enableZoom={false}
+          enablePan={false}
+          enableDamping
+          dampingFactor={0.07}
+          rotateSpeed={0.55}
+          minPolarAngle={Math.PI * 0.25}
+          maxPolarAngle={Math.PI * 0.78}
+          onStart={() => {
+            userDraggingRef.current = true;
+          }}
+          onEnd={() => {
+            userDraggingRef.current = false;
+          }}
+        />
+      )}
+    </>
+  );
+}
