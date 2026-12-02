@@ -31,7 +31,10 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
 
   const handleSelectOption = (optionIndex: number) => {
     if (!currentQuestion || isAnswered) return;
-    setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionIndex }));
+    setAnswers((prev) => {
+      if (prev[currentQuestion.id] !== undefined) return prev;
+      return { ...prev, [currentQuestion.id]: optionIndex };
+    });
   };
 
   const handleNext = () => {
@@ -54,27 +57,27 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
   return (
     <div
       id="mock-test"
-      className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E5C16C]/30 bg-gradient-to-br from-[#061224] via-[#091A34] to-[#050D1A] p-6 text-white shadow-[0_24px_60px_-24px_rgba(5,13,26,0.75)] sm:p-8"
+      className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#E5C16C]/30 bg-gradient-to-br from-[#061326] via-[#081C36] to-[#040D1B] p-6 text-white shadow-[0_26px_65px_-24px_rgba(5,13,26,0.72)] sm:p-8"
     >
-      {/* Subtle Ambient Glow */}
+      {/* Subtle Ambient Blue & Gold Curves */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#38BDF8]/15 blur-3xl"
+        className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#38BDF8]/16 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 left-8 h-44 w-44 rounded-full bg-[#E5C16C]/12 blur-3xl"
+        className="pointer-events-none absolute -bottom-20 right-10 h-52 w-52 rounded-full bg-[#E5C16C]/15 blur-3xl"
       />
 
       {phase === "intro" && (
         <div className="relative z-10 flex h-full flex-col justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-[#7DD3FC] uppercase">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E5C16C]/50 bg-[#0A1E3A]/85 px-3.5 py-1 text-[11px] font-semibold tracking-[0.15em] text-[#F5DF9E] uppercase">
+              <Sparkles className="h-3.5 w-3.5 text-[#E5C16C]" aria-hidden="true" />
               <span>Interactive Clinical Preview</span>
             </div>
 
-            <h2 className="mt-4 font-serif text-2xl font-bold text-white sm:text-3xl">
+            <h2 className="mt-4 font-serif text-3xl font-bold text-white sm:text-[2.1rem]">
               Sample Mock Test Lab
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
@@ -83,85 +86,56 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
               evidence-based rationales included.
             </p>
 
-            {/* Glowing Clinical Visual + Highlights */}
+            {/* Photorealistic 3D Glowing Anatomical Spine Visual + Checkmarks */}
             <div className="mt-6 grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
-              <div className="relative flex items-center justify-center rounded-2xl border border-[#38BDF8]/25 bg-[#050D1A]/70 p-4 sm:col-span-5">
-                <svg
-                  viewBox="0 0 120 140"
-                  className="h-32 w-28 drop-shadow-[0_0_18px_rgba(56,189,248,0.45)]"
+              <div className="relative overflow-hidden rounded-2xl border border-[#38BDF8]/30 bg-[#040C1A] shadow-[0_12px_32px_rgba(0,0,0,0.65)] sm:col-span-6">
+                <img
+                  src="/images/mock-test-spine.jpg"
+                  alt="3D translucent anatomical human back and luminous gold spinal column visualization"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                <div
                   aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="neuro-spine" x1="0" y1="0" x2="0" y2="140">
-                      <stop offset="0%" stopColor="#7DD3FC" />
-                      <stop offset="55%" stopColor="#38BDF8" />
-                      <stop offset="100%" stopColor="#E5C16C" />
-                    </linearGradient>
-                  </defs>
-                  {/* Stylized glowing spine & neuro pathway motif */}
-                  <circle cx="60" cy="24" r="14" stroke="url(#neuro-spine)" strokeWidth="1.6" fill="#38BDF8" fillOpacity="0.12" />
-                  <path d="M60 38 V126" stroke="url(#neuro-spine)" strokeWidth="2.4" strokeDasharray="4 4" />
-                  {[48, 62, 76, 90, 104, 118].map((y, idx) => (
-                    <g key={y}>
-                      <rect
-                        x={48 - (idx % 2) * 2}
-                        y={y - 3}
-                        width={24 + (idx % 2) * 4}
-                        height="6"
-                        rx="3"
-                        fill="#38BDF8"
-                        fillOpacity={0.28 + idx * 0.08}
-                        stroke="#7DD3FC"
-                        strokeOpacity="0.7"
-                        strokeWidth="0.9"
-                      />
-                      <path
-                        d={`M${48 - (idx % 2) * 2} ${y} C30 ${y + 4}, 24 ${y + 10}, 18 ${y + 12}`}
-                        stroke="#38BDF8"
-                        strokeOpacity="0.35"
-                        strokeWidth="1"
-                        fill="none"
-                      />
-                      <path
-                        d={`M${72 + (idx % 2) * 2} ${y} C90 ${y + 4}, 96 ${y + 10}, 102 ${y + 12}`}
-                        stroke="#E5C16C"
-                        strokeOpacity="0.4"
-                        strokeWidth="1"
-                        fill="none"
-                      />
-                    </g>
-                  ))}
-                  <circle cx="60" cy="76" r="5" fill="#F5DF9E" />
-                </svg>
+                  className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10"
+                />
               </div>
 
-              <ul className="space-y-3 text-sm text-slate-200 sm:col-span-7">
+              <ul className="space-y-3.5 text-sm text-slate-200 sm:col-span-6">
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" aria-hidden="true" />
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]"
+                    aria-hidden="true"
+                  />
                   <span>Exam-style clinical vignettes across 5 core domains</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" aria-hidden="true" />
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]"
+                    aria-hidden="true"
+                  />
                   <span>MSK, Neurology, Red Flags, Cardiopulmonary &amp; Gait</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E5C16C]" aria-hidden="true" />
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#E5C16C]"
+                    aria-hidden="true"
+                  />
                   <span>Instant clinical rationale &amp; readiness score</span>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5C16C]/25 pt-5">
             <button
               type="button"
               onClick={handleStartOrReset}
-              className="btn-cerulean inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+              className="btn-gold inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
             >
               <span>Start Mock Test</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-300/85">
               No sign-up required • ~2 mins
             </span>
           </div>
@@ -181,7 +155,6 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
               </span>
             </div>
 
-            {/* Progress Bar */}
             <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#E5C16C] transition-all duration-300"
@@ -244,16 +217,17 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
               })}
             </div>
 
-            {isAnswered && (
-              <div
-                data-testid="mock-rationale"
-                aria-live="polite"
-                className="mt-4 rounded-xl border border-[#38BDF8]/30 bg-[#0B2340]/80 p-3.5 text-xs leading-relaxed text-slate-200 sm:text-sm"
-              >
-                <strong className="text-[#7DD3FC]">Clinical Rationale: </strong>
-                {currentQuestion.rationale}
-              </div>
-            )}
+            <div aria-live="polite">
+              {isAnswered && (
+                <div
+                  data-testid="mock-rationale"
+                  className="mt-4 rounded-xl border border-[#38BDF8]/30 bg-[#0B2340]/85 p-3.5 text-xs leading-relaxed text-slate-200 sm:text-sm"
+                >
+                  <strong className="text-[#7DD3FC]">Clinical Rationale: </strong>
+                  {currentQuestion.rationale}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">

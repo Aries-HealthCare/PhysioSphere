@@ -7,6 +7,7 @@ import {
   Award,
   Calendar,
   Globe2,
+  GraduationCap,
   MessageCircle,
   Sparkles,
   Users,
@@ -22,7 +23,7 @@ const DynamicGlobeCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <GlobeFallback activePathwayId="dha" onSelectPathway={() => {}} />
+      <GlobeFallback activePathwayId="hcpc" onSelectPathway={() => {}} />
     ),
   }
 );
@@ -35,9 +36,9 @@ export interface HeroSectionProps {
 }
 
 const AUTHORITY_STATS = [
-  { icon: Calendar, value: "Est. 2012", label: "14+ Yrs Mentorship" },
-  { icon: Users, value: "1,500+", label: "Physios Guided" },
-  { icon: Award, value: "95%", label: "Licensing Success" },
+  { icon: Calendar, value: "Est. 2012", label: "PhysioSphere" },
+  { icon: Users, value: "1,500+", label: "Physiotherapists Guided" },
+  { icon: Award, value: "95%", label: "Licensing & Exam Success" },
   { icon: Globe2, value: "9", label: "Global Pathways" },
 ] as const;
 
@@ -55,25 +56,22 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="hero-atmosphere relative overflow-hidden border-b border-[#E5C16C]/15 pb-12 pt-8 text-white sm:pb-16 sm:pt-12 lg:pt-14"
+      className="hero-atmosphere relative -mt-22 overflow-hidden border-b border-[#E5C16C]/20 pb-12 pt-26 text-white sm:pb-16 sm:pt-28 lg:pt-30"
     >
-      {/* Subtle Architectural Gold Top Hairline Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E5C16C]/45 to-transparent"
-      />
-
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* 3-Column Editorial + 3D Globe + Country Flag Rail */}
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-5">
           {/* Left Editorial Column */}
           <div className="text-center lg:col-span-5 lg:text-left">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E5C16C]/40 bg-[#0D1B30]/75 px-4 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-[#F5DF9E] uppercase shadow-[0_0_24px_rgba(229,193,108,0.12)]">
-              <Sparkles className="h-3.5 w-3.5 text-[#E5C16C]" aria-hidden="true" />
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E5C16C]/50 bg-[#0B192E]/80 px-4 py-1.5 text-[11px] font-semibold tracking-[0.15em] text-[#F5DF9E] uppercase shadow-[0_0_28px_rgba(229,193,108,0.16)]">
+              <Sparkles
+                className="h-3.5 w-3.5 text-[#E5C16C]"
+                aria-hidden="true"
+              />
               <span>Est. 2012 • 95% Licensing &amp; Exam Success Rate</span>
             </div>
 
-            <h1 className="font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
+            <h1 className="font-serif text-4xl font-semibold leading-[1.07] tracking-tight text-white sm:text-5xl lg:text-[3.45rem]">
               Clear Your Global Physiotherapy License —{" "}
               <span className="text-gold-gradient italic font-semibold">
                 First Attempt.
@@ -81,19 +79,21 @@ export function HeroSection({
             </h1>
 
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
-              Trusted by <strong className="font-semibold text-white">1,500+ physiotherapists</strong>{" "}
-              worldwide. One-to-one exam coaching, registration guidance, and
-              end-to-end international career mentorship by{" "}
-              <span className="text-[#F5DF9E]">Dr. Khyati M. Shah</span>.
+              Trusted exam coaching, registration guidance, and international
+              career mentorship by{" "}
+              <strong className="font-semibold text-white">
+                Dr. Khyati M. Shah.
+              </strong>
             </p>
 
-            {/* Dual High-Contrast CTAs */}
+            {/* Dual High-Contrast Glass CTAs */}
             <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
               <button
                 type="button"
                 onClick={onStartMockTest}
-                className="btn-cerulean inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3.5 text-sm font-semibold"
+                className="btn-cerulean inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-3.5 text-sm font-semibold"
               >
+                <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Try Sample Mock Test</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
@@ -102,7 +102,7 @@ export function HeroSection({
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-emerald inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3.5 text-sm font-semibold"
+                className="btn-emerald inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-3.5 text-sm font-semibold"
               >
                 <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>WhatsApp Counseling</span>
@@ -116,12 +116,12 @@ export function HeroSection({
               activePathwayId={activePathwayId}
               onSelectPathway={onSelectPathway}
             />
-            <p className="mt-3 hidden text-center text-xs tracking-wide text-slate-400 md:block">
-              Drag globe or click any country beacon to explore your licensure route
+            <p className="mt-1 hidden text-center text-xs tracking-wide text-slate-400 md:block">
+              Drag globe or click any country beacon to explore your route
             </p>
           </div>
 
-          {/* Right Vertical 9-Country Glass Selector Rail (Desktop) / Compact Pill Grid (Mobile) */}
+          {/* Right Vertical 9-Country Glass Selector Rail */}
           <div className="lg:col-span-2">
             <div
               role="group"
@@ -136,10 +136,10 @@ export function HeroSection({
                     type="button"
                     onClick={() => onSelectPathway(pathway.id)}
                     aria-pressed={isActive}
-                    className={`group flex cursor-pointer items-center gap-2.5 rounded-full border px-3 py-2 text-left text-xs font-semibold transition-all duration-200 sm:text-sm ${
+                    className={`group flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-2 text-left text-xs font-semibold transition-all duration-200 sm:gap-2.5 sm:px-3 sm:text-sm ${
                       isActive
-                        ? "border-[#38BDF8] bg-gradient-to-r from-[#0B63A8]/80 to-[#0C264A]/90 text-white shadow-[0_0_20px_rgba(56,189,248,0.35)]"
-                        : "border-white/12 bg-[#0B182C]/75 text-slate-200 hover:border-[#E5C16C]/50 hover:bg-[#10223E]/90 hover:text-white"
+                        ? "border-[#38BDF8] bg-gradient-to-r from-[#0B63A8]/85 to-[#0C264A]/95 text-white shadow-[0_0_24px_rgba(56,189,248,0.45)]"
+                        : "border-white/15 bg-[#0A182D]/78 text-slate-200 hover:border-[#E5C16C]/55 hover:bg-[#10223E]/90 hover:text-white"
                     }`}
                   >
                     <CountryFlag code={pathway.flag} size={20} />
@@ -153,22 +153,22 @@ export function HeroSection({
 
         {/* Bottom Frosted Gold-Bordered Stats Dock + Live Active Pathway Card */}
         <div className="mt-8 grid grid-cols-1 gap-4 lg:mt-10 lg:grid-cols-12">
-          <div className="glass-obsidian grid grid-cols-2 gap-4 rounded-2xl px-5 py-4 sm:grid-cols-4 lg:col-span-8">
+          <div className="glass-obsidian grid grid-cols-2 gap-4 rounded-2xl border-[#E5C16C]/35 px-5 py-4 sm:grid-cols-4 lg:col-span-8">
             {AUTHORITY_STATS.map((stat) => {
               const Icon = stat.icon;
               return (
                 <div
                   key={stat.value}
-                  className="flex items-center gap-3 border-white/10 sm:border-r sm:pr-4 sm:last:border-r-0 sm:last:pr-0"
+                  className="flex items-center gap-3 border-white/12 sm:border-r sm:pr-3 sm:last:border-r-0 sm:last:pr-0"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5C16C]/30 bg-[#E5C16C]/10 text-[#F5DF9E]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5C16C]/35 bg-[#E5C16C]/12 text-[#F5DF9E]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <div className="font-serif text-lg font-bold leading-tight text-white sm:text-xl">
                       {stat.value}
                     </div>
-                    <div className="truncate text-xs text-slate-300/85">
+                    <div className="text-[11px] leading-snug text-slate-300/90">
                       {stat.label}
                     </div>
                   </div>
@@ -183,9 +183,9 @@ export function HeroSection({
             data-testid="active-pathway-snapshot"
             aria-live="polite"
             onClick={() => onExplorePathway(activePathway.id)}
-            className="glass-obsidian group flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left transition-all hover:border-[#E5C16C]/60 hover:bg-[#102342]/85 lg:col-span-4"
+            className="glass-obsidian group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-[#E5C16C]/35 px-5 py-4 text-left transition-all hover:border-[#E5C16C]/70 hover:bg-[#102342]/85 lg:col-span-4"
           >
-            <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex min-w-0 items-center gap-3.5">
               <CountryFlag code={activePathway.flag} size={34} />
               <div className="min-w-0">
                 <div className="truncate font-serif text-base font-semibold text-white sm:text-lg">
@@ -196,7 +196,7 @@ export function HeroSection({
                 </div>
               </div>
             </div>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5C16C]/35 bg-[#E5C16C]/10 text-[#F5DF9E] transition-transform group-hover:translate-x-1">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5C16C]/40 bg-[#E5C16C]/12 text-[#F5DF9E] transition-transform group-hover:translate-x-1">
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </button>

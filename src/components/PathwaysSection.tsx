@@ -4,7 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
+  Compass,
   Globe2,
+  MapPin,
   MessageCircle,
   X,
 } from "lucide-react";
@@ -16,7 +18,6 @@ import {
 } from "@/data/pathways";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { CountryFlag } from "@/components/Flags";
-import { LandmarkSilhouette } from "@/components/Landmarks";
 import { TiltCard } from "@/components/TiltCard";
 
 export interface PathwaysSectionProps {
@@ -85,31 +86,42 @@ export function PathwaysSection({
   return (
     <section
       id="pathways"
-      className="relative bg-[#F4F7FB] py-18 text-[#0B172A] sm:py-22"
+      className="relative overflow-hidden bg-gradient-to-b from-[#F5F7FB] via-[#F8FAFD] to-[#F3F5F9] py-20 text-[#0B172A] sm:py-24"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Gold-Flanked Editorial Serif Heading */}
+      {/* Subtle Silk Ambient Accents */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-200/35 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#E5C16C]/18 blur-3xl"
+      />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Gold-Flanked Eyebrow & Editorial Serif Heading */}
         <div className="mx-auto max-w-3xl text-center">
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex items-center justify-center gap-3.5 text-xs font-bold tracking-[0.2em] text-[#9A6B16] uppercase">
             <span
               aria-hidden="true"
-              className="hidden h-px w-14 bg-gradient-to-r from-transparent to-[#C99A3B] sm:block"
+              className="h-px w-10 bg-gradient-to-r from-transparent to-[#C99A3B]"
             />
-            <h2 className="font-serif text-3xl font-bold tracking-tight text-[#0B172A] sm:text-4xl">
-              Explore Your Global Licensure Pathways
-            </h2>
+            <span>Global Career Pathways</span>
             <span
               aria-hidden="true"
-              className="hidden h-px w-14 bg-gradient-to-l from-transparent to-[#C99A3B] sm:block"
+              className="h-px w-10 bg-gradient-to-l from-transparent to-[#C99A3B]"
             />
           </div>
+          <h2 className="mt-2.5 font-serif text-3xl font-bold tracking-tight text-[#0B172A] sm:text-4xl lg:text-[2.75rem]">
+            Explore Your Global Licensure Pathways
+          </h2>
           <p className="mt-3 text-base text-slate-600 sm:text-lg">
             Choose your target country or exam and get focused 1-to-1 guidance on
             eligibility, registration, and exam preparation.
           </p>
         </div>
 
-        {/* Region Filter Tabs */}
+        {/* Luxury Region Filter Tabs */}
         <div
           role="tablist"
           aria-label="Filter Licensure Pathways by Region"
@@ -124,28 +136,43 @@ export function PathwaysSection({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedRegion(region.key)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all ${
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
                   isSelected
-                    ? "border-[#0B172A] bg-[#0B172A] text-white shadow-md"
-                    : "border-slate-300/80 bg-white text-slate-700 hover:border-[#0B63A8]/50 hover:text-[#0B63A8]"
+                    ? "border-[#E5C16C] bg-gradient-to-r from-[#06142B] to-[#0D2347] text-white shadow-[0_10px_24px_-8px_rgba(6,20,43,0.65)]"
+                    : "border-slate-300/80 bg-white/95 text-slate-700 shadow-sm hover:border-[#C99A3B]/65 hover:text-[#0B172A]"
                 }`}
               >
-                <span>{region.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${
-                    isSelected
-                      ? "bg-[#E5C16C]/25 text-[#F5DF9E]"
-                      : "bg-slate-100 text-slate-600"
-                  }`}
-                >
-                  {region.count}
+                {region.key === "all" ? (
+                  <Globe2
+                    className={`h-3.5 w-3.5 ${
+                      isSelected ? "text-[#F5DF9E]" : "text-[#0B63A8]"
+                    }`}
+                    aria-hidden="true"
+                  />
+                ) : region.key === "middle-east" ? (
+                  <MapPin
+                    className={`h-3.5 w-3.5 ${
+                      isSelected ? "text-[#F5DF9E]" : "text-slate-500"
+                    }`}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Compass
+                    className={`h-3.5 w-3.5 ${
+                      isSelected ? "text-[#F5DF9E]" : "text-slate-500"
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+                <span>
+                  {region.label} ({region.count})
                 </span>
               </button>
             );
           })}
         </div>
 
-        {/* 3-Column Elevated 3D Tilt Pathway Cards */}
+        {/* 3-Column Photorealistic Landmark Luxury Postcard Grid */}
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {visiblePathways.map((pathway) => {
             const isActiveOnGlobe = pathway.id === activePathwayId;
@@ -153,69 +180,79 @@ export function PathwaysSection({
               <TiltCard
                 key={pathway.id}
                 data-testid="pathway-card"
-                glowColor="rgba(14, 132, 198, 0.12)"
-                className={`group flex flex-col justify-between rounded-2xl border bg-white p-6 shadow-[0_14px_34px_-18px_rgba(11,23,42,0.18)] transition-all ${
+                maxTilt={5}
+                glowColor="rgba(229, 193, 108, 0.16)"
+                className={`group relative flex min-h-[218px] flex-col justify-between rounded-2xl border bg-white p-5 shadow-[0_16px_40px_-20px_rgba(11,23,42,0.22)] transition-all ${
                   isActiveOnGlobe
-                    ? "border-[#0B63A8]/60 ring-2 ring-[#0B63A8]/15"
-                    : "border-slate-200/90 hover:border-[#C99A3B]/55"
+                    ? "border-[#C99A3B] ring-2 ring-[#E5C16C]/45"
+                    : "border-[#E5C16C]/50 hover:border-[#C99A3B]"
                 }`}
               >
-                {/* Background Landmark Silhouette */}
-                <LandmarkSilhouette
-                  landmark={pathway.landmark}
-                  className="absolute bottom-2 right-2 h-24 w-32 opacity-75 transition-transform duration-300 group-hover:scale-105"
-                />
+                {/* Full-Color Architectural Landmark Backdrop on Right Half */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
+                >
+                  <img
+                    src={pathway.landmarkImage}
+                    alt=""
+                    className="h-full w-full object-cover object-right transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {/* Smooth White-to-Transparent Horizontal Fade Mask */}
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.95) 45%, rgba(255,255,255,0.72) 60%, rgba(255,255,255,0.1) 80%, rgba(255,255,255,0) 100%)",
+                    }}
+                  />
+                </div>
 
-                <div className="relative z-10">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <CountryFlag
-                        code={pathway.flag}
-                        size={36}
-                        className="ring-slate-200 shadow-sm"
-                      />
-                      <div>
-                        <h3 className="font-serif text-xl font-bold text-[#0B172A]">
-                          {pathway.code}
-                        </h3>
-                        <p className="text-xs font-medium text-slate-500">
-                          {pathway.authority}
-                        </p>
-                      </div>
+                {/* Card Content (Left 66% clearly legible over white fade) */}
+                <div className="relative z-10 max-w-[70%]">
+                  <div className="flex items-start gap-3">
+                    <CountryFlag
+                      code={pathway.flag}
+                      size={38}
+                      className="mt-0.5 ring-2 ring-white shadow-md"
+                    />
+                    <div>
+                      <h3 className="font-serif text-xl font-bold leading-tight text-[#0B172A]">
+                        {pathway.code}
+                      </h3>
+                      <p className="mt-0.5 text-xs font-semibold leading-snug text-slate-700">
+                        {pathway.authority}
+                      </p>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                        pathway.routeType === "Registration Assistance"
-                          ? "bg-[#FDF6E3] text-[#8A5D10] ring-1 ring-[#E5C16C]/50"
-                          : "bg-sky-50 text-[#0B63A8] ring-1 ring-sky-200"
-                      }`}
-                    >
-                      {pathway.routeType}
-                    </span>
                   </div>
 
-                  <p className="mt-4 pr-10 text-sm leading-relaxed text-slate-600">
+                  <p className="mt-3 text-xs leading-relaxed text-slate-600">
                     {pathway.summary}
                   </p>
                 </div>
 
-                <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                {/* Dark Obsidian Gold-Rimmed Pill CTA + 3D Globe Trigger */}
+                <div className="relative z-10 mt-5 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => openModal(pathway)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#0B63A8] transition-colors hover:text-[#084B80]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E5C16C]/70 bg-gradient-to-r from-[#06142B] via-[#0B1E3E] to-[#06142B] px-4 py-2 text-xs font-semibold text-white shadow-md transition-all hover:border-[#F5DF9E] hover:brightness-110"
                   >
                     <span>View Pathway Details</span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight
+                      className="h-3.5 w-3.5 text-[#F5DF9E] transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onFocusOnGlobe(pathway.id)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#0B63A8]/40 hover:bg-sky-50 hover:text-[#0B63A8]"
+                    title={`Focus ${pathway.code} on 3D Globe`}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-300/80 bg-white/90 px-3 py-2 text-[11px] font-semibold text-[#0B172A] backdrop-blur-sm transition-colors hover:border-[#0B63A8] hover:text-[#0B63A8]"
                   >
                     <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>3D Globe</span>
+                    <span>3D</span>
                   </button>
                 </div>
               </TiltCard>
@@ -236,7 +273,7 @@ export function PathwaysSection({
             aria-modal="true"
             aria-labelledby="pathway-modal-title"
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-[#E5C16C]/35 bg-[#071326] p-6 text-white shadow-2xl sm:p-8"
+            className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-[#E5C16C]/40 bg-[#071326] p-6 text-white shadow-2xl sm:p-8"
           >
             <button
               ref={closeBtnRef}
@@ -301,7 +338,7 @@ export function PathwaysSection({
                 type="button"
                 onClick={() => {
                   const id = detailPathway.id;
-                  setDetailPathway(null);
+                  closeModal();
                   onFocusOnGlobe(id);
                 }}
                 className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E5C16C]/45 bg-[#E5C16C]/10 px-5 py-3 text-sm font-semibold text-[#F5DF9E] transition-colors hover:bg-[#E5C16C]/20"

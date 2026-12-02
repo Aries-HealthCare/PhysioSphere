@@ -28,6 +28,7 @@ export interface Pathway {
   regionLabel: string;
   flag: FlagCode;
   landmark: LandmarkKey;
+  landmarkImage: string;
   hubId: "uae" | "usa" | "canada" | "australia" | "uk" | "ireland" | "germany";
   lat: number;
   lon: number;
@@ -48,6 +49,7 @@ export const PATHWAYS: Pathway[] = [
     regionLabel: "Middle East",
     flag: "ae",
     landmark: "dubai",
+    landmarkImage: "/images/landmarks/dubai.jpg",
     hubId: "uae",
     lat: 25.2048,
     lon: 55.2708,
@@ -72,6 +74,7 @@ export const PATHWAYS: Pathway[] = [
     regionLabel: "Middle East",
     flag: "ae",
     landmark: "abudhabi",
+    landmarkImage: "/images/landmarks/abudhabi.jpg",
     hubId: "uae",
     lat: 24.4539,
     lon: 54.3773,
@@ -96,6 +99,7 @@ export const PATHWAYS: Pathway[] = [
     regionLabel: "Middle East",
     flag: "ae",
     landmark: "uae",
+    landmarkImage: "/images/landmarks/uae.jpg",
     hubId: "uae",
     lat: 25.3463,
     lon: 55.4209,
@@ -120,6 +124,7 @@ export const PATHWAYS: Pathway[] = [
     regionLabel: "North America",
     flag: "us",
     landmark: "usa",
+    landmarkImage: "/images/landmarks/usa.jpg",
     hubId: "usa",
     lat: 38.9072,
     lon: -77.0369,
@@ -144,6 +149,7 @@ export const PATHWAYS: Pathway[] = [
     regionLabel: "North America",
     flag: "ca",
     landmark: "canada",
+    landmarkImage: "/images/landmarks/canada.jpg",
     hubId: "canada",
     lat: 43.6532,
     lon: -79.3832,
@@ -168,6 +174,7 @@ export const PATHWAYS: Pathway[] = [
     regionLabel: "Australia",
     flag: "au",
     landmark: "australia",
+    landmarkImage: "/images/landmarks/australia.jpg",
     hubId: "australia",
     lat: -33.8688,
     lon: 151.2093,
@@ -192,6 +199,7 @@ export const PATHWAYS: Pathway[] = [
     regionLabel: "UK & Europe",
     flag: "gb",
     landmark: "uk",
+    landmarkImage: "/images/landmarks/uk.jpg",
     hubId: "uk",
     lat: 51.5074,
     lon: -0.1278,
@@ -216,6 +224,7 @@ export const PATHWAYS: Pathway[] = [
     regionLabel: "UK & Europe",
     flag: "ie",
     landmark: "ireland",
+    landmarkImage: "/images/landmarks/ireland.jpg",
     hubId: "ireland",
     lat: 53.3498,
     lon: -6.2603,
@@ -240,6 +249,7 @@ export const PATHWAYS: Pathway[] = [
     regionLabel: "UK & Europe",
     flag: "de",
     landmark: "germany",
+    landmarkImage: "/images/landmarks/germany.jpg",
     hubId: "germany",
     lat: 52.52,
     lon: 13.405,

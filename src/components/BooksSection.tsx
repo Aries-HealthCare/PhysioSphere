@@ -8,7 +8,7 @@ export function BooksSection() {
   return (
     <section
       id="books"
-      className="bg-white py-18 text-[#0B172A] sm:py-22"
+      className="bg-white pb-20 pt-12 text-[#0B172A] sm:pb-24 sm:pt-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">

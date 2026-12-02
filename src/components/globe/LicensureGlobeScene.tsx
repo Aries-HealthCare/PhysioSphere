@@ -299,49 +299,67 @@ function AmbientStardust({ reducedMotion }: { reducedMotion: boolean }) {
 }
 
 function GoldPedestalRings({ reducedMotion }: { reducedMotion: boolean }) {
-  const outerRef = useRef<THREE.Mesh>(null);
+  const haloRef = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
-    if (outerRef.current && !reducedMotion) {
-      outerRef.current.rotation.z = clock.getElapsedTime() * 0.15;
+    if (haloRef.current && !reducedMotion) {
+      const pulse = 0.24 + Math.sin(clock.getElapsedTime() * 1.8) * 0.05;
+      (haloRef.current.material as THREE.MeshBasicMaterial).opacity = pulse;
     }
   });
 
   return (
-    <group position={[0, -2.36, 0]} rotation={[Math.PI / 2, 0, 0]}>
-      {/* Inner luminous gold disc ring */}
-      <mesh>
-        <ringGeometry args={[0.92, 1.18, 64]} />
-        <meshBasicMaterial
-          color="#E5C16C"
-          side={THREE.DoubleSide}
-          transparent
-          opacity={0.42}
-        />
-      </mesh>
-      {/* Crisp bevel metallic torus */}
-      <mesh>
-        <torusGeometry args={[1.22, 0.032, 16, 72]} />
+    <group position={[0, -2.26, 0]}>
+      {/* Top luminous contact crown directly under globe */}
+      <mesh position={[0, 0.14, 0]}>
+        <cylinderGeometry args={[0.96, 1.06, 0.12, 64]} />
         <meshStandardMaterial
-          color="#F5DF9E"
-          emissive="#D4A645"
-          emissiveIntensity={0.65}
-          metalness={0.85}
-          roughness={0.22}
+          color="#F7E4AD"
+          emissive="#E5C16C"
+          emissiveIntensity={0.45}
+          metalness={0.88}
+          roughness={0.2}
         />
       </mesh>
-      {/* Outer wide atmospheric gold aura ring */}
-      <mesh ref={outerRef} position={[0, 0, 0.08]}>
-        <torusGeometry args={[1.58, 0.014, 12, 80]} />
-        <meshBasicMaterial color="#E5C16C" transparent opacity={0.55} />
+      {/* Middle brushed metallic gold tier */}
+      <mesh position={[0, 0.01, 0]}>
+        <cylinderGeometry args={[1.18, 1.28, 0.14, 64]} />
+        <meshStandardMaterial
+          color="#D4A645"
+          emissive="#8F651A"
+          emissiveIntensity={0.25}
+          metalness={0.92}
+          roughness={0.26}
+        />
       </mesh>
-      <mesh position={[0, 0, 0.12]}>
-        <ringGeometry args={[0.45, 1.72, 64]} />
+      {/* Wide lower stepped plinth */}
+      <mesh position={[0, -0.13, 0]}>
+        <cylinderGeometry args={[1.38, 1.48, 0.14, 64]} />
+        <meshStandardMaterial
+          color="#C59638"
+          emissive="#704B10"
+          emissiveIntensity={0.2}
+          metalness={0.9}
+          roughness={0.28}
+        />
+      </mesh>
+      {/* Glowing warm gold light ring recessed between tiers */}
+      <mesh position={[0, 0.19, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.98, 0.028, 16, 72]} />
+        <meshBasicMaterial color="#FFF4CC" toneMapped={false} />
+      </mesh>
+      {/* Outer reflective cyan-gold reflection pool */}
+      <mesh
+        ref={haloRef}
+        position={[0, -0.22, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+      >
+        <ringGeometry args={[0.5, 1.72, 64]} />
         <meshBasicMaterial
-          color="#E5C16C"
+          color="#38BDF8"
           side={THREE.DoubleSide}
           transparent
-          opacity={0.1}
+          opacity={0.22}
         />
       </mesh>
     </group>
@@ -412,7 +430,7 @@ export function LicensureGlobeScene({
       const visible = isPointOnFrontHemisphere(
         [worldPosVec.x, worldPosVec.y, worldPosVec.z],
         [camera.position.x, camera.position.y, camera.position.z],
-        [0, 0.14, 0]
+        [0, 0.28, 0]
       );
       mumbaiBadgeRef.current.style.opacity = visible ? "1" : "0";
     }
@@ -457,7 +475,7 @@ export function LicensureGlobeScene({
       <pointLight position={[-5, 3, -3]} intensity={1.4} color="#38BDF8" />
       <pointLight position={[0, -3.5, 2]} intensity={1.1} color="#E5C16C" />
 
-      <group position={[0, 0.14, 0]}>
+      <group position={[0, 0.28, 0]}>
         <group
           ref={globeGroupRef}
           rotation={[0.22, -((62 + 90) * Math.PI) / 180, 0]}
