@@ -48,11 +48,15 @@ export function computeGeodesicArcPoints(
     end[1] - start[1],
     end[2] - start[2]
   );
-  const dynamicAlt = radius + altitude * Math.min(1.35, Math.max(0.45, chordDist / (radius * 1.45)));
+  const dynamicPeak =
+    radius +
+    altitude * Math.min(1.35, Math.max(0.55, chordDist / (radius * 1.35)));
+  // Solve B(0.5) = 0.5 * mid + 0.5 * ctrl = unitMid * dynamicPeak
+  const ctrlMag = Math.max(dynamicPeak, 2 * dynamicPeak - midLen);
   const ctrl: Vec3Tuple = [
-    (midX / midLen) * dynamicAlt,
-    (midY / midLen) * dynamicAlt,
-    (midZ / midLen) * dynamicAlt,
+    (midX / midLen) * ctrlMag,
+    (midY / midLen) * ctrlMag,
+    (midZ / midLen) * ctrlMag,
   ];
 
   const points: Vec3Tuple[] = [];
