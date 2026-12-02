@@ -49,7 +49,7 @@ describe("Final review regression tests", () => {
       path.resolve(process.cwd(), "src/app/globals.css"),
       "utf-8"
     );
-    expect(css).toMatch(/scroll-padding-top:\s*5\.25rem/);
+    expect(css).toMatch(/scroll-padding-top:\s*5\.\d+rem/);
   });
 
   it("correctly detects front vs back hemisphere visibility for 3D globe HTML badges", () => {

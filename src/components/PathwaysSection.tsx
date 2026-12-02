@@ -23,17 +23,25 @@ import { TiltCard } from "@/components/TiltCard";
 export interface PathwaysSectionProps {
   activePathwayId: string;
   onFocusOnGlobe: (pathwayId: string) => void;
+  resetFilterSignal?: number;
 }
 
 export function PathwaysSection({
   activePathwayId,
   onFocusOnGlobe,
+  resetFilterSignal = 0,
 }: PathwaysSectionProps) {
   const [selectedRegion, setSelectedRegion] = useState<RegionKey>("all");
   const [detailPathway, setDetailPathway] = useState<Pathway | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (resetFilterSignal > 0) {
+      setSelectedRegion("all");
+    }
+  }, [resetFilterSignal]);
 
   const visiblePathways = filterPathwaysByRegion(selectedRegion);
 
@@ -203,13 +211,13 @@ export function PathwaysSection({
                     className="absolute inset-0"
                     style={{
                       background:
-                        "linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.95) 45%, rgba(255,255,255,0.72) 60%, rgba(255,255,255,0.1) 80%, rgba(255,255,255,0) 100%)",
+                        "linear-gradient(90deg, rgba(255,255,255,0.99) 0%, rgba(255,255,255,0.97) 48%, rgba(255,255,255,0.84) 64%, rgba(255,255,255,0.16) 82%, rgba(255,255,255,0) 100%)",
                     }}
                   />
                 </div>
 
-                {/* Card Content (Left 66% clearly legible over white fade) */}
-                <div className="relative z-10 max-w-[70%]">
+                {/* Card Content (Left 64% clearly legible over white fade) */}
+                <div className="relative z-10 max-w-[64%]">
                   <div className="flex items-start gap-3">
                     <CountryFlag
                       code={pathway.flag}

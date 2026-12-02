@@ -1,15 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowUpRight, MessageCircle } from "lucide-react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  MessageCircle,
+  ShoppingCart,
+} from "lucide-react";
 import type { BookItem } from "@/data/books";
 import { buildWhatsAppUrl } from "@/lib/contact";
 
 interface Book3DCardProps {
   book: BookItem;
+  onInspect?: (book: BookItem) => void;
 }
 
-export function Book3DCard({ book }: Book3DCardProps) {
+export function Book3DCard({ book, onInspect }: Book3DCardProps) {
   const [tilt, setTilt] = useState({ rx: 4, ry: -18, sheenX: 30 });
   const [hovered, setHovered] = useState(false);
 
@@ -40,141 +46,161 @@ export function Book3DCard({ book }: Book3DCardProps) {
   );
 
   return (
-    <article className="group flex flex-col justify-between rounded-3xl border border-slate-200/85 bg-white p-6 shadow-[0_16px_40px_-22px_rgba(11,23,42,0.16)] transition-all hover:border-[#C99A3B]/55 hover:shadow-[0_26px_54px_-24px_rgba(11,23,42,0.24)]">
-      <div>
-        {/* Interactive 3D Standing Hardcover Stage */}
+    <article
+      data-book-card
+      className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2B765]/55 bg-gradient-to-b from-[#0A1F3E] via-[#081730] to-[#FFFFFF] shadow-[0_24px_60px_-22px_rgba(0,0,0,0.85),0_0_26px_-10px_rgba(226,183,101,0.28)] transition-all duration-300 hover:border-[#FFE5A0]"
+    >
+      {/* Top Dark Sapphire Illuminated 3D Pedestal Chamber */}
+      <div
+        onMouseEnter={() => setHovered(true)}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        onClick={() => onInspect?.(book)}
+        className="book-stage relative flex h-68 cursor-pointer flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_42%,rgba(56,189,248,0.22),rgba(7,23,48,0.92)_68%)] px-4 pt-4"
+      >
+        {/* Top Architectural Spotlight Cone */}
         <div
-          onMouseEnter={() => setHovered(true)}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          className="book-stage relative mx-auto flex h-64 items-center justify-center py-4"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-20 bg-gradient-to-b from-[#FFE5A0]/18 to-transparent blur-xl"
+        />
+
+        {/* Standing 3D Hardcover Volume */}
+        <div
+          className="book-3d relative z-10 h-[196px] w-[138px]"
+          style={{
+            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${
+              hovered ? -10 : 0
+            }px)`,
+          }}
         >
-          {/* Soft Realistic Shelf Shadow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 h-6 w-40 rounded-full bg-[#0B172A]/22 blur-xl transition-transform duration-300"
-            style={{
-              transform: hovered ? "scale(1.1) translateY(3px)" : "scale(1)",
-            }}
-          />
-
-          <div
-            className="book-3d relative h-[212px] w-[150px]"
-            style={{
-              transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${
-                hovered ? -8 : 0
-              }px)`,
-            }}
-          >
-            {/* Front Cover */}
-            <div className="book-front relative h-full w-full overflow-hidden rounded-r-md rounded-l-[2px] border border-slate-300/60 bg-white shadow-xl">
-              <img
-                src={book.coverImage}
-                alt={book.coverAlt}
-                className="h-full w-full object-cover"
-              />
-              {/* Subtle Book Crease Shadow near Spine */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/30 via-black/10 to-transparent"
-              />
-              {/* Cursor-Reactive Specular Gloss Sheen */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                style={{
-                  opacity: hovered ? 0.38 : 0.14,
-                  background: `linear-gradient(115deg, transparent ${
-                    tilt.sheenX - 30
-                  }%, rgba(255,255,255,0.65) ${tilt.sheenX}%, transparent ${
-                    tilt.sheenX + 32
-                  }%)`,
-                }}
-              />
-            </div>
-
-            {/* Extruded 3D Spine */}
+          <div className="book-front relative h-full w-full overflow-hidden rounded-r-md rounded-l-[2px] border border-white/25 bg-white shadow-2xl">
+            <img
+              src={book.coverImage}
+              alt={book.coverAlt}
+              className="h-full w-full object-cover"
+            />
             <div
               aria-hidden="true"
-              className="book-spine flex items-center justify-center rounded-l-[2px] px-1 shadow-inner"
+              className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/35 via-black/10 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 transition-opacity duration-300"
               style={{
-                background: `linear-gradient(180deg, ${book.spineColor} 0%, #071326 100%)`,
-                borderRight: `1px solid ${book.spineAccent}66`,
+                opacity: hovered ? 0.42 : 0.14,
+                background: `linear-gradient(115deg, transparent ${
+                  tilt.sheenX - 30
+                }%, rgba(255,255,255,0.7) ${tilt.sheenX}%, transparent ${
+                  tilt.sheenX + 32
+                }%)`,
               }}
-            >
-              <span
-                className="truncate text-[8px] font-semibold tracking-[0.14em] uppercase"
-                style={{
-                  writingMode: "vertical-rl",
-                  transform: "rotate(180deg)",
-                  color: book.spineAccent,
-                }}
-              >
-                Dr. Khyati M. Shah
-              </span>
-            </div>
-
-            {/* Layered Paper Block Edge */}
-            <div aria-hidden="true" className="book-pages" />
-
-            {/* Hardcover Back */}
-            <div
-              aria-hidden="true"
-              className="book-back rounded-l-md"
-              style={{ backgroundColor: book.spineColor }}
             />
           </div>
+
+          {/* Extruded 3D Spine */}
+          <div
+            aria-hidden="true"
+            className="book-spine flex items-center justify-center rounded-l-[2px] px-1 shadow-inner"
+            style={{
+              background: `linear-gradient(180deg, ${book.spineColor} 0%, #050D1A 100%)`,
+              borderRight: `1px solid ${book.spineAccent}77`,
+            }}
+          >
+            <span
+              className="truncate text-[8px] font-semibold tracking-[0.14em] uppercase"
+              style={{
+                writingMode: "vertical-rl",
+                transform: "rotate(180deg)",
+                color: book.spineAccent,
+              }}
+            >
+              Dr. Khyati M. Shah
+            </span>
+          </div>
+
+          <div aria-hidden="true" className="book-pages" />
+          <div
+            aria-hidden="true"
+            className="book-back rounded-l-md"
+            style={{ backgroundColor: book.spineColor }}
+          />
         </div>
 
-        {/* Metadata */}
-        <div className="mt-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full bg-[#FDF6E3] px-2.5 py-0.5 text-[11px] font-semibold text-[#8A5D10] ring-1 ring-[#E5C16C]/55">
+        {/* 3D Metallic Champagne-Gold Circular Showcase Pedestal */}
+        <div
+          aria-hidden="true"
+          className="relative -mt-2 flex flex-col items-center"
+        >
+          <div className="gold-book-pedestal h-4 w-44 rounded-[100%]" />
+          <div className="-mt-1 h-2.5 w-36 rounded-full bg-black/60 blur-md" />
+        </div>
+      </div>
+
+      {/* Bottom Pearl-White Editorial Product Card */}
+      <div className="relative flex flex-1 flex-col justify-between rounded-t-3xl bg-white px-5 pb-5 pt-5 text-[#060D1A]">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#E2B765]/70 bg-gradient-to-r from-[#FFF5D6] to-[#F6E4B4] px-3 py-0.5 text-[11px] font-bold text-[#7A520C]">
               {book.badge}
             </span>
             {book.isbn && (
-              <span className="text-[11px] font-medium text-slate-400">
+              <span className="text-[10px] font-medium text-slate-500">
                 ISBN {book.isbn}
               </span>
             )}
           </div>
 
-          <h3 className="mt-3 font-serif text-lg font-bold leading-snug text-[#0B172A]">
+          <h3 className="mt-3 font-serif text-lg font-bold leading-snug text-[#060D1A]">
             {book.title}
           </h3>
-          <p className="mt-1 text-xs font-medium text-[#0B63A8]">
+          <p className="mt-1 text-xs font-semibold text-[#0284C7]">
             {book.subtitle}
           </p>
-          <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
-            {book.highlights}
-          </p>
-          <p className="mt-2 text-[11px] text-slate-400">{book.publisher}</p>
-        </div>
-      </div>
 
-      {/* Purchase / Inquiry CTA */}
-      <div className="mt-5 border-t border-slate-100 pt-4">
-        {book.amazonUrl ? (
-          <a
-            href={book.amazonUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-cerulean inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold sm:text-sm"
-          >
-            <span>Buy on Amazon</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-        ) : (
-          <a
-            href={inquiryHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-emerald inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold sm:text-sm"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Inquire on WhatsApp</span>
-          </a>
-        )}
+          <div className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-slate-600">
+            <BookOpen
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B16]"
+              aria-hidden="true"
+            />
+            <p>{book.highlights}</p>
+          </div>
+          <p className="mt-2.5 text-[11px] text-slate-500">{book.publisher}</p>
+        </div>
+
+        <div className="mt-5 space-y-2 border-t border-slate-100 pt-4">
+          {book.amazonUrl ? (
+            <a
+              href={book.amazonUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E2B765]/50 bg-gradient-to-r from-[#071B30] via-[#0E3158] to-[#071B30] px-4 py-2.5 text-xs font-semibold text-white shadow-md transition-all hover:border-[#FFE5A0] hover:brightness-110 sm:text-sm"
+            >
+              <ShoppingCart className="h-3.5 w-3.5 text-[#FFE5A0]" aria-hidden="true" />
+              <span>Buy on Amazon</span>
+              <ArrowUpRight className="h-4 w-4 text-[#FFE5A0]" aria-hidden="true" />
+            </a>
+          ) : (
+            <a
+              href={inquiryHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-emerald inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold sm:text-sm"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Inquire on WhatsApp</span>
+            </a>
+          )}
+
+          {onInspect && (
+            <button
+              type="button"
+              onClick={() => onInspect(book)}
+              className="w-full cursor-pointer py-1 text-center text-[11px] font-semibold text-slate-500 transition-colors hover:text-[#0284C7]"
+            >
+              Inspect Book Details
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );

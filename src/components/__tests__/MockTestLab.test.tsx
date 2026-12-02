@@ -10,7 +10,9 @@ describe("MockTestLab", () => {
     render(<MockTestLab activePathwayName="DHA (Dubai, UAE)" />);
 
     // Initial launch card
-    expect(screen.getByText(/Sample Mock Test Lab/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Sample Mock Test Lab/i })
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Start Mock Test/i }));
 
     // Answer all 5 questions (clicking a second option after answering must not overwrite)

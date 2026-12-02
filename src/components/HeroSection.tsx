@@ -16,6 +16,7 @@ import { PATHWAYS } from "@/data/pathways";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { CountryFlag } from "@/components/Flags";
 import { GlobeFallback } from "@/components/globe/GlobeFallback";
+import { AnimatedStatValue } from "@/components/LuxuryPrimitives";
 
 const DynamicGlobeCanvas = dynamic(
   () =>
@@ -36,10 +37,42 @@ export interface HeroSectionProps {
 }
 
 const AUTHORITY_STATS = [
-  { icon: Calendar, value: "Est. 2012", label: "PhysioSphere" },
-  { icon: Users, value: "1,500+", label: "Physiotherapists Guided" },
-  { icon: Award, value: "95%", label: "Licensing & Exam Success" },
-  { icon: Globe2, value: "9", label: "Global Pathways" },
+  {
+    icon: Calendar,
+    target: 2012,
+    prefix: "Est. ",
+    suffix: "",
+    fallback: "Est. 2012",
+    label: "PhysioSphere",
+    animate: false,
+  },
+  {
+    icon: Users,
+    target: 1500,
+    prefix: "",
+    suffix: "+",
+    fallback: "1,500+",
+    label: "Physiotherapists Guided",
+    animate: true,
+  },
+  {
+    icon: Award,
+    target: 95,
+    prefix: "",
+    suffix: "%",
+    fallback: "95%",
+    label: "Licensing & Exam Success",
+    animate: true,
+  },
+  {
+    icon: Globe2,
+    target: 9,
+    prefix: "",
+    suffix: "",
+    fallback: "9",
+    label: "Global Pathways",
+    animate: true,
+  },
 ] as const;
 
 export function HeroSection({
@@ -56,16 +89,26 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="hero-atmosphere relative -mt-22 overflow-hidden border-b border-[#E5C16C]/20 pb-12 pt-26 text-white sm:pb-16 sm:pt-28 lg:pt-30"
+      className="hero-atmosphere relative overflow-hidden border-b border-[#E2B765]/25 pb-14 pt-24 text-white sm:pb-18 sm:pt-28 lg:pt-30"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Subtle Architectural Floor Reflection Sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#030914] via-[#0B203D]/35 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#E2B765]/65 to-transparent"
+      />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* 3-Column Editorial + 3D Globe + Country Flag Rail */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-5">
           {/* Left Editorial Column */}
           <div className="text-center lg:col-span-5 lg:text-left">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E5C16C]/50 bg-[#0B192E]/80 px-4 py-1.5 text-[11px] font-semibold tracking-[0.15em] text-[#F5DF9E] uppercase shadow-[0_0_28px_rgba(229,193,108,0.16)]">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E2B765]/55 bg-[#0B192E]/82 px-4 py-1.5 text-[11px] font-semibold tracking-[0.15em] text-[#FFE5A0] uppercase shadow-[0_0_28px_rgba(226,183,101,0.18)]">
               <Sparkles
-                className="h-3.5 w-3.5 text-[#E5C16C]"
+                className="h-3.5 w-3.5 text-[#E2B765]"
                 aria-hidden="true"
               />
               <span>Est. 2012 • 95% Licensing &amp; Exam Success Rate</span>
@@ -138,8 +181,8 @@ export function HeroSection({
                     aria-pressed={isActive}
                     className={`group flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-2 text-left text-xs font-semibold transition-all duration-200 sm:gap-2.5 sm:px-3 sm:text-sm ${
                       isActive
-                        ? "border-[#38BDF8] bg-gradient-to-r from-[#0B63A8]/85 to-[#0C264A]/95 text-white shadow-[0_0_24px_rgba(56,189,248,0.45)]"
-                        : "border-white/15 bg-[#0A182D]/78 text-slate-200 hover:border-[#E5C16C]/55 hover:bg-[#10223E]/90 hover:text-white"
+                        ? "border-[#38BDF8] bg-gradient-to-r from-[#0284C7]/90 to-[#0C264A]/95 text-white shadow-[0_0_24px_rgba(56,189,248,0.5)]"
+                        : "border-white/15 bg-[#0A182D]/78 text-slate-200 hover:border-[#E2B765]/60 hover:bg-[#10223E]/90 hover:text-white"
                     }`}
                   >
                     <CountryFlag code={pathway.flag} size={20} />
@@ -153,20 +196,26 @@ export function HeroSection({
 
         {/* Bottom Frosted Gold-Bordered Stats Dock + Live Active Pathway Card */}
         <div className="mt-8 grid grid-cols-1 gap-4 lg:mt-10 lg:grid-cols-12">
-          <div className="glass-obsidian grid grid-cols-2 gap-4 rounded-2xl border-[#E5C16C]/35 px-5 py-4 sm:grid-cols-4 lg:col-span-8">
+          <div className="glass-obsidian grid grid-cols-2 gap-4 rounded-2xl border-[#E2B765]/40 px-5 py-4 sm:grid-cols-4 lg:col-span-8">
             {AUTHORITY_STATS.map((stat) => {
               const Icon = stat.icon;
               return (
                 <div
-                  key={stat.value}
+                  key={stat.fallback}
                   className="flex items-center gap-3 border-white/12 sm:border-r sm:pr-3 sm:last:border-r-0 sm:last:pr-0"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5C16C]/35 bg-[#E5C16C]/12 text-[#F5DF9E]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E2B765]/40 bg-[#E2B765]/12 text-[#FFE5A0]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <div className="font-serif text-lg font-bold leading-tight text-white sm:text-xl">
-                      {stat.value}
+                      <AnimatedStatValue
+                        target={stat.target}
+                        prefix={stat.prefix}
+                        suffix={stat.suffix}
+                        fallbackText={stat.fallback}
+                        animate={false}
+                      />
                     </div>
                     <div className="text-[11px] leading-snug text-slate-300/90">
                       {stat.label}
@@ -183,7 +232,7 @@ export function HeroSection({
             data-testid="active-pathway-snapshot"
             aria-live="polite"
             onClick={() => onExplorePathway(activePathway.id)}
-            className="glass-obsidian group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-[#E5C16C]/35 px-5 py-4 text-left transition-all hover:border-[#E5C16C]/70 hover:bg-[#102342]/85 lg:col-span-4"
+            className="glass-obsidian group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-[#E2B765]/40 px-5 py-4 text-left transition-all hover:border-[#FFE5A0]/75 hover:bg-[#102342]/85 lg:col-span-4"
           >
             <div className="flex min-w-0 items-center gap-3.5">
               <CountryFlag code={activePathway.flag} size={34} />
@@ -191,12 +240,12 @@ export function HeroSection({
                 <div className="truncate font-serif text-base font-semibold text-white sm:text-lg">
                   {activePathway.code} – {activePathway.country}
                 </div>
-                <div className="truncate text-xs font-medium text-[#7DD3FC]">
+                <div className="truncate text-xs font-medium text-[#38BDF8]">
                   {activePathway.routeType} • {activePathway.authority}
                 </div>
               </div>
             </div>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5C16C]/40 bg-[#E5C16C]/12 text-[#F5DF9E] transition-transform group-hover:translate-x-1">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E2B765]/45 bg-[#E2B765]/12 text-[#FFE5A0] transition-transform group-hover:translate-x-1">
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </button>

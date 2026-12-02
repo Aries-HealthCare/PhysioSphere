@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://physiosphere.in/sitemap.xml

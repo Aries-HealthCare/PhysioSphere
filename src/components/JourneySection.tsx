@@ -1,191 +1,312 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import {
-  Award,
-  BookOpenCheck,
-  CheckCircle2,
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  ChevronsRight,
   ClipboardCheck,
-  Compass,
   FileCheck2,
-  HelpCircle,
+  GraduationCap,
+  Plane,
+  ShieldCheck,
+  Target,
+  Users,
 } from "lucide-react";
-import { MockTestLab } from "@/components/MockTestLab";
+import { BrandMark } from "@/components/BrandMark";
+import { CountryFlag } from "@/components/Flags";
+import {
+  GoldWaveDivider,
+  LaurelHeading,
+  useGsapStagger,
+} from "@/components/LuxuryPrimitives";
+import type { FlagCode } from "@/data/pathways";
 
 const JOURNEY_STEPS = [
   {
-    step: "01",
-    title: "Evaluate Eligibility",
-    detail: "Academic background & career goals review",
+    number: "01",
+    title: "1. Evaluate",
+    shortDesc: "Your Profile & Eligibility",
+    detail:
+      "We start with a thorough evaluation of your academic background, clinical experience, and career goals to determine which international pathways fit your profile best.",
     icon: ClipboardCheck,
   },
   {
-    step: "02",
-    title: "Plan Your Pathway",
-    detail: "Personalized country & licensure selection",
-    icon: Compass,
+    number: "02",
+    title: "2. Plan",
+    shortDesc: "Your Exam & Licensing Strategy",
+    detail:
+      "Together we select your target country and build a clear, personalized timeline covering documentation, eligibility milestones, and preparation priorities.",
+    icon: Target,
   },
   {
-    step: "03",
-    title: "Prepare with Guidance",
-    detail: "Targeted exam prep & 1-to-1 mentorship",
-    icon: BookOpenCheck,
+    number: "03",
+    title: "3. Prepare",
+    shortDesc: "With Expert Coaching & Resources",
+    detail:
+      "Structured 1-to-1 exam preparation, high-yield clinical concepts, mock practice, and Dr. Khyati M. Shah's licensure textbooks keep your study focused and efficient.",
+    icon: GraduationCap,
   },
   {
-    step: "04",
-    title: "Apply & Register",
-    detail: "Step-by-step licensing & documentation",
+    number: "04",
+    title: "4. Apply",
+    shortDesc: "Documentation & Registration",
+    detail:
+      "Receive step-by-step guidance across credential verification, competency dossiers, and licensing applications for exam-based and registration-based routes.",
     icon: FileCheck2,
   },
   {
-    step: "05",
-    title: "Achieve Licensure",
-    detail: "Continuous support through job readiness",
-    icon: Award,
+    number: "05",
+    title: "5. Practice",
+    shortDesc: "International Career Readiness",
+    detail:
+      "Continuous mentorship helps bridge the final transition from licensure preparation to confident international clinical readiness.",
+    icon: Plane,
   },
 ] as const;
 
-const PAIN_POINTS = [
-  "Want to work as a physiotherapist abroad but don’t know where to begin?",
-  "Confused about which country will be most rewarding for your profile?",
-  "Feeling overwhelmed by complex licensing and registration requirements?",
-] as const;
+const QUICK_COUNTRIES: ReadonlyArray<{
+  id: string;
+  label: string;
+  flag: FlagCode;
+}> = [
+  { id: "hcpc", label: "UK", flag: "gb" },
+  { id: "pce", label: "Canada", flag: "ca" },
+  { id: "apc", label: "Australia", flag: "au" },
+  { id: "npte", label: "USA", flag: "us" },
+  { id: "germany", label: "Germany", flag: "de" },
+  { id: "dha", label: "UAE (DHA/DOH/MOH)", flag: "ae" },
+];
 
-const ADVANTAGES = [
-  "Student-centered approach with dedicated 1-to-1 guidance",
-  "Personalized country and international career selection strategy",
-  "End-to-end support from initial application to job readiness",
-  "95% success rate across international licensing and exams",
+const SUPPORT_PILLARS = [
+  { icon: ShieldCheck, label: "Country-Specific Guidance" },
+  { icon: BookOpen, label: "Exam Preparation Support" },
+  { icon: Users, label: "1-on-1 Expert Mentorship" },
+  { icon: FileCheck2, label: "Documentation & Application Help" },
+  { icon: Briefcase, label: "Career Readiness Support" },
 ] as const;
 
 interface JourneySectionProps {
-  activePathwayName: string;
+  activePathwayId?: string;
+  onSelectPathway?: (pathwayId: string) => void;
+  onStartJourney?: () => void;
 }
 
-export function JourneySection({ activePathwayName }: JourneySectionProps) {
+export function JourneySection({
+  activePathwayId,
+  onSelectPathway,
+  onStartJourney,
+}: JourneySectionProps) {
+  const [selectedStep, setSelectedStep] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  useGsapStagger(sectionRef, "[data-journey-node]");
+
+  const activeStepData = JOURNEY_STEPS[selectedStep];
+
+  const handleStart = () => {
+    if (onStartJourney) {
+      onStartJourney();
+      return;
+    }
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section
       id="process"
-      className="relative overflow-hidden bg-[#F4F5F8] pb-20 pt-6 text-[#0B172A] sm:pb-24"
+      ref={sectionRef}
+      className="relative overflow-hidden bg-white"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Side-by-Side Split: Dark Sample Mock Test Lab + Warm Ivory 5-Step Journey Card */}
-        <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <MockTestLab activePathwayName={activePathwayName} />
+      {/* Top Cinematic Sapphire Registration Journey Stage */}
+      <div className="stage-sapphire-dark relative overflow-hidden pt-16 text-white sm:pt-20">
+        {/* Decorative Ascending Jet Trail SVG */}
+        <svg
+          viewBox="0 0 1200 180"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 top-6 hidden w-[460px] opacity-40 lg:block"
+        >
+          <path
+            d="M40 165 C280 140, 620 92, 1140 24"
+            stroke="url(#jet-arc)"
+            strokeWidth="2"
+            strokeDasharray="6 6"
+          />
+          <defs>
+            <linearGradient id="jet-arc" x1="40" y1="165" x2="1140" y2="24">
+              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0" />
+              <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.8" />
+              <stop offset="100%" stopColor="#FFE5A0" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+          <div className="mb-4 flex items-center justify-center gap-4">
+            <span
+              aria-hidden="true"
+              className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#E2B765]/60 sm:block"
+            />
+            <BrandMark size="sm" />
+            <span
+              aria-hidden="true"
+              className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#E2B765]/60 sm:block"
+            />
           </div>
 
-          <div className="flex flex-col justify-between rounded-3xl border border-[#ECE4D4] bg-gradient-to-br from-[#FFFFFF] via-[#FFFDF9] to-[#FAF6EE] p-6 shadow-[0_22px_55px_-26px_rgba(11,23,42,0.18)] sm:p-8 lg:col-span-6">
-            <div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-bold tracking-[0.18em] text-[#9A6B16] uppercase">
-                  How We Work
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="h-px w-16 bg-gradient-to-r from-[#C99A3B]/60 to-transparent"
-                />
-              </div>
+          <LaurelHeading
+            prefix="Your Journey to"
+            highlight="Global Registration"
+            subtitle="Get step-by-step guidance for physiotherapy licensing, eligibility, and exam preparation in your target country."
+          />
 
-              <h2 className="mt-2.5 font-serif text-3xl font-bold leading-tight text-[#0B172A] sm:text-[2.1rem]">
-                Your Journey to Global Registration in 5 Simple Steps
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                Most candidates struggle not because of a lack of knowledge, but
-                due to a lack of proper strategy and guidance. We bridge that
-                gap step by step.
-              </p>
+          {/* Country Quick-Filter Pills */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+            {QUICK_COUNTRIES.map((country) => {
+              const isSelected = activePathwayId === country.id;
+              return (
+                <button
+                  key={country.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectPathway?.(country.id);
+                    document
+                      .getElementById("pathways")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                    isSelected
+                      ? "border-[#FFE5A0] bg-[#E2B765]/20 text-[#FFE5A0] shadow-[0_0_20px_rgba(226,183,101,0.3)]"
+                      : "border-white/18 bg-[#081A33]/85 text-slate-200 hover:border-[#E2B765]/60 hover:text-white"
+                  }`}
+                >
+                  <CountryFlag code={country.flag} size={18} />
+                  <span>{country.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-              <ol className="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {JOURNEY_STEPS.map((item) => {
-                  const Icon = item.icon;
+          {/* Illuminated 5-Step Gold-Bordered Timeline Box */}
+          <div className="relative mx-auto mt-10 max-w-6xl">
+            <div className="mb-[-18px] flex justify-center relative z-20">
+              <span className="btn-gold pointer-events-none inline-flex items-center rounded-full px-6 py-2 text-xs font-bold tracking-wide sm:text-sm">
+                The Registration Pathway in 5 Simple Steps
+              </span>
+            </div>
+
+            <div className="glass-obsidian relative rounded-3xl border-[#E2B765]/55 px-5 pb-7 pt-12 shadow-[0_24px_65px_-22px_rgba(0,0,0,0.85),0_0_32px_-12px_rgba(226,183,101,0.28)] sm:px-8">
+              {/* Desktop Horizontal Connected Timeline / Mobile Vertical Connected Timeline */}
+              <ol className="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-2">
+                {JOURNEY_STEPS.map((step, idx) => {
+                  const Icon = step.icon;
+                  const isActive = idx === selectedStep;
                   return (
                     <li
-                      key={item.step}
-                      className="flex items-start gap-3.5 rounded-2xl border border-[#EFE7D7] bg-[#FDFBF7] p-4 shadow-[0_6px_18px_-12px_rgba(11,23,42,0.14)] transition-all hover:border-[#C99A3B]/65 hover:bg-white"
+                      key={step.number}
+                      data-journey-node
+                      className="relative flex items-center lg:flex-col"
                     >
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D8B465]/60 bg-[#FAF1DB] text-[#9A6B16]">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </div>
-                      <div>
-                        <div className="text-[11px] font-bold tracking-wider text-[#9A6B16] uppercase">
-                          Step {item.step}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedStep(idx)}
+                        onMouseEnter={() => setSelectedStep(idx)}
+                        aria-current={isActive ? "step" : undefined}
+                        className={`group flex w-full cursor-pointer items-center gap-4 rounded-2xl border p-3.5 text-left transition-all lg:flex-col lg:p-4 lg:text-center ${
+                          isActive
+                            ? "border-[#FFE5A0]/80 bg-[#0D2548]/90 shadow-[0_0_26px_-6px_rgba(226,183,101,0.45)]"
+                            : "border-transparent bg-transparent hover:border-[#E2B765]/35 hover:bg-white/[0.04]"
+                        }`}
+                      >
+                        <div
+                          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
+                            isActive
+                              ? "border-[#FFE5A0] bg-gradient-to-br from-[#E2B765]/30 to-[#0B2242] text-[#FFE5A0] shadow-[0_0_24px_rgba(226,183,101,0.55)]"
+                              : "border-[#E2B765]/55 bg-[#071933] text-[#E2B765]"
+                          }`}
+                        >
+                          <Icon className="h-6 w-6" aria-hidden="true" />
                         </div>
-                        <h3 className="text-sm font-bold text-[#0B172A]">
-                          {item.title}
-                        </h3>
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-                          {item.detail}
-                        </p>
-                      </div>
+
+                        <div className="min-w-0">
+                          <h3 className="font-serif text-base font-bold text-white sm:text-lg">
+                            {step.title}
+                          </h3>
+                          <p className="mt-0.5 text-xs leading-snug text-slate-300">
+                            {step.shortDesc}
+                          </p>
+                        </div>
+                      </button>
+
+                      {/* Gold Chevron Trail Connector on Desktop */}
+                      {idx < JOURNEY_STEPS.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none hidden lg:flex absolute -right-2.5 top-9 z-10 text-[#E2B765]"
+                        >
+                          <ChevronsRight className="h-5 w-5" />
+                        </span>
+                      )}
                     </li>
                   );
                 })}
               </ol>
+
+              {/* Interactive Step Deep-Dive Detail Strip */}
+              <div
+                aria-live="polite"
+                className="mt-6 rounded-2xl border border-[#38BDF8]/30 bg-[#051226]/85 px-5 py-4 text-center text-sm leading-relaxed text-slate-200"
+              >
+                <span className="font-serif font-bold text-[#FFE5A0]">
+                  Step {activeStepData.number} ({activeStepData.title.replace(/^\d+\.\s*/, "")}):{" "}
+                </span>
+                {activeStepData.detail}
+              </div>
             </div>
+          </div>
+
+          <div className="mt-9 text-center">
+            <button
+              type="button"
+              onClick={handleStart}
+              className="btn-gold inline-flex cursor-pointer items-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-bold sm:text-base"
+            >
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+              <span>Start Your Global Licensing Journey</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
-        {/* Bottom 2-Column Duo: Confused About Working Abroad + Why Physiotherapists Choose PhysioSphere */}
-        <div className="mt-8 grid grid-cols-1 gap-7 md:grid-cols-2">
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-200/85 bg-white p-6 shadow-[0_16px_42px_-24px_rgba(11,23,42,0.16)] sm:p-7">
-            <div>
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[#0B63A8] ring-1 ring-sky-200">
-                  <HelpCircle className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3 className="font-serif text-xl font-bold text-[#0B172A] sm:text-2xl">
-                  Confused About Working Abroad?
-                </h3>
-              </div>
+        <GoldWaveDivider fill="#FFFFFF" flip />
+      </div>
 
-              <ul className="mt-5 space-y-3">
-                {PAIN_POINTS.map((point) => (
-                  <li
-                    key={point}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B63A8]"
-                    />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="mt-5">
-              <span className="inline-block rounded-full bg-sky-100/85 px-4 py-1.5 font-serif text-sm font-bold italic text-[#0B63A8]">
-                Look no further — we’ve got you covered.
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-[#E5C16C]/50 bg-gradient-to-br from-[#FFFDF9] via-[#FDF8EC] to-[#F6EBD2] p-6 shadow-[0_16px_42px_-24px_rgba(154,107,22,0.22)] sm:p-7">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FAF0D7] text-[#9A6B16] ring-1 ring-[#D8B465]/60">
-                <Award className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="font-serif text-xl font-bold text-[#0B172A] sm:text-2xl">
-                Why Physiotherapists Choose PhysioSphere
-              </h3>
-            </div>
-
-            <ul className="mt-5 space-y-3">
-              {ADVANTAGES.map((adv) => (
-                <li
-                  key={adv}
-                  className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-800"
+      {/* Porcelain-White 5-Pillar Support Strip */}
+      <div className="bg-white pb-16 pt-6 text-[#060D1A] sm:pb-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+            {SUPPORT_PILLARS.map((pillar, idx) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.label}
+                  className={`flex flex-col items-center text-center ${
+                    idx < SUPPORT_PILLARS.length - 1
+                      ? "lg:border-r lg:border-slate-200 lg:pr-4"
+                      : ""
+                  }`}
                 >
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]"
-                    aria-hidden="true"
-                  />
-                  <span>{adv}</span>
-                </li>
-              ))}
-            </ul>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E2B765]/55 bg-[#FDF7E7] text-[#9A6B16]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="mt-2.5 text-sm font-semibold leading-snug text-[#060D1A]">
+                    {pillar.label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
