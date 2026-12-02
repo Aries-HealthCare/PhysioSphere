@@ -105,7 +105,7 @@ export function Header({ onBookClick, onSelectPathway }: HeaderProps) {
       }`}
     >
       <div
-        className={`mx-auto flex max-w-7xl items-center justify-between rounded-2xl border border-[#E2B765]/35 bg-[#061224]/88 px-4 shadow-[0_14px_40px_-14px_rgba(0,0,0,0.85),0_0_24px_-12px_rgba(56,189,248,0.28)] backdrop-blur-xl transition-all duration-300 sm:px-6 ${
+        className={`mx-auto flex max-w-[1520px] items-center justify-between rounded-2xl border border-[#E2B765]/45 bg-[#051123]/88 px-4 shadow-[0_18px_46px_-14px_rgba(0,0,0,0.9),0_1px_0_rgba(56,189,248,0.28),inset_0_1px_0_rgba(255,245,214,0.22)] backdrop-blur-2xl transition-all duration-300 sm:px-6 ${
           compact ? "h-14" : "h-16"
         }`}
       >

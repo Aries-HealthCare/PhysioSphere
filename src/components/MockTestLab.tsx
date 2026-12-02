@@ -19,6 +19,7 @@ import { MOCK_QUESTIONS, scoreMockTest } from "@/data/mockQuestions";
 import { buildMailtoUrl, buildWhatsAppUrl } from "@/lib/contact";
 import { ClinicalAnatomyVisual } from "@/components/ClinicalAnatomyVisual";
 import { LaurelHeading } from "@/components/LuxuryPrimitives";
+import { CinematicSection } from "@/components/CinematicSection";
 
 interface MockTestLabProps {
   activePathwayName: string;
@@ -86,28 +87,20 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
     phase === "active" && currentQuestion ? currentQuestion.domain : "overview";
 
   return (
-    <section
+    <CinematicSection
       id="mock-test"
-      className="stage-sapphire-dark relative overflow-hidden border-y border-[#E2B765]/25 py-20 text-white sm:py-24"
+      roomBackdrop="/images/rooms/room-mock.webp"
+      stageClassName="border-y border-[#E2B765]/30 py-20 sm:py-24"
+      midground={
+        <img
+          src="/images/env/mock-right-globe.jpg"
+          alt=""
+          aria-hidden="true"
+          className="env-fade-left pointer-events-none absolute bottom-0 right-0 hidden w-56 select-none object-contain object-right-bottom opacity-90 lg:block xl:w-68"
+        />
+      }
     >
-      {/* Ambient Cyan & Gold Clinical Lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-[#38BDF8]/18 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 bottom-12 h-72 w-72 rounded-full bg-[#E2B765]/15 blur-3xl"
-      />
-      {/* Bottom-Right Luminous Wireframe Globe Horizon Prop */}
-      <img
-        src="/images/env/mock-right-globe.jpg"
-        alt=""
-        aria-hidden="true"
-        className="env-fade-left pointer-events-none absolute bottom-0 right-0 hidden w-48 select-none object-contain object-right-bottom opacity-85 lg:block xl:w-56"
-      />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-10">
         <LaurelHeading
           eyebrow="Interactive Learning Experience"
           prefix="Sample"
@@ -117,9 +110,9 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
         />
 
         <div className="mt-12 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-          {/* Far-Left Photorealistic Clinical Lab Studio, Stacked PT Volumes & Luminous 3D Spine */}
-          <div className="hidden lg:col-span-3 lg:block">
-            <div className="relative mx-auto">
+          {/* Left 30%: Prominent Clinical Lab Studio, Stacked PT Volumes & Luminous 3D Spine */}
+          <div className="lg:col-span-4 xl:col-span-4">
+            <div className="relative mx-auto max-w-[380px] lg:max-w-none">
               <img
                 src="/images/env/mock-left-lab.jpg"
                 alt="Physiotherapy clinical anatomy laboratory with luminous 3D spinal column model resting on five core clinical textbooks and stethoscope"
@@ -128,8 +121,8 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
             </div>
           </div>
 
-          {/* Center-Left Column: 4 Illuminated Feature Badges + 5 Core Clinical Domains */}
-          <div className="flex flex-col justify-between gap-4 lg:col-span-3">
+          {/* Center ~20%: 4 Illuminated Feature Badges + 5 Core Clinical Domains */}
+          <div className="flex flex-col justify-between gap-3.5 lg:col-span-3 xl:col-span-2">
             <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-1">
               {LAB_FEATURES.map((feat) => {
                 const Icon = feat.icon;
@@ -178,8 +171,8 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
             </div>
           </div>
 
-          {/* Right Column: Glowing Cyan-Gold Interactive Quiz Console */}
-          <div className="glass-obsidian relative flex flex-col justify-between overflow-hidden rounded-3xl border-[#38BDF8]/45 p-6 shadow-[0_26px_70px_-24px_rgba(0,0,0,0.85),0_0_34px_-12px_rgba(56,189,248,0.32)] sm:p-8 lg:col-span-6">
+          {/* Right Column: Glowing Cyan-Gold Interactive Medical Learning Terminal */}
+          <div className="glass-sapphire-card relative flex flex-col justify-between overflow-hidden rounded-3xl border-[#38BDF8]/55 p-6 shadow-[0_28px_74px_-22px_rgba(0,0,0,0.9),0_0_40px_-10px_rgba(56,189,248,0.38)] sm:p-8 lg:col-span-5 xl:col-span-6">
             {phase === "intro" && (
               <div className="flex h-full flex-col justify-between">
                 <div>
@@ -474,6 +467,6 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
           </div>
         </div>
       </div>
-    </section>
+    </CinematicSection>
   );
 }

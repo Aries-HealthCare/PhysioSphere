@@ -36,11 +36,11 @@ const atmosphereFragmentShader = `
   varying vec3 vNormal;
   varying vec3 vPositionNormal;
   void main() {
-    float intensity = pow(0.66 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
-    vec3 cyanGlow = vec3(0.22, 0.78, 0.99);
-    vec3 goldTint = vec3(0.90, 0.76, 0.42);
-    vec3 col = mix(cyanGlow, goldTint, smoothstep(-0.85, -0.25, vNormal.y) * 0.35);
-    gl_FragColor = vec4(col, clamp(intensity * 1.15, 0.0, 0.95));
+    float intensity = pow(0.72 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.8);
+    vec3 cyanGlow = vec3(0.24, 0.82, 1.0);
+    vec3 goldTint = vec3(0.95, 0.80, 0.46);
+    vec3 col = mix(cyanGlow, goldTint, smoothstep(-0.85, -0.20, vNormal.y) * 0.42);
+    gl_FragColor = vec4(col, clamp(intensity * 1.32, 0.0, 0.98));
   }
 `;
 
@@ -56,14 +56,15 @@ function DotMatrixContinents() {
 
     for (const [lat, lon] of WORLD_LAND_DOTS) {
       pos.push(latLonToVector3(lat, lon, GLOBE_RADIUS + 0.015));
-      // Gently warm dots around India/UAE/Europe hubs to evoke the luxury gold-cyan aesthetic
-      const nearIndiaOrUae =
-        Math.hypot(lat - 21, lon - 68) < 22 ||
-        Math.hypot(lat - 50, lon - 5) < 15;
-      if (nearIndiaOrUae) {
-        cols.push(warmGold.clone().lerp(cyan, 0.35));
+      // Illuminate India/UAE/Europe/Australia hubs in radiant champagne-gold blending into electric cyan
+      const nearHub =
+        Math.hypot(lat - 21, lon - 70) < 26 ||
+        Math.hypot(lat - 50, lon - 5) < 18 ||
+        Math.hypot(lat + 26, lon - 138) < 16;
+      if (nearHub) {
+        cols.push(warmGold.clone().lerp(cyan, 0.24));
       } else {
-        cols.push(cyan.clone().lerp(paleIce, ((lat + 60) % 25) / 40));
+        cols.push(cyan.clone().lerp(paleIce, ((lat + 60) % 25) / 34));
       }
     }
     return { positions: pos, colors: cols };
@@ -89,7 +90,7 @@ function DotMatrixContinents() {
       ref={meshRef}
       args={[undefined, undefined, positions.length]}
     >
-      <circleGeometry args={[0.022, 6]} />
+      <circleGeometry args={[0.025, 6]} />
       <meshBasicMaterial side={THREE.DoubleSide} toneMapped={false} />
     </instancedMesh>
   );
@@ -379,19 +380,19 @@ export function LicensureGlobeScene({
   const userDraggingRef = useRef(false);
   const idleTimerRef = useRef(0);
   const worldPosVec = useMemo(() => new THREE.Vector3(), []);
-  const homeCamPos = useMemo(() => new THREE.Vector3(0, 0.28, 7.45), []);
+  const homeCamPos = useMemo(() => new THREE.Vector3(0, 0.2, 6.85), []);
 
   const activePathway = useMemo(
     () => PATHWAYS.find((p) => p.id === activePathwayId) ?? PATHWAYS[0],
     [activePathwayId]
   );
 
-  // Target Y rotation so the selected destination hub + Mumbai sit beautifully in front of the viewer
+  // Target Y rotation so BOTH Mumbai origin and the selected destination hub shine prominently in front
   const targetRot = useMemo(() => {
-    const focusLon = (activePathway.lon * 0.72 + ORIGIN_MUMBAI.lon * 0.28);
-    const focusLat = activePathway.lat * 0.45;
+    const focusLon = activePathway.lon * 0.46 + ORIGIN_MUMBAI.lon * 0.54;
+    const focusLat = activePathway.lat * 0.38;
     const targetY = -((focusLon + 90) * Math.PI) / 180;
-    const targetX = (focusLat * Math.PI) / 180 * 0.55;
+    const targetX = ((focusLat * Math.PI) / 180) * 0.48;
     return { x: targetX, y: targetY };
   }, [activePathway.lat, activePathway.lon]);
 
@@ -470,27 +471,27 @@ export function LicensureGlobeScene({
 
   return (
     <>
-      <ambientLight intensity={0.7} color="#cfe8ff" />
-      <directionalLight position={[5, 4, 6]} intensity={1.8} color="#f8e6ba" />
-      <pointLight position={[-5, 3, -3]} intensity={1.4} color="#38BDF8" />
-      <pointLight position={[0, -3.5, 2]} intensity={1.1} color="#E5C16C" />
+      <ambientLight intensity={0.95} color="#d6eeff" />
+      <directionalLight position={[5, 4, 6]} intensity={2.2} color="#fff0c8" />
+      <pointLight position={[-5, 3, -2]} intensity={1.9} color="#38BDF8" />
+      <pointLight position={[0, -3.2, 2.5]} intensity={1.55} color="#FFD66B" />
 
-      <group position={[0, 0.28, 0]}>
+      <group position={[0, 0.24, 0]}>
         <group
           ref={globeGroupRef}
-          rotation={[0.22, -((62 + 90) * Math.PI) / 180, 0]}
+          rotation={[0.2, -((52 + 90) * Math.PI) / 180, 0]}
         >
-          {/* Obsidian-Sapphire Core Sphere */}
+          {/* Luminous Translucent Sapphire Core Sphere */}
           <mesh>
             <sphereGeometry args={[GLOBE_RADIUS, 64, 64]} />
             <meshPhysicalMaterial
-              color="#071934"
-              emissive="#041127"
-              emissiveIntensity={0.65}
-              roughness={0.34}
-              metalness={0.45}
-              clearcoat={0.75}
-              clearcoatRoughness={0.22}
+              color="#0A2E57"
+              emissive="#072549"
+              emissiveIntensity={0.95}
+              roughness={0.22}
+              metalness={0.35}
+              clearcoat={0.92}
+              clearcoatRoughness={0.16}
             />
           </mesh>
 
@@ -544,10 +545,14 @@ export function LicensureGlobeScene({
           <sphereGeometry args={[GLOBE_RADIUS + 0.34, 64, 64]} />
         </mesh>
 
-        {/* Whisper-thin Tilted Champagne-Gold Orbital Ring */}
+        {/* Dual Tilted Champagne-Gold & Cyan Orbital Light Rings */}
         <mesh rotation={[Math.PI / 2.45, 0.35, -0.22]}>
-          <torusGeometry args={[GLOBE_RADIUS + 0.56, 0.009, 12, 120]} />
-          <meshBasicMaterial color="#E5C16C" transparent opacity={0.48} />
+          <torusGeometry args={[GLOBE_RADIUS + 0.52, 0.011, 12, 120]} />
+          <meshBasicMaterial color="#FFE5A0" transparent opacity={0.58} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2.9, -0.45, 0.28]}>
+          <torusGeometry args={[GLOBE_RADIUS + 0.62, 0.007, 12, 120]} />
+          <meshBasicMaterial color="#38BDF8" transparent opacity={0.36} />
         </mesh>
 
         <GoldPedestalRings reducedMotion={reducedMotion} />

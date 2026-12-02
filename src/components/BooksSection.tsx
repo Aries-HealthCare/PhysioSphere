@@ -16,10 +16,13 @@ import { BOOKS, type BookItem } from "@/data/books";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { Book3DCard } from "@/components/Book3DCard";
 import {
-  GoldWaveDivider,
   LaurelHeading,
   useGsapStagger,
 } from "@/components/LuxuryPrimitives";
+import {
+  CinematicSection,
+  PorcelainBenefitStrip,
+} from "@/components/CinematicSection";
 
 const BOOK_PILLARS = [
   { icon: ShieldCheck, label: "Exam-Focused Content" },
@@ -62,71 +65,43 @@ export function BooksSection() {
   }, [selectedBook]);
 
   return (
-    <section
+    <CinematicSection
       id="books"
-      ref={sectionRef}
-      className="relative overflow-hidden bg-white"
-    >
-      {/* Dark Luxury Showroom Stage */}
-      <div className="stage-sapphire-dark relative overflow-hidden pt-16 text-white sm:pt-20">
-        {/* Left Library Showroom Flank (Backlit Bookshelves, Plant, Hardcover Stack & Stethoscope) */}
-        <img
-          src="/images/env/books-left-studio.jpg"
-          alt=""
-          aria-hidden="true"
-          className="env-fade-right pointer-events-none absolute bottom-12 left-0 top-6 hidden w-[118px] select-none object-cover object-left opacity-90 xl:block 2xl:w-[148px]"
-        />
-        {/* Right Library Showroom Flank (Backlit Bookshelves & Luminous Sapphire Globe on Brass Stand) */}
-        <img
-          src="/images/env/books-right-studio.jpg"
-          alt=""
-          aria-hidden="true"
-          className="env-fade-left pointer-events-none absolute bottom-12 right-0 top-6 hidden w-[130px] select-none object-cover object-right opacity-90 xl:block 2xl:w-[162px]"
-        />
-
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-          <LaurelHeading
-            showBookCrest
-            prefix="Published Books by"
-            highlight="Dr. Khyati M. Shah"
-            subtitle="Trusted licensure essentials and high-yield MCQ banks published by Clever Pen Publishing & Bhalani Publishers. Hover any volume to inspect it in 3D."
+      sectionRef={sectionRef}
+      roomBackdrop="/images/rooms/room-books.webp"
+      stageClassName="pb-16 pt-16 sm:pb-20 sm:pt-20"
+      midground={
+        <>
+          {/* Left Library Showroom Flank (Backlit Bookshelves, Plant, Hardcover Stack & Stethoscope) */}
+          <img
+            src="/images/env/books-left-studio.jpg"
+            alt=""
+            aria-hidden="true"
+            className="env-fade-right pointer-events-none absolute bottom-4 left-0 top-4 hidden w-[150px] select-none object-cover object-left opacity-92 lg:block xl:w-[195px] 2xl:w-[245px]"
           />
+          {/* Right Library Showroom Flank (Backlit Bookshelves & Luminous Sapphire Globe on Brass Stand) */}
+          <img
+            src="/images/env/books-right-studio.jpg"
+            alt=""
+            aria-hidden="true"
+            className="env-fade-left pointer-events-none absolute bottom-4 right-0 top-4 hidden w-[160px] select-none object-cover object-right opacity-92 lg:block xl:w-[210px] 2xl:w-[265px]"
+          />
+        </>
+      }
+      bottomTransition={<PorcelainBenefitStrip pillars={BOOK_PILLARS} />}
+    >
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        <LaurelHeading
+          showBookCrest
+          prefix="Published Books by"
+          highlight="Dr. Khyati M. Shah"
+          subtitle="Trusted licensure essentials and high-yield MCQ banks published by Clever Pen Publishing & Bhalani Publishers. Hover any volume to inspect it in 3D."
+        />
 
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {BOOKS.map((book) => (
-              <Book3DCard key={book.id} book={book} onInspect={openBook} />
-            ))}
-          </div>
-        </div>
-
-        <GoldWaveDivider fill="#FFFFFF" />
-      </div>
-
-      {/* Porcelain-White 5-Pillar Book Trust Strip */}
-      <div className="bg-white pb-16 pt-6 text-[#060D1A] sm:pb-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {BOOK_PILLARS.map((pillar, idx) => {
-              const Icon = pillar.icon;
-              return (
-                <div
-                  key={pillar.label}
-                  className={`flex flex-col items-center text-center ${
-                    idx < BOOK_PILLARS.length - 1
-                      ? "lg:border-r lg:border-slate-200 lg:pr-4"
-                      : ""
-                  }`}
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E2B765]/55 bg-[#FDF7E7] text-[#9A6B16]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="mt-2.5 text-sm font-semibold leading-snug text-[#060D1A]">
-                    {pillar.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {BOOKS.map((book) => (
+            <Book3DCard key={book.id} book={book} onInspect={openBook} />
+          ))}
         </div>
       </div>
 
@@ -226,6 +201,6 @@ export function BooksSection() {
           </div>
         </div>
       )}
-    </section>
+    </CinematicSection>
   );
 }

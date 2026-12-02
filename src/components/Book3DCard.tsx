@@ -66,7 +66,7 @@ export function Book3DCard({ book, onInspect }: Book3DCardProps) {
 
         {/* Standing 3D Hardcover Volume */}
         <div
-          className="book-3d relative z-10 h-[196px] w-[138px]"
+          className="book-3d relative z-10 h-[222px] w-[156px]"
           style={{
             transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${
               hovered ? -10 : 0

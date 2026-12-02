@@ -15,10 +15,11 @@ import {
   Users,
 } from "lucide-react";
 import { FAQS } from "@/data/faqs";
+import { LaurelHeading } from "@/components/LuxuryPrimitives";
 import {
-  GoldWaveDivider,
-  LaurelHeading,
-} from "@/components/LuxuryPrimitives";
+  CinematicSection,
+  PorcelainBenefitStrip,
+} from "@/components/CinematicSection";
 
 const FAQ_ICONS = [Target, Scale, Users, Laptop, BookOpen, Calendar] as const;
 
@@ -34,42 +35,45 @@ export function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQS[0]?.id ?? null);
 
   return (
-    <section id="faq" className="relative overflow-hidden bg-white">
-      {/* Dark Luxury Architectural FAQ Stage */}
-      <div className="stage-sapphire-dark relative overflow-hidden pt-16 text-white sm:pt-20">
-        {/* Far-Right Warm Academic Bookshelf & Indoor Greenery Flank */}
+    <CinematicSection
+      id="faq"
+      roomBackdrop="/images/rooms/room-faq.webp"
+      stageClassName="pb-16 pt-16 sm:pb-20 sm:pt-20"
+      midground={
         <img
           src="/images/env/faq-right-studio.jpg"
           alt=""
           aria-hidden="true"
-          className="env-fade-left pointer-events-none absolute bottom-12 right-0 top-8 hidden w-[112px] select-none object-cover object-right opacity-90 xl:block 2xl:w-[138px]"
+          className="env-fade-left pointer-events-none absolute bottom-4 right-0 top-4 hidden w-[145px] select-none object-cover object-right opacity-92 lg:block xl:w-[195px] 2xl:w-[245px]"
+        />
+      }
+      bottomTransition={<PorcelainBenefitStrip pillars={FAQ_PILLARS} flipWave />}
+    >
+      <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
+        <LaurelHeading
+          prefix="Frequently Asked"
+          highlight="Questions"
+          subtitle="Clear answers about country selection, 1-to-1 mentorship, mock tests, and licensure registration."
         />
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-          <LaurelHeading
-            prefix="Frequently Asked"
-            highlight="Questions"
-            subtitle="Clear answers about country selection, 1-to-1 mentorship, mock tests, and licensure registration."
-          />
+        <div className="mt-3 flex justify-center">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E2B765]/40 bg-[#E2B765]/12 text-[#FFE5A0]">
+            <GraduationCap className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </div>
 
-          <div className="mt-3 flex justify-center">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E2B765]/40 bg-[#E2B765]/12 text-[#FFE5A0]">
-              <GraduationCap className="h-4 w-4" aria-hidden="true" />
-            </span>
+        <div className="mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          {/* Left Prominent Photorealistic 3D Sapphire Globe Atop Stacked Hardcover Books & Stethoscope */}
+          <div className="flex justify-center lg:col-span-5">
+            <img
+              src="/images/env/faq-globe-books.jpg"
+              alt="Illuminated 3D sapphire and gold globe resting on four leather-bound physiotherapy licensure textbooks and a silver stethoscope"
+              className="env-fade-oval w-full max-w-[300px] select-none object-contain md:max-w-[360px] lg:max-w-[420px]"
+            />
           </div>
 
-          <div className="mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            {/* Left Photorealistic 3D Sapphire Globe Atop Stacked Hardcover Books & Stethoscope */}
-            <div className="hidden lg:col-span-4 lg:flex lg:justify-center">
-              <img
-                src="/images/env/faq-globe-books.jpg"
-                alt="Illuminated 3D sapphire and gold globe resting on four leather-bound physiotherapy licensure textbooks and a silver stethoscope"
-                className="env-fade-oval w-full max-w-[320px] select-none object-contain"
-              />
-            </div>
-
-            {/* Right Luxury Sapphire-Glass + Porcelain-Expanded Accordion */}
-            <div className="space-y-3 lg:col-span-8">
+          {/* Right Luxury Sapphire-Glass + Porcelain-Expanded Accordion */}
+          <div className="space-y-3 lg:col-span-7">
               {FAQS.map((faq, idx) => {
                 const isOpen = openId === faq.id;
                 const Icon = FAQ_ICONS[idx % FAQ_ICONS.length];
@@ -137,40 +141,9 @@ export function FaqSection() {
                   </div>
                 );
               })}
-            </div>
-          </div>
-        </div>
-
-        <GoldWaveDivider fill="#FFFFFF" flip />
-      </div>
-
-      {/* Porcelain-White 5-Pillar FAQ Bottom Strip */}
-      <div className="bg-white pb-16 pt-6 text-[#060D1A] sm:pb-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {FAQ_PILLARS.map((pillar, idx) => {
-              const Icon = pillar.icon;
-              return (
-                <div
-                  key={pillar.label}
-                  className={`flex flex-col items-center text-center ${
-                    idx < FAQ_PILLARS.length - 1
-                      ? "lg:border-r lg:border-slate-200 lg:pr-4"
-                      : ""
-                  }`}
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E2B765]/55 bg-[#FDF7E7] text-[#9A6B16]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="mt-2.5 text-sm font-semibold leading-snug text-[#060D1A]">
-                    {pillar.label}
-                  </span>
-                </div>
-              );
-            })}
           </div>
         </div>
       </div>
-    </section>
+    </CinematicSection>
   );
 }

@@ -133,21 +133,33 @@ export function ContactFooterSection({
     <>
       <section
         id="contact"
-        className="stage-sapphire-dark relative overflow-hidden border-t border-[#E2B765]/30 pb-14 pt-20 text-white sm:pb-18 sm:pt-24"
+        className="relative overflow-hidden border-t border-[#E2B765]/35 bg-[#030812] pb-16 pt-20 text-white sm:pb-20 sm:pt-24"
       >
+        {/* Full-Width Warm Architectural Consultancy Studio Room Backdrop */}
+        <img
+          src="/images/rooms/room-contact.webp"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030812]/42 via-transparent to-[#030812]/65"
+        />
         {/* Far-Right Warm Sunlit Architectural Office & Plant Flank */}
         <img
           src="/images/env/contact-right-studio.jpg"
           alt=""
           aria-hidden="true"
-          className="env-fade-left pointer-events-none absolute right-0 top-10 hidden h-[440px] w-[96px] select-none object-cover object-right opacity-85 xl:block"
+          className="env-fade-left pointer-events-none absolute right-0 top-8 hidden h-[490px] w-[145px] select-none object-cover object-right opacity-90 lg:block xl:w-[190px] 2xl:w-[235px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFE5A0]/70 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFE5A0]/80 to-transparent"
         />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             {/* Left Column: Heading, Decorative Globe+Books, and 4 Illuminated Contact Cards */}
             <div className="lg:col-span-6">
@@ -170,12 +182,12 @@ export function ContactFooterSection({
               </p>
 
               {/* Photorealistic 3D Globe, Soaring Aircraft & Stacked Books alongside the 4 Contact Cards */}
-              <div className="mt-7 grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
-                <div className="hidden sm:col-span-5 sm:flex sm:justify-center">
+              <div className="mt-7 grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
+                <div className="flex justify-center sm:col-span-5">
                   <img
                     src="/images/env/contact-globe-jet.jpg"
                     alt="Luminous 3D sapphire globe with ascending passenger aircraft, four leather-bound licensure textbooks, and stethoscope"
-                    className="env-fade-oval w-full max-w-[260px] select-none object-contain"
+                    className="env-fade-oval w-full max-w-[270px] select-none object-contain sm:max-w-[310px]"
                   />
                 </div>
 

@@ -18,10 +18,13 @@ import {
 import { BrandMark } from "@/components/BrandMark";
 import { CountryFlag } from "@/components/Flags";
 import {
-  GoldWaveDivider,
   LaurelHeading,
   useGsapStagger,
 } from "@/components/LuxuryPrimitives";
+import {
+  CinematicSection,
+  PorcelainBenefitStrip,
+} from "@/components/CinematicSection";
 import type { FlagCode } from "@/data/pathways";
 
 const JOURNEY_STEPS = [
@@ -114,51 +117,34 @@ export function JourneySection({
   };
 
   return (
-    <section
+    <CinematicSection
       id="process"
-      ref={sectionRef}
-      className="relative overflow-hidden bg-white"
-    >
-      {/* Top Cinematic Sapphire Registration Journey Stage */}
-      <div className="stage-sapphire-dark relative overflow-hidden pt-16 text-white sm:pt-20">
-        {/* Left Photorealistic Global Licensure Passport, Luminous Globe & Stethoscope Flank */}
-        <img
-          src="/images/env/journey-left-props.jpg"
-          alt=""
-          aria-hidden="true"
-          className="env-fade-right pointer-events-none absolute bottom-12 left-0 top-10 hidden w-[235px] select-none object-contain object-left-bottom opacity-95 xl:block 2xl:w-[275px]"
-        />
-        {/* Right Photorealistic Golden World Landmarks Skyline & Soaring Jet Flank */}
-        <img
-          src="/images/env/journey-right-skyline.jpg"
-          alt=""
-          aria-hidden="true"
-          className="env-fade-left pointer-events-none absolute bottom-12 right-0 top-6 hidden w-[240px] select-none object-contain object-right-bottom opacity-95 xl:block 2xl:w-[285px]"
-        />
-
-        {/* Decorative Ascending Jet Trail SVG */}
-        <svg
-          viewBox="0 0 1200 180"
-          fill="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-6 hidden w-[460px] opacity-40 lg:block"
-        >
-          <path
-            d="M40 165 C280 140, 620 92, 1140 24"
-            stroke="url(#jet-arc)"
-            strokeWidth="2"
-            strokeDasharray="6 6"
+      sectionRef={sectionRef}
+      roomBackdrop="/images/rooms/room-journey.webp"
+      stageClassName="pb-16 pt-16 sm:pb-20 sm:pt-20"
+      midground={
+        <>
+          {/* Left Global Licensure Passport, Luminous Globe & Stethoscope Flank */}
+          <img
+            src="/images/env/journey-left-props.jpg"
+            alt=""
+            aria-hidden="true"
+            className="env-fade-right pointer-events-none absolute bottom-4 left-0 top-6 hidden w-[235px] select-none object-contain object-left-bottom opacity-95 lg:block xl:w-[320px] 2xl:w-[395px]"
           />
-          <defs>
-            <linearGradient id="jet-arc" x1="40" y1="165" x2="1140" y2="24">
-              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0" />
-              <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#FFE5A0" />
-            </linearGradient>
-          </defs>
-        </svg>
-
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+          {/* Right Golden World Landmarks Skyline & Soaring Jet Flank */}
+          <img
+            src="/images/env/journey-right-skyline.jpg"
+            alt=""
+            aria-hidden="true"
+            className="env-fade-left pointer-events-none absolute bottom-4 right-0 top-4 hidden w-[245px] select-none object-contain object-right-bottom opacity-95 lg:block xl:w-[335px] 2xl:w-[410px]"
+          />
+        </>
+      }
+      bottomTransition={
+        <PorcelainBenefitStrip pillars={SUPPORT_PILLARS} flipWave />
+      }
+    >
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="mb-4 flex items-center justify-center gap-4">
             <span
               aria-hidden="true"
@@ -293,38 +279,7 @@ export function JourneySection({
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        </div>
-
-        <GoldWaveDivider fill="#FFFFFF" flip />
       </div>
-
-      {/* Porcelain-White 5-Pillar Support Strip */}
-      <div className="bg-white pb-16 pt-6 text-[#060D1A] sm:pb-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {SUPPORT_PILLARS.map((pillar, idx) => {
-              const Icon = pillar.icon;
-              return (
-                <div
-                  key={pillar.label}
-                  className={`flex flex-col items-center text-center ${
-                    idx < SUPPORT_PILLARS.length - 1
-                      ? "lg:border-r lg:border-slate-200 lg:pr-4"
-                      : ""
-                  }`}
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E2B765]/55 bg-[#FDF7E7] text-[#9A6B16]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="mt-2.5 text-sm font-semibold leading-snug text-[#060D1A]">
-                    {pillar.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </section>
+    </CinematicSection>
   );
 }

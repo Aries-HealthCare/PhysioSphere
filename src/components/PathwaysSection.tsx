@@ -94,20 +94,29 @@ export function PathwaysSection({
   return (
     <section
       id="pathways"
-      className="relative overflow-hidden bg-gradient-to-b from-[#F5F7FB] via-[#F8FAFD] to-[#F3F5F9] py-20 text-[#0B172A] sm:py-24"
+      className="relative overflow-hidden bg-[#F8FAFC] py-20 text-[#0B172A] sm:py-24"
     >
+      {/* Full-Width Luminous Porcelain Marble & Champagne Silk Backdrop */}
+      <img
+        src="/images/rooms/room-pathways.webp"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+      />
+
       {/* Luxury Top-Left International Licensure Passport & Top-Right Soaring Jet + Sapphire Globe */}
       <img
         src="/images/env/pathways-passport.jpg"
         alt=""
         aria-hidden="true"
-        className="env-fade-corner-tl pointer-events-none absolute left-0 top-0 hidden w-44 select-none object-contain object-left-top opacity-95 md:block lg:w-56 xl:w-64"
+        className="env-fade-corner-tl pointer-events-none absolute left-0 top-0 hidden w-44 select-none object-contain object-left-top opacity-95 md:block lg:w-64 xl:w-76 2xl:w-84"
       />
       <img
         src="/images/env/pathways-globe-plane.jpg"
         alt=""
         aria-hidden="true"
-        className="env-fade-corner-tr pointer-events-none absolute right-0 top-0 hidden w-48 select-none object-contain object-right-top opacity-95 md:block lg:w-64 xl:w-76"
+        className="env-fade-corner-tr pointer-events-none absolute right-0 top-0 hidden w-48 select-none object-contain object-right-top opacity-95 md:block lg:w-72 xl:w-84 2xl:w-96"
       />
 
       {/* Sweeping Champagne-Gold Silk Ambient Ribbons */}
@@ -115,18 +124,18 @@ export function PathwaysSection({
         viewBox="0 0 1440 420"
         fill="none"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-12 w-full opacity-55"
+        className="pointer-events-none absolute inset-x-0 top-10 w-full opacity-70"
       >
         <path
           d="M-60 220 C260 60, 640 340, 1080 140 C1240 68, 1380 110, 1500 70"
           stroke="#E2B765"
-          strokeOpacity="0.45"
-          strokeWidth="2"
+          strokeOpacity="0.55"
+          strokeWidth="2.4"
         />
         <path
           d="M-40 280 C340 160, 760 400, 1480 190"
           stroke="#38BDF8"
-          strokeOpacity="0.22"
+          strokeOpacity="0.28"
           strokeWidth="1.5"
         />
       </svg>
@@ -138,10 +147,10 @@ export function PathwaysSection({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#E5C16C]/16 blur-3xl"
+        className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#E5C16C]/18 blur-3xl"
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         {/* Gold-Flanked Eyebrow & Editorial Serif Heading */}
         <div className="mx-auto max-w-3xl text-center">
           <div className="flex items-center justify-center gap-3.5 text-xs font-bold tracking-[0.2em] text-[#9A6B16] uppercase">
@@ -241,12 +250,12 @@ export function PathwaysSection({
                     alt=""
                     className="h-full w-full object-cover object-right transition-transform duration-500 group-hover:scale-105"
                   />
-                  {/* Smooth White-to-Transparent Horizontal Fade Mask */}
+                  {/* Crisp Balanced White-to-Landmark Fade so right 50% architecture shines vividly */}
                   <div
                     className="absolute inset-0"
                     style={{
                       background:
-                        "linear-gradient(90deg, rgba(255,255,255,0.99) 0%, rgba(255,255,255,0.97) 48%, rgba(255,255,255,0.84) 64%, rgba(255,255,255,0.16) 82%, rgba(255,255,255,0) 100%)",
+                        "linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.94) 44%, rgba(255,255,255,0.72) 58%, rgba(255,255,255,0.08) 76%, rgba(255,255,255,0) 100%)",
                     }}
                   />
                 </div>

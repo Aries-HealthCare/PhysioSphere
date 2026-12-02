@@ -89,39 +89,55 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="hero-atmosphere relative overflow-hidden border-b border-[#E2B765]/30 pb-28 pt-24 text-white sm:pb-34 sm:pt-28 lg:pb-38 lg:pt-30"
+      className="relative overflow-hidden border-b border-[#E2B765]/35 bg-[#030812] pb-28 pt-24 text-white sm:pb-34 sm:pt-28 lg:pb-40 lg:pt-28"
     >
-      {/* Far-Left Architectural Studio Prop (Anatomical Model, Greenery & Brass Wire Globe) */}
+      {/* Layer 02 & 03: Full-Width 1920x1080 Architectural Studio Room Backdrop */}
+      <img
+        src="/images/rooms/room-hero.webp"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030812]/38 via-transparent to-[#030812]/55"
+      />
+      <div
+        aria-hidden="true"
+        className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.05] to-transparent"
+      />
+
+      {/* Far-Left Architectural Studio Prop (Anatomical Model, Greenery & Brass Wire Globe — 2xl peripheral only so 1280px text stays 100% clear) */}
       <img
         src="/images/env/hero-left-studio.jpg"
         alt=""
         aria-hidden="true"
-        className="env-fade-right pointer-events-none absolute bottom-20 left-0 top-12 hidden w-[86px] select-none object-cover object-left opacity-90 xl:block 2xl:w-[104px]"
+        className="env-fade-right pointer-events-none absolute bottom-28 left-0 top-14 hidden w-[124px] select-none object-cover object-left opacity-92 2xl:block"
       />
 
       {/* Reflective Gold-Veined Dark Marble Foreground Desk with Licensure Book & Stethoscope */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 select-none overflow-hidden sm:h-40"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 select-none overflow-hidden sm:h-40 lg:h-44"
       >
         <img
           src="/images/env/hero-marble-desk.jpg"
           alt=""
           className="h-full w-full object-cover object-bottom opacity-95"
         />
-        <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#060D1A] via-[#060D1A]/75 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#040B18] via-[#040B18]/75 to-transparent" />
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-gradient-to-r from-transparent via-[#E2B765]/75 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-gradient-to-r from-transparent via-[#E2B765]/80 to-transparent"
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* 3-Column Editorial + 3D Globe + Country Flag Rail */}
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-5">
+      <div className="relative z-10 mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10">
+        {/* 3-Column Wide Cinematic Editorial (40%) + Dominant 3D Globe (44%) + Country Rail (16%) */}
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-4">
           {/* Left Editorial Column */}
           <div className="text-center lg:col-span-5 lg:text-left">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E2B765]/55 bg-[#0B192E]/82 px-4 py-1.5 text-[11px] font-semibold tracking-[0.15em] text-[#FFE5A0] uppercase shadow-[0_0_28px_rgba(226,183,101,0.18)]">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E2B765]/60 bg-[#07182E]/88 px-4 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-[#FFE5A0] uppercase shadow-[0_0_28px_rgba(226,183,101,0.22)]">
               <Sparkles
                 className="h-3.5 w-3.5 text-[#E2B765]"
                 aria-hidden="true"
@@ -129,7 +145,7 @@ export function HeroSection({
               <span>Est. 2012 • 95% Licensing &amp; Exam Success Rate</span>
             </div>
 
-            <h1 className="font-serif text-4xl font-semibold leading-[1.07] tracking-tight text-white sm:text-5xl lg:text-[3.45rem]">
+            <h1 className="font-serif text-[clamp(2.35rem,4.2vw,4.35rem)] font-semibold leading-[1.06] tracking-tight text-white">
               Clear Your Global Physiotherapy License —{" "}
               <span className="text-gold-gradient italic font-semibold">
                 First Attempt.
@@ -210,8 +226,8 @@ export function HeroSection({
         </div>
 
         {/* Bottom Frosted Gold-Bordered Stats Dock + Live Active Pathway Card */}
-        <div className="mt-8 grid grid-cols-1 gap-4 lg:mt-10 lg:grid-cols-12">
-          <div className="glass-obsidian grid grid-cols-2 gap-4 rounded-2xl border-[#E2B765]/40 px-5 py-4 sm:grid-cols-4 lg:col-span-8">
+        <div className="mt-6 grid grid-cols-1 gap-4 lg:mt-8 lg:grid-cols-12">
+          <div className="glass-sapphire-card grid grid-cols-2 gap-4 rounded-2xl border-[#E2B765]/45 px-6 py-4 sm:grid-cols-4 lg:col-span-8">
             {AUTHORITY_STATS.map((stat) => {
               const Icon = stat.icon;
               return (

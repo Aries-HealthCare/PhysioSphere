@@ -88,71 +88,77 @@ export function FounderSection() {
       className="relative overflow-hidden bg-white"
     >
       {/* Top Cinematic Midnight Sapphire Founder Stage */}
-      <div className="stage-sapphire-dark relative overflow-hidden text-white">
-        {/* Far-Left Subtle Illuminated Anatomical Spine Prop */}
+      <div className="relative overflow-hidden bg-[#030812] text-white">
+        {/* Full-Width Warm Backlit Academic Library Room Backdrop */}
+        <img
+          src="/images/rooms/room-founder.webp"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#040C1B]/25 via-[#051023]/48 to-[#040C1B]/72"
+        />
+        {/* Far-Left Illuminated Anatomical Spine Prop */}
         <img
           src="/images/env/founder-spine-edge.jpg"
           alt=""
           aria-hidden="true"
-          className="env-fade-right pointer-events-none absolute left-0 top-6 hidden h-[340px] w-14 select-none object-cover object-left opacity-80 xl:block"
+          className="env-fade-right pointer-events-none absolute left-0 top-6 hidden h-[390px] w-20 select-none object-cover object-left opacity-88 xl:block 2xl:w-24"
         />
         {/* Warm Backlit Academic Library Bookshelf & Antique Brass Globe Bokeh Backdrop */}
         <img
           src="/images/env/founder-bookshelf-bokeh.jpg"
           alt=""
           aria-hidden="true"
-          className="env-fade-oval pointer-events-none absolute left-[35%] top-4 hidden h-[380px] w-36 select-none object-cover opacity-75 lg:block"
+          className="env-fade-oval pointer-events-none absolute left-[33%] top-4 hidden h-[420px] w-48 select-none object-cover opacity-85 lg:block xl:w-56"
         />
         {/* Sweeping Champagne-Gold Architectural Light Ribbon */}
         <svg
           viewBox="0 0 1440 260"
           fill="none"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 w-full opacity-55"
+          className="pointer-events-none absolute inset-x-0 top-0 w-full opacity-65"
         >
           <path
-            d="M720 10 C1020 35, 1260 110, 1480 40"
+            d="M680 10 C1020 35, 1260 110, 1480 40"
             stroke="#E2B765"
-            strokeOpacity="0.6"
-            strokeWidth="2.2"
+            strokeOpacity="0.7"
+            strokeWidth="2.4"
           />
           <path
-            d="M840 0 C1100 50, 1300 95, 1480 12"
+            d="M820 0 C1100 50, 1300 95, 1480 12"
             stroke="#FFE5A0"
-            strokeOpacity="0.35"
-            strokeWidth="1.2"
+            strokeOpacity="0.4"
+            strokeWidth="1.3"
           />
         </svg>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#E2B765]/15 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-1/4 h-72 w-72 rounded-full bg-[#38BDF8]/16 blur-3xl"
-        />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-18 pt-16 sm:px-6 sm:pb-22 sm:pt-20 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-20 lg:px-10">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
-            {/* Left: Approved Studio Founder Portrait (Preserving Exact Identity) */}
+            {/* Left: Approved Studio Founder Portrait Organically Integrated into Academic Library */}
             <div className="relative lg:col-span-5">
-              <div className="group relative mx-auto max-w-md overflow-hidden rounded-3xl border border-[#E2B765]/50 bg-[#071B30] shadow-[0_28px_72px_-20px_rgba(0,0,0,0.88)]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(circle_at_42%_48%,rgba(226,183,101,0.26),rgba(56,189,248,0.14)_52%,transparent_75%)] blur-2xl"
+              />
+              <div className="group relative mx-auto max-w-[490px] overflow-hidden rounded-[2rem]">
                 <img
                   src="/images/dr-khyati-shah.jpg"
                   alt="Dr. Khyati M. Shah, Founder of PhysioSphere, in embroidered navy clinical scrubs with arms folded"
-                  className="aspect-[4/3] w-full object-cover object-left transition-transform duration-700 ease-out group-hover:scale-[1.02] sm:aspect-[4/4]"
+                  className="env-fade-oval aspect-[4/3] w-full object-cover object-left transition-transform duration-700 ease-out group-hover:scale-[1.02] sm:aspect-[10/9]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/15"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#040D1D] via-[#040D1D]/45 to-transparent"
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#051024]/90 via-[#051024]/30 to-transparent"
-                />
-                <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-xs font-semibold">
-                  <span className="text-[#FFE5A0]">Dr. Khyati M. Shah</span>
-                  <span className="rounded-full border border-[#E2B765]/50 bg-[#050D1A]/80 px-2.5 py-0.5 text-[11px] text-slate-200 backdrop-blur-md">
+                <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between text-xs font-semibold">
+                  <span className="font-serif text-sm text-[#FFE5A0] drop-shadow">
+                    Dr. Khyati M. Shah
+                  </span>
+                  <span className="rounded-full border border-[#E2B765]/60 bg-[#050D1A]/85 px-3 py-0.5 text-[11px] text-[#FFE5A0] backdrop-blur-md">
                     Founded 2012
                   </span>
                 </div>
@@ -232,6 +238,7 @@ export function FounderSection() {
                             target={stat.target}
                             suffix={stat.suffix}
                             fallbackText={stat.fallback}
+                            animate={false}
                           />
                         </div>
                         <div className="mt-1 text-[11px] leading-tight text-slate-300">

@@ -93,7 +93,7 @@ export function GlobeCanvas({
   return (
     <WebGLErrorBoundary fallback={fallback}>
       <div
-        className={`relative mx-auto aspect-square w-full max-w-[460px] select-none ${
+        className={`relative mx-auto aspect-square w-full max-w-[480px] select-none sm:max-w-[540px] lg:max-w-[600px] xl:max-w-[650px] 2xl:max-w-[690px] ${
           isTouchDevice
             ? "pointer-events-none touch-pan-y"
             : "cursor-grab active:cursor-grabbing"
@@ -104,7 +104,7 @@ export function GlobeCanvas({
           <Canvas
             dpr={[1, 2]}
             style={getCanvasInteractionStyle(isTouchDevice)}
-            camera={{ position: [0, 0.28, 7.45], fov: 42 }}
+            camera={{ position: [0, 0.2, 6.85], fov: 40 }}
             gl={{
               antialias: true,
               alpha: true,
