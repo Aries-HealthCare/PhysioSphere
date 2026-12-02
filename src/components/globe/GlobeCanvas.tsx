@@ -80,7 +80,7 @@ export function GlobeCanvas({
         <Suspense fallback={fallback}>
           <Canvas
             dpr={[1, 2]}
-            camera={{ position: [0, 0.35, 6.45], fov: 42 }}
+            camera={{ position: [0, 0.25, 6.95], fov: 42 }}
             gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           >
             <LicensureGlobeScene

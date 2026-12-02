@@ -35,9 +35,9 @@ export interface HeroSectionProps {
 }
 
 const AUTHORITY_STATS = [
-  { icon: Calendar, value: "Est. 2012", label: "14+ Years Mentorship" },
-  { icon: Users, value: "1,500+", label: "Physiotherapists Guided" },
-  { icon: Award, value: "95%", label: "Licensing & Exam Success" },
+  { icon: Calendar, value: "Est. 2012", label: "14+ Yrs Mentorship" },
+  { icon: Users, value: "1,500+", label: "Physios Guided" },
+  { icon: Award, value: "95%", label: "Licensing Success" },
   { icon: Globe2, value: "9", label: "Global Pathways" },
 ] as const;
 
@@ -88,23 +88,23 @@ export function HeroSection({
             </p>
 
             {/* Dual High-Contrast CTAs */}
-            <div className="mt-7 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center lg:justify-start">
+            <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
               <button
                 type="button"
                 onClick={onStartMockTest}
-                className="btn-cerulean inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold sm:text-base"
+                className="btn-cerulean inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3.5 text-sm font-semibold"
               >
                 <span>Try Sample Mock Test</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
 
               <a
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-emerald inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold sm:text-base"
+                className="btn-emerald inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3.5 text-sm font-semibold"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>WhatsApp Counseling</span>
               </a>
             </div>
@@ -116,7 +116,7 @@ export function HeroSection({
               activePathwayId={activePathwayId}
               onSelectPathway={onSelectPathway}
             />
-            <p className="mt-1 hidden text-center text-xs tracking-wide text-slate-400 md:block">
+            <p className="mt-3 hidden text-center text-xs tracking-wide text-slate-400 md:block">
               Drag globe or click any country beacon to explore your licensure route
             </p>
           </div>
