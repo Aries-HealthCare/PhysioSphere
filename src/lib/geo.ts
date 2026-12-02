@@ -185,3 +185,26 @@ function generateWorldLandDots(): ReadonlyArray<[number, number]> {
 
 export const WORLD_LAND_DOTS: ReadonlyArray<[number, number]> =
   generateWorldLandDots();
+
+/**
+ * Returns true when a point on a sphere (centered at `center`) lies on the camera-facing
+ * hemisphere so floating HTML badges are occluded when rotated to the back side.
+ */
+export function isPointOnFrontHemisphere(
+  pointWorld: Vec3Tuple,
+  cameraPos: Vec3Tuple,
+  center: Vec3Tuple = [0, 0, 0]
+): boolean {
+  const nx = pointWorld[0] - center[0];
+  const ny = pointWorld[1] - center[1];
+  const nz = pointWorld[2] - center[2];
+  const nLen = Math.hypot(nx, ny, nz) || 1;
+
+  const vx = cameraPos[0] - center[0];
+  const vy = cameraPos[1] - center[1];
+  const vz = cameraPos[2] - center[2];
+  const vLen = Math.hypot(vx, vy, vz) || 1;
+
+  const dot = (nx * vx + ny * vy + nz * vz) / (nLen * vLen);
+  return dot > 0.12;
+}

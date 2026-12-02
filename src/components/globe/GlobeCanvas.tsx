@@ -10,6 +10,15 @@ interface GlobeCanvasProps {
   onSelectPathway: (pathwayId: string) => void;
 }
 
+export function getCanvasInteractionStyle(
+  isTouchDevice: boolean
+): React.CSSProperties {
+  return {
+    pointerEvents: isTouchDevice ? "none" : "auto",
+    touchAction: isTouchDevice ? "pan-y" : "none",
+  };
+}
+
 class WebGLErrorBoundary extends Component<
   { fallback: React.ReactNode; children: React.ReactNode },
   { hasError: boolean }
@@ -31,10 +40,10 @@ function detectWebGLSupport(): boolean {
   if (typeof window === "undefined") return false;
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
-    );
+    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
   } catch {
     return false;
   }
@@ -45,17 +54,29 @@ export function GlobeCanvas({
   onSelectPathway,
 }: GlobeCanvasProps) {
   const [webglReady, setWebglReady] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   useEffect(() => {
     setWebglReady(detectWebGLSupport());
-    if (typeof window.matchMedia === "function") {
-      setReducedMotion(
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      );
-      setIsTouchDevice(window.matchMedia("(max-width: 767px)").matches);
-    }
+    if (typeof window.matchMedia !== "function") return;
+
+    const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const touchMq = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+
+    const syncMotion = () => setReducedMotion(motionMq.matches);
+    const syncTouch = () => setIsTouchDevice(touchMq.matches);
+
+    syncMotion();
+    syncTouch();
+
+    motionMq.addEventListener?.("change", syncMotion);
+    touchMq.addEventListener?.("change", syncTouch);
+    return () => {
+      motionMq.removeEventListener?.("change", syncMotion);
+      touchMq.removeEventListener?.("change", syncTouch);
+    };
   }, []);
 
   const fallback = (
@@ -65,7 +86,7 @@ export function GlobeCanvas({
     />
   );
 
-  if (!webglReady) {
+  if (!webglReady || contextLost) {
     return fallback;
   }
 
@@ -73,15 +94,29 @@ export function GlobeCanvas({
     <WebGLErrorBoundary fallback={fallback}>
       <div
         className={`relative mx-auto aspect-square w-full max-w-[460px] select-none ${
-          isTouchDevice ? "pointer-events-none touch-pan-y" : "cursor-grab active:cursor-grabbing"
+          isTouchDevice
+            ? "pointer-events-none touch-pan-y"
+            : "cursor-grab active:cursor-grabbing"
         }`}
         aria-label="Interactive 3D Global Licensure Sphere"
       >
         <Suspense fallback={fallback}>
           <Canvas
             dpr={[1, 2]}
-            camera={{ position: [0, 0.25, 6.95], fov: 42 }}
-            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+            style={getCanvasInteractionStyle(isTouchDevice)}
+            camera={{ position: [0, 0.28, 7.45], fov: 42 }}
+            gl={{
+              antialias: true,
+              alpha: true,
+              powerPreference: "high-performance",
+            }}
+            onCreated={({ gl }) => {
+              const handleLost = (e: Event) => {
+                e.preventDefault();
+                setContextLost(true);
+              };
+              gl.domElement.addEventListener("webglcontextlost", handleLost, false);
+            }}
           >
             <LicensureGlobeScene
               activePathwayId={activePathwayId}

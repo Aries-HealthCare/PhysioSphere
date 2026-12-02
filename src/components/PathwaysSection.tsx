@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -30,13 +30,53 @@ export function PathwaysSection({
 }: PathwaysSectionProps) {
   const [selectedRegion, setSelectedRegion] = useState<RegionKey>("all");
   const [detailPathway, setDetailPathway] = useState<Pathway | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const visiblePathways = filterPathwaysByRegion(selectedRegion);
 
+  const closeModal = () => {
+    setDetailPathway(null);
+    const opener = openerRef.current;
+    openerRef.current = null;
+    if (opener) {
+      opener.focus();
+    }
+  };
+
+  const openModal = (pathway: Pathway) => {
+    openerRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    setDetailPathway(pathway);
+  };
+
   useEffect(() => {
     if (!detailPathway) return;
+    closeBtnRef.current?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDetailPathway(null);
+      if (e.key === "Escape") {
+        closeModal();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -162,7 +202,7 @@ export function PathwaysSection({
                 <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                   <button
                     type="button"
-                    onClick={() => setDetailPathway(pathway)}
+                    onClick={() => openModal(pathway)}
                     className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#0B63A8] transition-colors hover:text-[#084B80]"
                   >
                     <span>View Pathway Details</span>
@@ -188,9 +228,10 @@ export function PathwaysSection({
       {detailPathway && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#050D1A]/75 p-4 backdrop-blur-md"
-          onClick={() => setDetailPathway(null)}
+          onClick={closeModal}
         >
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="pathway-modal-title"
@@ -198,8 +239,9 @@ export function PathwaysSection({
             className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-[#E5C16C]/35 bg-[#071326] p-6 text-white shadow-2xl sm:p-8"
           >
             <button
+              ref={closeBtnRef}
               type="button"
-              onClick={() => setDetailPathway(null)}
+              onClick={closeModal}
               aria-label="Close pathway details"
               className="absolute right-5 top-5 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
             >

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import type { FlagCode } from "@/data/pathways";
 
 interface CountryFlagProps {
@@ -12,7 +12,8 @@ export function CountryFlag({
   size = 24,
   className = "",
 }: CountryFlagProps) {
-  const clipId = `flag-clip-${code}-${size}`;
+  const uid = useId();
+  const clipId = `flag-clip-${code}-${uid}`;
 
   return (
     <svg

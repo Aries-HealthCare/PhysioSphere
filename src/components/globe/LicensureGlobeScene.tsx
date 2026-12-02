@@ -8,6 +8,7 @@ import {
   ORIGIN_MUMBAI,
   WORLD_LAND_DOTS,
   computeGeodesicArcPoints,
+  isPointOnFrontHemisphere,
   latLonToVector3,
 } from "@/lib/geo";
 import { GLOBE_HUBS, PATHWAYS, type GlobeHub } from "@/data/pathways";
@@ -354,8 +355,13 @@ export function LicensureGlobeScene({
   isTouchDevice,
 }: LicensureGlobeSceneProps) {
   const globeGroupRef = useRef<THREE.Group>(null);
+  const mumbaiBeaconRef = useRef<THREE.Group>(null);
+  const mumbaiBadgeRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null);
   const userDraggingRef = useRef(false);
   const idleTimerRef = useRef(0);
+  const worldPosVec = useMemo(() => new THREE.Vector3(), []);
+  const homeCamPos = useMemo(() => new THREE.Vector3(0, 0.28, 7.45), []);
 
   const activePathway = useMemo(
     () => PATHWAYS.find((p) => p.id === activePathwayId) ?? PATHWAYS[0],
@@ -396,9 +402,20 @@ export function LicensureGlobeScene({
     []
   );
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const group = globeGroupRef.current;
     if (!group) return;
+
+    // Occlude Mumbai HTML badge whenever Mumbai rotates behind the sphere
+    if (mumbaiBeaconRef.current && mumbaiBadgeRef.current) {
+      mumbaiBeaconRef.current.getWorldPosition(worldPosVec);
+      const visible = isPointOnFrontHemisphere(
+        [worldPosVec.x, worldPosVec.y, worldPosVec.z],
+        [camera.position.x, camera.position.y, camera.position.z],
+        [0, 0.14, 0]
+      );
+      mumbaiBadgeRef.current.style.opacity = visible ? "1" : "0";
+    }
 
     if (userDraggingRef.current) {
       manualFocusRef.current = false;
@@ -406,6 +423,10 @@ export function LicensureGlobeScene({
     }
 
     if (manualFocusRef.current) {
+      // Smoothly return camera toward canonical +Z viewpoint so OrbitControls and targetRot stay in sync
+      camera.position.lerp(homeCamPos, Math.min(1, delta * 3.8));
+      controlsRef.current?.update();
+
       // Smoothly slerp to the chosen pathway orientation
       const shortestDeltaY =
         Math.atan2(
@@ -459,7 +480,7 @@ export function LicensureGlobeScene({
           <DotMatrixContinents />
 
           {/* Mumbai Origin Hub Beacon & Glass Pill */}
-          <group position={mumbaiPos}>
+          <group ref={mumbaiBeaconRef} position={mumbaiPos}>
             <mesh>
               <sphereGeometry args={[0.075, 16, 16]} />
               <meshBasicMaterial color="#FFF4CC" toneMapped={false} />
@@ -470,7 +491,10 @@ export function LicensureGlobeScene({
               distanceFactor={7.5}
               style={{ pointerEvents: "none" }}
             >
-              <div className="whitespace-nowrap rounded-full border border-[#E5C16C]/70 bg-[#050D1A]/85 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#F5DF9E] shadow-lg backdrop-blur-md">
+              <div
+                ref={mumbaiBadgeRef}
+                className="whitespace-nowrap rounded-full border border-[#E5C16C]/70 bg-[#050D1A]/85 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#F5DF9E] shadow-lg backdrop-blur-md transition-opacity duration-200"
+              >
                 Mumbai
               </div>
             </Html>
@@ -514,6 +538,7 @@ export function LicensureGlobeScene({
 
       {!isTouchDevice && (
         <OrbitControls
+          ref={controlsRef}
           enableZoom={false}
           enablePan={false}
           enableDamping
