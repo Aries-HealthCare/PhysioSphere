@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MockTestLab } from "@/components/MockTestLab";
 import { MOCK_QUESTIONS } from "@/data/mockQuestions";
 
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 describe("MockTestLab", () => {
   it("runs through 5 questions without double-counting locked answers and resets cleanly", () => {
     render(<MockTestLab activePathwayName="DHA (Dubai, UAE)" />);
@@ -15,7 +17,7 @@ describe("MockTestLab", () => {
     MOCK_QUESTIONS.forEach((q, idx) => {
       expect(screen.getByText(new RegExp(`Question ${idx + 1} of 5`, "i"))).toBeInTheDocument();
       const correctOption = screen.getByRole("button", {
-        name: new RegExp(q.options[q.correctIndex].slice(0, 18), "i"),
+        name: new RegExp(escapeRegex(q.options[q.correctIndex].slice(0, 18)), "i"),
       });
       fireEvent.click(correctOption);
 
@@ -27,7 +29,7 @@ describe("MockTestLab", () => {
       // Attempt repeat click on wrong option — must remain locked
       const wrongIndex = (q.correctIndex + 1) % 4;
       const wrongOption = screen.getByRole("button", {
-        name: new RegExp(q.options[wrongIndex].slice(0, 18), "i"),
+        name: new RegExp(escapeRegex(q.options[wrongIndex].slice(0, 18)), "i"),
       });
       fireEvent.click(wrongOption);
 
