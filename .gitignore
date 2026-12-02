@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next.js
+.next/
+out/
+build/
+
+# testing
+coverage/
+
+# misc
+.DS_Store
+*.pem
+.env*
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.superpowers/
+next-env.d.ts
+*.tsbuildinfo
