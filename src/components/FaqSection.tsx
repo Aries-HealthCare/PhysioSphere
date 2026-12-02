@@ -37,19 +37,13 @@ export function FaqSection() {
   return (
     <CinematicSection
       id="faq"
-      roomBackdrop="/images/rooms/room-faq.webp"
-      stageClassName="pb-16 pt-16 sm:pb-20 sm:pt-20"
-      midground={
-        <img
-          src="/images/env/faq-right-studio.jpg"
-          alt=""
-          aria-hidden="true"
-          className="env-fade-left pointer-events-none absolute bottom-4 right-0 top-4 hidden w-[145px] select-none object-cover object-right opacity-92 lg:block xl:w-[195px] 2xl:w-[245px]"
-        />
-      }
+      roomBackdrop="/images/backgrounds/08-faq-library.webp"
+      bgPosition="object-left-bottom"
+      gradeClassName="bg-gradient-to-r from-[#030A18]/22 via-[#041024]/56 to-[#030A18]/78"
+      stageClassName="pb-22 pt-16 sm:pb-28 sm:pt-20"
       bottomTransition={<PorcelainBenefitStrip pillars={FAQ_PILLARS} flipWave />}
     >
-      <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <LaurelHeading
           prefix="Frequently Asked"
           highlight="Questions"
@@ -63,14 +57,8 @@ export function FaqSection() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          {/* Left Prominent Photorealistic 3D Sapphire Globe Atop Stacked Hardcover Books & Stethoscope */}
-          <div className="flex justify-center lg:col-span-5">
-            <img
-              src="/images/env/faq-globe-books.jpg"
-              alt="Illuminated 3D sapphire and gold globe resting on four leather-bound physiotherapy licensure textbooks and a silver stethoscope"
-              className="env-fade-oval w-full max-w-[300px] select-none object-contain md:max-w-[360px] lg:max-w-[420px]"
-            />
-          </div>
+          {/* Open Left Showcase Window letting the Supplied 1672x941 Luminous Globe, Stacked Books & Stethoscope shine cleanly */}
+          <div className="hidden lg:col-span-5 lg:block" aria-hidden="true" />
 
           {/* Right Luxury Sapphire-Glass + Porcelain-Expanded Accordion */}
           <div className="space-y-3 lg:col-span-7">

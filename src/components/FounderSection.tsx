@@ -89,9 +89,9 @@ export function FounderSection() {
     >
       {/* Top Cinematic Midnight Sapphire Founder Stage */}
       <div className="relative overflow-hidden bg-[#030812] text-white">
-        {/* Full-Width Warm Backlit Academic Library Room Backdrop */}
+        {/* Supplied 1672x941 Executive Founder Academic Office Background */}
         <img
-          src="/images/rooms/room-founder.webp"
+          src="/images/backgrounds/06-founder-office.webp"
           alt=""
           aria-hidden="true"
           loading="lazy"
@@ -99,42 +99,12 @@ export function FounderSection() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#040C1B]/25 via-[#051023]/48 to-[#040C1B]/72"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#040C1B]/52 via-[#051023]/62 to-[#040C1B]/82"
         />
-        {/* Far-Left Illuminated Anatomical Spine Prop */}
-        <img
-          src="/images/env/founder-spine-edge.jpg"
-          alt=""
+        <div
           aria-hidden="true"
-          className="env-fade-right pointer-events-none absolute left-0 top-6 hidden h-[390px] w-20 select-none object-cover object-left opacity-88 xl:block 2xl:w-24"
+          className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.06] to-transparent"
         />
-        {/* Warm Backlit Academic Library Bookshelf & Antique Brass Globe Bokeh Backdrop */}
-        <img
-          src="/images/env/founder-bookshelf-bokeh.jpg"
-          alt=""
-          aria-hidden="true"
-          className="env-fade-oval pointer-events-none absolute left-[33%] top-4 hidden h-[420px] w-48 select-none object-cover opacity-85 lg:block xl:w-56"
-        />
-        {/* Sweeping Champagne-Gold Architectural Light Ribbon */}
-        <svg
-          viewBox="0 0 1440 260"
-          fill="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 w-full opacity-65"
-        >
-          <path
-            d="M680 10 C1020 35, 1260 110, 1480 40"
-            stroke="#E2B765"
-            strokeOpacity="0.7"
-            strokeWidth="2.4"
-          />
-          <path
-            d="M820 0 C1100 50, 1300 95, 1480 12"
-            stroke="#FFE5A0"
-            strokeOpacity="0.4"
-            strokeWidth="1.3"
-          />
-        </svg>
 
         <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-20 lg:px-10">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">

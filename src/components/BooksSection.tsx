@@ -68,26 +68,10 @@ export function BooksSection() {
     <CinematicSection
       id="books"
       sectionRef={sectionRef}
-      roomBackdrop="/images/rooms/room-books.webp"
-      stageClassName="pb-16 pt-16 sm:pb-20 sm:pt-20"
-      midground={
-        <>
-          {/* Left Library Showroom Flank (Backlit Bookshelves, Plant, Hardcover Stack & Stethoscope) */}
-          <img
-            src="/images/env/books-left-studio.jpg"
-            alt=""
-            aria-hidden="true"
-            className="env-fade-right pointer-events-none absolute bottom-4 left-0 top-4 hidden w-[150px] select-none object-cover object-left opacity-92 lg:block xl:w-[195px] 2xl:w-[245px]"
-          />
-          {/* Right Library Showroom Flank (Backlit Bookshelves & Luminous Sapphire Globe on Brass Stand) */}
-          <img
-            src="/images/env/books-right-studio.jpg"
-            alt=""
-            aria-hidden="true"
-            className="env-fade-left pointer-events-none absolute bottom-4 right-0 top-4 hidden w-[160px] select-none object-cover object-right opacity-92 lg:block xl:w-[210px] 2xl:w-[265px]"
-          />
-        </>
-      }
+      roomBackdrop="/images/backgrounds/07-books-showroom.webp"
+      bgPosition="object-bottom"
+      gradeClassName="bg-gradient-to-b from-[#030A18]/64 via-[#041024]/48 to-[#030A18]/66"
+      stageClassName="pb-22 pt-16 sm:pb-28 sm:pt-20"
       bottomTransition={<PorcelainBenefitStrip pillars={BOOK_PILLARS} />}
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowRight,
@@ -81,6 +81,11 @@ export function HeroSection({
   onStartMockTest,
   onExplorePathway,
 }: HeroSectionProps) {
+  const [webglActive, setWebglActive] = useState(true);
+  const handleWebGLStatus = useCallback((active: boolean) => {
+    setWebglActive(active);
+  }, []);
+
   const activePathway =
     PATHWAYS.find((p) => p.id === activePathwayId) ?? PATHWAYS[0];
 
@@ -89,44 +94,36 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="relative overflow-hidden border-b border-[#E2B765]/35 bg-[#030812] pb-28 pt-24 text-white sm:pb-34 sm:pt-28 lg:pb-40 lg:pt-28"
+      className="relative overflow-hidden border-b border-[#E2B765]/35 bg-[#030812] pb-16 pt-24 text-white sm:pb-20 sm:pt-28 lg:pb-24 lg:pt-28"
     >
-      {/* Layer 02 & 03: Full-Width 1920x1080 Architectural Studio Room Backdrop */}
+      {/* Supplied 1672x941 Architectural Stage: Globe-free studio when live WebGL is active; static globe background only on fallback */}
       <img
-        src="/images/rooms/room-hero.webp"
+        src={
+          webglActive
+            ? "/images/backgrounds/01-hero-live-stage.webp"
+            : "/images/backgrounds/01-hero-static-globe.webp"
+        }
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
       />
+      {/* Cinematic Depth Vignette & Readability Scrim */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030812]/38 via-transparent to-[#030812]/55"
+        className={`pointer-events-none absolute inset-0 ${
+          webglActive
+            ? "bg-gradient-to-r from-[#030812]/88 via-[#051226]/70 to-[#030812]/82"
+            : "bg-gradient-to-r from-[#030812]/82 via-[#041022]/38 to-[#030812]/72"
+        }`}
       />
       <div
         aria-hidden="true"
-        className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.05] to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030812]/65 via-transparent to-[#030812]/85"
       />
-
-      {/* Far-Left Architectural Studio Prop (Anatomical Model, Greenery & Brass Wire Globe — 2xl peripheral only so 1280px text stays 100% clear) */}
-      <img
-        src="/images/env/hero-left-studio.jpg"
-        alt=""
-        aria-hidden="true"
-        className="env-fade-right pointer-events-none absolute bottom-28 left-0 top-14 hidden w-[124px] select-none object-cover object-left opacity-92 2xl:block"
-      />
-
-      {/* Reflective Gold-Veined Dark Marble Foreground Desk with Licensure Book & Stethoscope */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 select-none overflow-hidden sm:h-40 lg:h-44"
-      >
-        <img
-          src="/images/env/hero-marble-desk.jpg"
-          alt=""
-          className="h-full w-full object-cover object-bottom opacity-95"
-        />
-        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#040B18] via-[#040B18]/75 to-transparent" />
-      </div>
+        className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.06] to-transparent"
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-gradient-to-r from-transparent via-[#E2B765]/80 to-transparent"
@@ -186,12 +183,24 @@ export function HeroSection({
 
           {/* Center 3D Interactive Global Licensure Sphere */}
           <div className="relative flex flex-col items-center justify-center lg:col-span-5">
-            <DynamicGlobeCanvas
-              activePathwayId={activePathwayId}
-              onSelectPathway={onSelectPathway}
-            />
-            <p className="mt-1 hidden text-center text-xs tracking-wide text-slate-400 md:block">
-              Drag globe or click any country beacon to explore your route
+            {webglActive ? (
+              <DynamicGlobeCanvas
+                activePathwayId={activePathwayId}
+                onSelectPathway={onSelectPathway}
+                onWebGLStatusChange={handleWebGLStatus}
+              />
+            ) : (
+              /* Non-WebGL Fallback: Static hero globe background shines through without rendering a duplicate globe */
+              <div className="flex min-h-[340px] w-full flex-col items-center justify-end pb-4 sm:min-h-[420px]">
+                <span className="rounded-full border border-[#E2B765]/65 bg-[#040D1E]/85 px-4 py-1.5 text-xs font-semibold text-[#FFE5A0] shadow-lg backdrop-blur-md">
+                  Mumbai → {activePathway.code} ({activePathway.country})
+                </span>
+              </div>
+            )}
+            <p className="mt-1 hidden text-center text-xs tracking-wide text-slate-300/90 md:block">
+              {webglActive
+                ? "Drag globe or click any country beacon to explore your route"
+                : "Select any destination on the right to preview your licensure route"}
             </p>
           </div>
 

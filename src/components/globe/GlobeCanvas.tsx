@@ -8,6 +8,7 @@ import { GlobeFallback } from "@/components/globe/GlobeFallback";
 interface GlobeCanvasProps {
   activePathwayId: string;
   onSelectPathway: (pathwayId: string) => void;
+  onWebGLStatusChange?: (active: boolean) => void;
 }
 
 export function getCanvasInteractionStyle(
@@ -52,6 +53,7 @@ function detectWebGLSupport(): boolean {
 export function GlobeCanvas({
   activePathwayId,
   onSelectPathway,
+  onWebGLStatusChange,
 }: GlobeCanvasProps) {
   const [webglReady, setWebglReady] = useState(false);
   const [contextLost, setContextLost] = useState(false);
@@ -59,7 +61,9 @@ export function GlobeCanvas({
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   useEffect(() => {
-    setWebglReady(detectWebGLSupport());
+    const supported = detectWebGLSupport();
+    setWebglReady(supported);
+    onWebGLStatusChange?.(supported);
     if (typeof window.matchMedia !== "function") return;
 
     const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -77,7 +81,13 @@ export function GlobeCanvas({
       motionMq.removeEventListener?.("change", syncMotion);
       touchMq.removeEventListener?.("change", syncTouch);
     };
-  }, []);
+  }, [onWebGLStatusChange]);
+
+  useEffect(() => {
+    if (contextLost) {
+      onWebGLStatusChange?.(false);
+    }
+  }, [contextLost, onWebGLStatusChange]);
 
   const fallback = (
     <GlobeFallback

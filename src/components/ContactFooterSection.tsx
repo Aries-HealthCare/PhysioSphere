@@ -132,24 +132,21 @@ export function ContactFooterSection({
         id="contact"
         className="relative overflow-hidden border-t border-[#E2B765]/35 bg-[#030812] pb-16 pt-20 text-white sm:pb-20 sm:pt-24"
       >
-        {/* Full-Width Warm Architectural Consultancy Studio Room Backdrop */}
+        {/* Supplied 1672x941 Luxury Concierge Study Background (Sapphire Globe, Warm Lamp, Stacked Books & World Map) */}
         <img
-          src="/images/rooms/room-contact.webp"
+          src="/images/backgrounds/09-contact-concierge.webp"
           alt=""
           aria-hidden="true"
           loading="lazy"
-          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-left-bottom"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030812]/42 via-transparent to-[#030812]/65"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(108deg,rgba(3,10,24,0.74)_0%,rgba(3,10,24,0.48)_42%,rgba(3,10,24,0.78)_100%)]"
         />
-        {/* Far-Right Warm Sunlit Architectural Office & Plant Flank */}
-        <img
-          src="/images/env/contact-right-studio.jpg"
-          alt=""
+        <div
           aria-hidden="true"
-          className="env-fade-left pointer-events-none absolute right-0 top-8 hidden h-[490px] w-[145px] select-none object-cover object-right opacity-90 lg:block xl:w-[190px] 2xl:w-[235px]"
+          className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.055] to-transparent"
         />
         <div
           aria-hidden="true"
@@ -172,21 +169,15 @@ export function ContactFooterSection({
                   Get in Touch With Us
                 </span>
               </h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-base">
                 Connect directly with Dr. Khyati M. Shah &amp; the PhysioSphere
                 mentorship team via WhatsApp, phone, email, or Instagram to map
                 out your fastest path to international licensure.
               </p>
 
-              {/* Photorealistic 3D Globe, Soaring Aircraft & Stacked Books alongside the 4 Contact Cards */}
+              {/* Open Left Showcase Column letting the Supplied Sapphire Globe & Books shine beside the 4 Contact Cards */}
               <div className="mt-7 grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
-                <div className="flex justify-center sm:col-span-5">
-                  <img
-                    src="/images/env/contact-globe-jet.jpg"
-                    alt="Luminous 3D sapphire globe with ascending passenger aircraft, four leather-bound licensure textbooks, and stethoscope"
-                    className="env-fade-oval w-full max-w-[270px] select-none object-contain sm:max-w-[310px]"
-                  />
-                </div>
+                <div className="hidden sm:col-span-5 sm:block" aria-hidden="true" />
 
                 <div className="space-y-3 sm:col-span-7">
                   <a
@@ -477,14 +468,25 @@ export function ContactFooterSection({
         </div>
       </section>
 
-      {/* Luxury Dark Sapphire Footer with Gold Light Divider & Design Credit */}
-      <footer className="relative overflow-hidden border-t border-[#E2B765]/35 bg-[#030812] pb-10 pt-12 text-slate-400">
+      {/* Luxury Dark Sapphire Footer with Supplied 1672x941 Gold/Cyan Light Waves Backdrop */}
+      <footer className="relative overflow-hidden border-t border-[#E2B765]/35 bg-[#030812] pb-12 pt-14 text-slate-300">
+        <img
+          src="/images/backgrounds/10-footer-light-waves.webp"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-bottom opacity-85"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030812]/88 via-[#030A18]/65 to-[#030812]/58"
+        />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFE5A0]/80 to-transparent"
         />
 
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
             <div className="md:col-span-5">
               <BrandMark size="md" />

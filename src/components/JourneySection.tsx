@@ -120,26 +120,10 @@ export function JourneySection({
     <CinematicSection
       id="process"
       sectionRef={sectionRef}
-      roomBackdrop="/images/rooms/room-journey.webp"
-      stageClassName="pb-16 pt-16 sm:pb-20 sm:pt-20"
-      midground={
-        <>
-          {/* Left Global Licensure Passport, Luminous Globe & Stethoscope Flank */}
-          <img
-            src="/images/env/journey-left-props.jpg"
-            alt=""
-            aria-hidden="true"
-            className="env-fade-right pointer-events-none absolute bottom-4 left-0 top-6 hidden w-[235px] select-none object-contain object-left-bottom opacity-95 lg:block xl:w-[320px] 2xl:w-[395px]"
-          />
-          {/* Right Golden World Landmarks Skyline & Soaring Jet Flank */}
-          <img
-            src="/images/env/journey-right-skyline.jpg"
-            alt=""
-            aria-hidden="true"
-            className="env-fade-left pointer-events-none absolute bottom-4 right-0 top-4 hidden w-[245px] select-none object-contain object-right-bottom opacity-95 lg:block xl:w-[335px] 2xl:w-[410px]"
-          />
-        </>
-      }
+      roomBackdrop="/images/backgrounds/05-registration-journey.webp"
+      bgPosition="object-center"
+      gradeClassName="bg-gradient-to-b from-[#030A18]/80 via-[#041024]/48 to-[#030A18]/72"
+      stageClassName="pb-22 pt-16 sm:pb-28 sm:pt-20"
       bottomTransition={
         <PorcelainBenefitStrip pillars={SUPPORT_PILLARS} flipWave />
       }

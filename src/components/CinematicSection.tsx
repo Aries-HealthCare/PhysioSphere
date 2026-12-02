@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import { GoldWaveDivider } from "@/components/LuxuryPrimitives";
 
@@ -8,86 +8,184 @@ export interface CinematicSectionProps {
   id: string;
   sectionRef?: React.RefObject<HTMLElement | null>;
   theme?: "dark" | "light";
-  /** Layer 02: Full-width 1920x1080 architectural studio room backdrop */
+  /** Full-resolution 1672x941 supplied WebP architectural background */
   roomBackdrop: string;
-  /** Layer 03: Optional tonal color-grading overlay class */
+  /** Responsive object-position classes (e.g. "object-center", "object-bottom") */
+  bgPosition?: string;
+  /** Custom gradient/vignette readability overlay class */
   gradeClassName?: string;
-  /** Layer 05: Midground architectural 3D props & flanking scenes */
+  /** Enable subtle GPU scroll parallax on the architectural environment */
+  parallax?: boolean;
+  /** Optional midground decorative overlay elements */
   midground?: React.ReactNode;
-  /** Layer 06 & 07: Foreground marble desk, contact shadows & floor reflections */
+  /** Optional foreground surface accents */
   foreground?: React.ReactNode;
-  /** Layer 09: Optional animated champagne-gold light ribbon trail */
+  /** Enable subtle floating champagne-gold bokeh particles */
+  showParticles?: boolean;
+  /** Enable subtle animated champagne-gold light ribbon */
   showGoldTrail?: boolean;
-  /** Layer 10: Optional sweeping bottom divider or porcelain benefit strip */
+  /** Optional sweeping curved porcelain benefit strip transition */
   bottomTransition?: React.ReactNode;
-  /** Optional custom padding/border classes on the atmospheric stage */
+  /** Padding/border classes on the atmospheric stage */
   stageClassName?: string;
-  /** Layer 08: Real interactive HTML/3D section content */
+  /** Interactive HTML/React section content */
   children: React.ReactNode;
 }
 
+const FLOATING_MOTES = [
+  { left: "8%", top: "24%", size: 4, delay: "0s", dur: "9s" },
+  { left: "22%", top: "68%", size: 3, delay: "1.8s", dur: "11s" },
+  { left: "44%", top: "18%", size: 5, delay: "3.1s", dur: "10s" },
+  { left: "63%", top: "76%", size: 3, delay: "0.9s", dur: "12s" },
+  { left: "78%", top: "30%", size: 4, delay: "2.4s", dur: "9.5s" },
+  { left: "91%", top: "62%", size: 3, delay: "4.0s", dur: "11.5s" },
+] as const;
+
 /**
- * ArchitecturalEnvironment — Layer 02 & 03
- * Renders a full-bleed 100%-viewport-width photorealistic studio backdrop
- * with cinematic color grading so no section ever looks like a flat rectangle.
+ * ArchitecturalEnvironment — Full-bleed responsive background with subtle
+ * GPU-accelerated scroll parallax (disabled under prefers-reduced-motion).
  */
 export function ArchitecturalEnvironment({
   src,
   theme = "dark",
+  bgPosition = "object-center",
   gradeClassName = "",
+  parallax = true,
+  priority = false,
 }: {
   src: string;
   theme?: "dark" | "light";
+  bgPosition?: string;
   gradeClassName?: string;
+  parallax?: boolean;
+  priority?: boolean;
 }) {
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (
+      !parallax ||
+      typeof window === "undefined" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let ctx: { revert: () => void } | undefined;
+    let active = true;
+
+    (async () => {
+      try {
+        const gsapMod = await import("gsap");
+        const stMod = await import("gsap/ScrollTrigger");
+        if (!active || !imgRef.current) return;
+        const gsap = gsapMod.default;
+        gsap.registerPlugin(stMod.ScrollTrigger);
+        const triggerEl = imgRef.current.parentElement;
+        if (!triggerEl) return;
+
+        ctx = gsap.context(() => {
+          gsap.fromTo(
+            imgRef.current,
+            { yPercent: -3.5 },
+            {
+              yPercent: 3.5,
+              ease: "none",
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.6,
+              },
+            }
+          );
+        }, triggerEl);
+      } catch {
+        // Fallback: static positioned background
+      }
+    })();
+
+    return () => {
+      active = false;
+      ctx?.revert();
+    };
+  }, [parallax, src]);
+
   return (
     <>
       <img
+        ref={imgRef}
         src={src}
         alt=""
         aria-hidden="true"
-        loading="lazy"
+        loading={priority ? "eager" : "lazy"}
         decoding="async"
-        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+        className={`pointer-events-none absolute inset-0 h-full w-full select-none object-cover ${
+          parallax ? "scale-[1.08] will-change-transform" : ""
+        } ${bgPosition}`}
       />
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 ${
-          theme === "dark"
-            ? "bg-gradient-to-b from-[#030812]/42 via-transparent to-[#030812]/55"
-            : "bg-gradient-to-b from-[#F8FAFC]/30 via-transparent to-[#F4E8CE]/22"
-        } ${gradeClassName}`}
+          gradeClassName ||
+          (theme === "dark"
+            ? "bg-gradient-to-b from-[#030812]/58 via-[#041022]/42 to-[#030812]/68"
+            : "bg-gradient-to-b from-[#F8FAFC]/62 via-[#F8FAFC]/80 to-[#F8FAFC]/92")
+        }`}
       />
     </>
   );
 }
 
 /**
- * AmbientLighting — Layer 04
- * Synchronized warm champagne-gold & cool electric-cyan directional studio illumination.
+ * AmbientLighting — Directional champagne-gold light sweep & cyan atmosphere.
  */
-export function AmbientLighting({ theme = "dark" }: { theme?: "dark" | "light" }) {
+export function AmbientLighting({
+  theme = "dark",
+  showParticles = true,
+}: {
+  theme?: "dark" | "light";
+  showParticles?: boolean;
+}) {
   if (theme === "light") {
     return (
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-28 top-10 h-96 w-96 rounded-full bg-[#E2B765]/18 blur-3xl" />
-        <div className="absolute -right-28 top-16 h-96 w-96 rounded-full bg-[#38BDF8]/14 blur-3xl" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="light-sweep-beam absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/18 to-transparent" />
       </div>
     );
   }
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute -left-32 top-1/4 h-[26rem] w-[26rem] rounded-full bg-[#E2B765]/14 blur-3xl" />
-      <div className="absolute -right-32 top-1/3 h-[28rem] w-[28rem] rounded-full bg-[#38BDF8]/16 blur-3xl" />
-      <div className="light-sweep-beam absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.05] to-transparent" />
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <div className="light-sweep-beam absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.055] to-transparent" />
+      <div className="absolute -right-24 top-1/4 h-80 w-80 rounded-full bg-[#38BDF8]/[0.08] blur-3xl" />
+      {showParticles &&
+        FLOATING_MOTES.map((m, idx) => (
+          <span
+            key={idx}
+            className="ambient-mote absolute rounded-full bg-[#FFE5A0]/70 shadow-[0_0_10px_rgba(255,229,160,0.8)]"
+            style={{
+              left: m.left,
+              top: m.top,
+              width: `${m.size}px`,
+              height: `${m.size}px`,
+              animationDelay: m.delay,
+              animationDuration: m.dur,
+            }}
+          />
+        ))}
     </div>
   );
 }
 
 /**
- * GoldLightTrail — Layer 09
- * Polished champagne-gold SVG architectural light ribbon with subtle specular sheen.
+ * GoldLightTrail — Illuminated champagne-gold & cyan section ribbon.
  */
 export function GoldLightTrail({
   position = "bottom",
@@ -102,12 +200,19 @@ export function GoldLightTrail({
       fill="none"
       preserveAspectRatio="none"
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 z-10 h-14 w-full opacity-75 ${
-        position === "top" ? "top-0" : "bottom-2"
+      className={`pointer-events-none absolute inset-x-0 z-10 h-12 w-full opacity-75 ${
+        position === "top" ? "top-0" : "bottom-3"
       }`}
     >
       <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id={gradId}
+          x1="0"
+          y1="0"
+          x2="1440"
+          y2="0"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#805317" stopOpacity="0" />
           <stop offset="22%" stopColor="#E2B765" stopOpacity="0.65" />
           <stop offset="50%" stopColor="#FFF5D6" stopOpacity="0.95" />
@@ -116,12 +221,12 @@ export function GoldLightTrail({
         </linearGradient>
       </defs>
       <path
-        d="M0 54 C360 94, 960 4, 1440 48"
+        d="M0 54 C360 92, 960 6, 1440 48"
         stroke={`url(#${gradId})`}
-        strokeWidth="2.2"
+        strokeWidth="2"
       />
       <path
-        d="M0 64 C420 22, 1020 88, 1440 36"
+        d="M0 64 C420 24, 1020 86, 1440 36"
         stroke="#38BDF8"
         strokeOpacity="0.28"
         strokeWidth="1.2"
@@ -131,8 +236,7 @@ export function GoldLightTrail({
 }
 
 /**
- * PorcelainBenefitStrip — Layer 10
- * Curved luxury champagne-gold-rimmed porcelain benefit panel connecting dark showcases.
+ * PorcelainBenefitStrip — Sweeping curved champagne-gold-rimmed porcelain benefit bar.
  */
 export function PorcelainBenefitStrip({
   pillars,
@@ -178,12 +282,14 @@ export function PorcelainBenefitStrip({
 }
 
 /**
- * ReflectivePedestal — Shared multi-tier brushed champagne-gold circular pedestal
- * with specular contact shadow for 3D hardcover book displays.
+ * ReflectivePedestal — Brushed champagne-gold circular pedestal with contact reflection.
  */
 export function ReflectivePedestal() {
   return (
-    <div aria-hidden="true" className="relative mx-auto mt-1 flex flex-col items-center">
+    <div
+      aria-hidden="true"
+      className="relative mx-auto mt-1 flex flex-col items-center"
+    >
       <div className="gold-book-pedestal h-4 w-44 rounded-full" />
       <div className="-mt-1 h-2 w-48 rounded-full bg-gradient-to-r from-transparent via-[#FFE5A0]/40 to-transparent blur-[3px]" />
       <div className="-mt-0.5 h-3 w-40 rounded-full bg-[#38BDF8]/18 blur-md" />
@@ -192,18 +298,20 @@ export function ReflectivePedestal() {
 }
 
 /**
- * CinematicSection — 10-Layer Luxury Visual Environment Container
- * Ensures every section possesses authentic background → midground → foreground depth,
- * directional gold/cyan lighting, reflections, and seamless transitions.
+ * CinematicSection — Full-bleed architectural environment wrapper with
+ * parallax, directional gold light sweeps, floating particles, and transitions.
  */
 export function CinematicSection({
   id,
   sectionRef,
   theme = "dark",
   roomBackdrop,
+  bgPosition = "object-center",
   gradeClassName = "",
+  parallax = true,
   midground,
   foreground,
+  showParticles = true,
   showGoldTrail = true,
   bottomTransition,
   stageClassName = "pt-16 sm:pt-20",
@@ -222,30 +330,24 @@ export function CinematicSection({
           theme === "dark" ? "text-white" : "text-[#060D1A]"
         } ${stageClassName}`}
       >
-        {/* Layers 02 & 03: Full-width architectural environment & color grade */}
         <ArchitecturalEnvironment
           src={roomBackdrop}
           theme={theme}
+          bgPosition={bgPosition}
           gradeClassName={gradeClassName}
+          parallax={parallax}
         />
 
-        {/* Layer 04: Directional warm gold & cool cyan studio lighting */}
-        <AmbientLighting theme={theme} />
+        <AmbientLighting theme={theme} showParticles={showParticles} />
 
-        {/* Layer 05: Midground architectural 3D props & flanking scenes */}
         {midground}
-
-        {/* Layers 06 & 07: Foreground surfaces, marble desks & reflections */}
         {foreground}
 
-        {/* Layer 09: Animated champagne-gold light ribbon */}
         {showGoldTrail && <GoldLightTrail position="bottom" />}
 
-        {/* Layer 08: Interactive HTML & 3D content */}
         <div className="relative z-20">{children}</div>
       </div>
 
-      {/* Layer 10: Seamless wave / porcelain benefit strip transition */}
       {bottomTransition}
     </section>
   );

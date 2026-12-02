@@ -113,26 +113,10 @@ export function WhyChooseSection({ onBookCounseling }: WhyChooseSectionProps) {
     <CinematicSection
       id="why-us"
       sectionRef={sectionRef}
-      roomBackdrop="/images/rooms/room-why.webp"
-      stageClassName="pb-16 pt-16 sm:pb-20 sm:pt-20"
-      midground={
-        <>
-          {/* Left Architectural Clinic Flank (3D Spine, Plant & Stacked Textbooks) */}
-          <img
-            src="/images/env/why-left-studio.jpg"
-            alt=""
-            aria-hidden="true"
-            className="env-fade-right pointer-events-none absolute bottom-4 left-0 top-4 hidden w-[230px] select-none object-cover object-left opacity-92 lg:block xl:w-[310px] 2xl:w-[385px]"
-          />
-          {/* Right Architectural Clinic Flank (Luminous Sapphire Globe & Stethoscope) */}
-          <img
-            src="/images/env/why-right-studio.jpg"
-            alt=""
-            aria-hidden="true"
-            className="env-fade-left pointer-events-none absolute bottom-4 right-0 top-4 hidden w-[240px] select-none object-cover object-right opacity-92 lg:block xl:w-[325px] 2xl:w-[405px]"
-          />
-        </>
-      }
+      roomBackdrop="/images/backgrounds/03-why-choose.webp"
+      bgPosition="object-bottom"
+      gradeClassName="bg-[radial-gradient(ellipse_56%_68%_at_50%_46%,rgba(3,10,24,0.72),rgba(3,10,24,0.24)_74%,rgba(3,10,24,0.42)_100%)]"
+      stageClassName="pb-22 pt-16 sm:pb-28 sm:pt-20"
       bottomTransition={
         <PorcelainBenefitStrip
           pillars={BENEFIT_PILLARS}

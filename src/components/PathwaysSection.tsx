@@ -96,58 +96,22 @@ export function PathwaysSection({
       id="pathways"
       className="relative overflow-hidden bg-[#F8FAFC] py-20 text-[#0B172A] sm:py-24"
     >
-      {/* Full-Width Luminous Porcelain Marble & Champagne Silk Backdrop */}
+      {/* Supplied 1672x941 Luxury Global Pathways Architectural Background */}
       <img
-        src="/images/rooms/room-pathways.webp"
+        src="/images/backgrounds/02-pathways.webp"
         alt=""
         aria-hidden="true"
         loading="lazy"
-        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top"
       />
-
-      {/* Luxury Top-Left International Licensure Passport & Top-Right Soaring Jet + Sapphire Globe */}
-      <img
-        src="/images/env/pathways-passport.jpg"
-        alt=""
-        aria-hidden="true"
-        className="env-fade-corner-tl pointer-events-none absolute left-0 top-0 hidden w-44 select-none object-contain object-left-top opacity-95 md:block lg:w-64 xl:w-76 2xl:w-84"
-      />
-      <img
-        src="/images/env/pathways-globe-plane.jpg"
-        alt=""
-        aria-hidden="true"
-        className="env-fade-corner-tr pointer-events-none absolute right-0 top-0 hidden w-48 select-none object-contain object-right-top opacity-95 md:block lg:w-72 xl:w-84 2xl:w-96"
-      />
-
-      {/* Sweeping Champagne-Gold Silk Ambient Ribbons */}
-      <svg
-        viewBox="0 0 1440 420"
-        fill="none"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-10 w-full opacity-70"
-      >
-        <path
-          d="M-60 220 C260 60, 640 340, 1080 140 C1240 68, 1380 110, 1500 70"
-          stroke="#E2B765"
-          strokeOpacity="0.55"
-          strokeWidth="2.4"
-        />
-        <path
-          d="M-40 280 C340 160, 760 400, 1480 190"
-          stroke="#38BDF8"
-          strokeOpacity="0.28"
-          strokeWidth="1.5"
-        />
-      </svg>
-
-      {/* Subtle Silk Ambient Accents */}
+      {/* Luminous Porcelain Readability Overlay keeping Skyline & Gold Ribbons Visible */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-200/30 blur-3xl"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FFFFFF]/72 via-[#F8FAFC]/80 to-[#F8FAFC]/90"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#E5C16C]/18 blur-3xl"
+        className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/20 to-transparent"
       />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
