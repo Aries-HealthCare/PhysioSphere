@@ -13,7 +13,7 @@ export function buildStructuredDataGraph(): Record<string, unknown> {
         url: CONTACT.websiteUrl,
         foundingDate: "2012",
         description:
-          "Global physiotherapy licensure coaching, exam preparation, and registration assistance across DHA, DOH (HAAD), MOH, NPTE, PCE, APC, HCPC, CORU, and Germany.",
+          "Global physiotherapy licensure coaching, exam preparation, and registration assistance across DHA, DOH (HAAD), MOH, NPTE, CPTE, APC, HCPC, CORU, and Germany.",
         telephone: "+91-9769940263",
         email: CONTACT.email,
         sameAs: [CONTACT.instagramUrl],

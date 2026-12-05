@@ -17,7 +17,7 @@ export const BOOKS: BookItem[] = [
   {
     id: "question-bank-licensure",
     title: "Question Bank for Physiotherapy Licensure & Entrance Exam",
-    subtitle: "NPTE • PCE • APC • DHA • HAAD • Prometric • MPT",
+    subtitle: "NPTE • CPTE • APC • DHA • HAAD • Prometric • MPT",
     badge: "2,000+ Questions",
     publisher: "Bhalani Publishers / Clever Pen Publishing",
     coverImage: "/images/books/book-1-question-bank.jpg",

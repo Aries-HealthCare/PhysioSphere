@@ -176,7 +176,7 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-300 sm:text-base">
                     Calibrate your clinical reasoning across Musculoskeletal,
                     Neurology, Red Flags, Cardiopulmonary, and Biomechanics
-                    domains representative of DHA, DOH, MOH, NPTE, PCE, and APC
+                    domains representative of DHA, DOH, MOH, NPTE, CPTE, and APC
                     standards.
                   </p>
 

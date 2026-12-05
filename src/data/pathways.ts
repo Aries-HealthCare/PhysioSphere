@@ -140,10 +140,10 @@ export const PATHWAYS: Pathway[] = [
       "Hello Dr. Khyati, I want guidance and coaching for the NPTE (United States) physiotherapy exam.",
   },
   {
-    id: "pce",
-    code: "PCE",
-    shortLabel: "PCE",
-    authority: "Physiotherapy Competency Examination",
+    id: "cpte",
+    code: "CPTE",
+    shortLabel: "CPTE",
+    authority: "Canadian Physiotherapy Examination",
     country: "Canada",
     region: "north-america",
     regionLabel: "North America",
@@ -155,14 +155,14 @@ export const PATHWAYS: Pathway[] = [
     lon: -79.3832,
     routeType: "Exam Coaching",
     summary:
-      "Comprehensive mentorship covering Canadian physiotherapy exam strategy, clinical vignettes, and licensure planning for the PCE.",
+      "Comprehensive mentorship covering Canadian physiotherapy exam strategy, clinical vignettes, and licensure planning for the CPTE.",
     supportHighlights: [
-      "Targeted PCE preparation built around clinical vignettes",
+      "Targeted CPTE preparation built around clinical vignettes",
       "Academic evaluation & Canadian pathway strategy",
       "Continuous 1-to-1 mentorship & practice reviews",
     ],
     whatsappPrompt:
-      "Hello Dr. Khyati, I am planning for PCE (Canada) physiotherapy licensure and would like coaching details.",
+      "Hello Dr. Khyati, I am planning for CPTE (Canada) physiotherapy licensure and would like coaching details.",
   },
   {
     id: "apc",
@@ -345,10 +345,10 @@ export const GLOBE_HUBS: GlobeHub[] = [
   },
   {
     hubId: "canada",
-    label: "Canada (PCE)",
+    label: "Canada (CPTE)",
     lat: 43.65,
     lon: -79.38,
-    pathwayIds: ["pce"],
+    pathwayIds: ["cpte"],
   },
   {
     hubId: "australia",

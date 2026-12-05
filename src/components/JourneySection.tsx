@@ -76,7 +76,7 @@ const QUICK_COUNTRIES: ReadonlyArray<{
   flag: FlagCode;
 }> = [
   { id: "hcpc", label: "UK", flag: "gb" },
-  { id: "pce", label: "Canada", flag: "ca" },
+  { id: "cpte", label: "Canada", flag: "ca" },
   { id: "apc", label: "Australia", flag: "au" },
   { id: "npte", label: "USA", flag: "us" },
   { id: "germany", label: "Germany", flag: "de" },

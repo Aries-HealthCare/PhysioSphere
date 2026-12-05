@@ -26,9 +26,9 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://physiosphere.in"),
   title:
-    "PhysioSphere | Global Physiotherapy Licensure Coaching — DHA, DOH, MOH, NPTE, PCE, APC, HCPC & CORU",
+    "PhysioSphere | Global Physiotherapy Licensure Coaching — DHA, DOH, MOH, NPTE, CPTE, APC, HCPC & CORU",
   description:
-    "Clear your DHA, DOH (HAAD), MOH, NPTE, PCE, APC, HCPC, CORU or Germany physiotherapy licensing exam. Founded in 2012 by Dr. Khyati M. Shah — 1,500+ physiotherapists guided with a 95% success rate.",
+    "Clear your DHA, DOH (HAAD), MOH, NPTE, CPTE, APC, HCPC, CORU or Germany physiotherapy licensing exam. Founded in 2012 by Dr. Khyati M. Shah — 1,500+ physiotherapists guided with a 95% success rate.",
   alternates: {
     canonical: "https://physiosphere.in",
   },
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     title:
       "PhysioSphere — Global Physiotherapy Licensure Coaching & Mock Tests",
     description:
-      "DHA, DOH, MOH, NPTE, PCE, APC, HCPC, CORU & Germany licensure guidance by Dr. Khyati M. Shah (Est. 2012, 95% success rate).",
+      "DHA, DOH, MOH, NPTE, CPTE, APC, HCPC, CORU & Germany licensure guidance by Dr. Khyati M. Shah (Est. 2012, 95% success rate).",
     images: ["/images/og-physiosphere.png"],
   },
 };

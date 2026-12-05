@@ -160,7 +160,7 @@ export function FounderSection() {
                 Established in <strong className="text-white">2012</strong>,
                 PhysioSphere began by helping candidates with HCPC registration
                 and UK placements and has expanded across nine international
-                licensure pathways—including HCPC, CORU, NPTE, PCE, APC, DHA,
+                licensure pathways—including HCPC, CORU, NPTE, CPTE, APC, DHA,
                 DOH (HAAD), MOH, and Germany.
               </p>
 

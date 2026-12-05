@@ -571,7 +571,7 @@ export function ContactFooterSection({
           <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
             <p>© 2012–2026 PhysioSphere. All rights reserved.</p>
             <p className="text-center text-slate-400 sm:text-right">
-              DHA • DOH (HAAD) • MOH • NPTE • PCE • APC • HCPC • CORU • Germany
+              DHA • DOH (HAAD) • MOH • NPTE • CPTE • APC • HCPC • CORU • Germany
             </p>
           </div>
 

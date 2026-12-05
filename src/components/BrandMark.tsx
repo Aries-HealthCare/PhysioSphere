@@ -18,10 +18,10 @@ export function BrandMark({ size = "md", className = "" }: BrandMarkProps) {
       <img
         src="/images/physiosphere-logo.webp"
         alt="PhysioSphere"
-        width={989}
-        height={222}
+        width={972}
+        height={247}
         decoding="async"
-        className={`${heightClass} w-auto object-contain drop-shadow-[0_2px_12px_rgba(56,189,248,0.32)]`}
+        className={`${heightClass} w-auto object-contain drop-shadow-[0_2px_14px_rgba(229,193,108,0.28)]`}
       />
     </span>
   );

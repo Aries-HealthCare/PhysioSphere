@@ -9,13 +9,13 @@ export const FAQS: FaqItem[] = [
     id: "choose-country",
     question: "How do I choose the right country and licensure pathway for my profile?",
     answer:
-      "Every journey at PhysioSphere starts with a personalized evaluation of your academic background, clinical experience, and career goals. Dr. Khyati M. Shah helps you compare pathways across UAE (DHA, DOH, MOH), UK (HCPC), Ireland (CORU), USA (NPTE), Canada (PCE), Australia (APC), and Germany so you invest time in the most rewarding route for you.",
+      "Every journey at PhysioSphere starts with a personalized evaluation of your academic background, clinical experience, and career goals. Dr. Khyati M. Shah helps you compare pathways across UAE (DHA, DOH, MOH), UK (HCPC), Ireland (CORU), USA (NPTE), Canada (CPTE), Australia (APC), and Germany so you invest time in the most rewarding route for you.",
   },
   {
     id: "exam-vs-registration",
     question: "What is the difference between exam-based pathways and registration-based pathways?",
     answer:
-      "Pathways such as DHA, DOH (HAAD), MOH, NPTE, PCE, and APC require clearing structured licensure examinations, for which we provide targeted exam coaching and mock practice. Pathways such as HCPC (UK) and CORU (Ireland) center on thorough qualification recognition and registration dossiers, where we provide step-by-step registration assistance.",
+      "Pathways such as DHA, DOH (HAAD), MOH, NPTE, CPTE, and APC require clearing structured licensure examinations, for which we provide targeted exam coaching and mock practice. Pathways such as HCPC (UK) and CORU (Ireland) center on thorough qualification recognition and registration dossiers, where we provide step-by-step registration assistance.",
   },
   {
     id: "one-to-one-mentorship",
