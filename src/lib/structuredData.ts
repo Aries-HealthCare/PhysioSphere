@@ -23,8 +23,8 @@ export function buildOrganizationEntities() {
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/images/physiosphere-logo.webp`,
-        width: 972,
-        height: 247,
+        width: 989,
+        height: 222,
       },
       image: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
       foundingDate: "2012",
