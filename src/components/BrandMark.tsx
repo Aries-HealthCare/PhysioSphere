@@ -8,20 +8,20 @@ interface BrandMarkProps {
 export function BrandMark({ size = "md", className = "" }: BrandMarkProps) {
   const heightClass =
     size === "sm"
-      ? "h-9 sm:h-10"
+      ? "h-8 sm:h-9"
       : size === "lg"
-      ? "h-14 sm:h-16"
-      : "h-11 sm:h-12";
+      ? "h-12 sm:h-14"
+      : "h-10 sm:h-11";
 
   return (
     <span className={`inline-flex items-center select-none ${className}`}>
       <img
         src="/images/physiosphere-logo.webp"
         alt="PhysioSphere"
-        width={964}
-        height={340}
+        width={989}
+        height={222}
         decoding="async"
-        className={`${heightClass} w-auto object-contain drop-shadow-[0_4px_14px_rgba(56,189,248,0.28)]`}
+        className={`${heightClass} w-auto object-contain drop-shadow-[0_2px_12px_rgba(56,189,248,0.32)]`}
       />
     </span>
   );
