@@ -9,22 +9,28 @@ import { getCanvasInteractionStyle } from "@/components/globe/GlobeCanvas";
 import { isPointOnFrontHemisphere } from "@/lib/geo";
 
 describe("Final review regression tests", () => {
-  it("generates unique SVG clipPath and gradient IDs across multiple Flag and BrandMark instances", () => {
+  it("generates unique SVG clipPath IDs across multiple Flag instances and renders the official BrandMark logo", () => {
     const { container } = render(
       <div>
         <CountryFlag code="ae" size={20} />
         <CountryFlag code="ae" size={20} />
         <CountryFlag code="ae" size={20} />
         <BrandMark />
-        <BrandMark />
+        <BrandMark size="sm" />
       </div>
     );
 
     const ids = Array.from(container.querySelectorAll("[id]")).map((el) =>
       el.getAttribute("id")
     );
-    expect(ids.length).toBeGreaterThanOrEqual(5);
+    expect(ids.length).toBeGreaterThanOrEqual(3);
     expect(new Set(ids).size).toBe(ids.length);
+
+    const logos = screen.getAllByRole("img", { name: "PhysioSphere" });
+    expect(logos).toHaveLength(2);
+    logos.forEach((img) => {
+      expect(img.getAttribute("src")).toBe("/images/physiosphere-logo.webp");
+    });
   });
 
   it("moves focus into the Pathway detail dialog on open and restores focus to the opener on Escape", () => {

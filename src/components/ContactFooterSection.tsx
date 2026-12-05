@@ -489,7 +489,7 @@ export function ContactFooterSection({
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
             <div className="md:col-span-5">
-              <BrandMark size="md" />
+              <BrandMark size="lg" />
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">
                 Global physiotherapy licensure coaching, mock tests, and
                 registration mentorship founded in 2012 by Dr. Khyati M. Shah
