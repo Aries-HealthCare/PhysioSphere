@@ -20,6 +20,7 @@ export type LandmarkKey =
 
 export interface Pathway {
   id: string;
+  slug: string;
   code: string;
   shortLabel: string;
   authority: string;
@@ -41,6 +42,7 @@ export interface Pathway {
 export const PATHWAYS: Pathway[] = [
   {
     id: "dha",
+    slug: "/dha-physiotherapy-exam/",
     code: "DHA",
     shortLabel: "DHA",
     authority: "Dubai Health Authority",
@@ -66,6 +68,7 @@ export const PATHWAYS: Pathway[] = [
   },
   {
     id: "doh",
+    slug: "/doh-haad-physiotherapy-exam/",
     code: "DOH / HAAD",
     shortLabel: "DOH / HAAD",
     authority: "Department of Health – Abu Dhabi",
@@ -91,6 +94,7 @@ export const PATHWAYS: Pathway[] = [
   },
   {
     id: "moh",
+    slug: "/moh-physiotherapy-exam/",
     code: "MOH",
     shortLabel: "MOH",
     authority: "Ministry of Health & Prevention",
@@ -116,6 +120,7 @@ export const PATHWAYS: Pathway[] = [
   },
   {
     id: "npte",
+    slug: "/npte-exam-preparation/",
     code: "NPTE",
     shortLabel: "NPTE",
     authority: "National Physical Therapy Examination",
@@ -141,6 +146,7 @@ export const PATHWAYS: Pathway[] = [
   },
   {
     id: "cpte",
+    slug: "/cpte-canada-physiotherapy-exam/",
     code: "CPTE",
     shortLabel: "CPTE",
     authority: "Canadian Physiotherapy Examination",
@@ -166,6 +172,7 @@ export const PATHWAYS: Pathway[] = [
   },
   {
     id: "apc",
+    slug: "/apc-australia-physiotherapy/",
     code: "APC",
     shortLabel: "APC",
     authority: "Australian Physiotherapy Council",
@@ -191,6 +198,7 @@ export const PATHWAYS: Pathway[] = [
   },
   {
     id: "hcpc",
+    slug: "/hcpc-registration-physiotherapy/",
     code: "HCPC",
     shortLabel: "HCPC",
     authority: "Health & Care Professions Council",
@@ -216,6 +224,7 @@ export const PATHWAYS: Pathway[] = [
   },
   {
     id: "coru",
+    slug: "/coru-registration-physiotherapy/",
     code: "CORU",
     shortLabel: "CORU",
     authority: "Health & Social Care Professionals",
@@ -241,6 +250,7 @@ export const PATHWAYS: Pathway[] = [
   },
   {
     id: "germany",
+    slug: "/germany-physiotherapy-recognition/",
     code: "Germany",
     shortLabel: "Germany",
     authority: "Physiotherapy Recognition & Licensure",

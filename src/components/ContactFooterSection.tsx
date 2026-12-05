@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
@@ -31,6 +32,8 @@ import {
   formatConsultationMessage,
 } from "@/lib/contact";
 import { BrandMark } from "@/components/BrandMark";
+import { MobileStickyCta } from "@/components/MobileStickyCta";
+import { trackEvent } from "@/lib/analytics";
 
 const QUALIFICATIONS = [
   "BPT Graduate",
@@ -469,7 +472,7 @@ export function ContactFooterSection({
       </section>
 
       {/* Luxury Dark Sapphire Footer with Supplied 1672x941 Gold/Cyan Light Waves Backdrop */}
-      <footer className="relative overflow-hidden border-t border-[#E2B765]/35 bg-[#030812] pb-12 pt-14 text-slate-300">
+      <footer className="relative overflow-hidden border-t border-[#E2B765]/35 bg-[#030812] pb-24 pt-14 text-slate-300 md:pb-12">
         <img
           src="/images/backgrounds/10-footer-light-waves.webp"
           alt=""
@@ -488,31 +491,57 @@ export function ContactFooterSection({
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-            <div className="md:col-span-5">
+            <div className="md:col-span-4">
               <BrandMark size="lg" />
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">
                 Global physiotherapy licensure coaching, mock tests, and
                 registration mentorship founded in 2012 by Dr. Khyati M. Shah
                 (MSc Neurorehabilitation, Oxford Brookes University, UK).
               </p>
+              <p className="mt-2.5 text-xs text-slate-500">
+                Independent coaching platform — not affiliated with any licensing regulator.
+              </p>
             </div>
 
             <div className="md:col-span-3">
               <h3 className="text-xs font-bold tracking-[0.16em] text-[#FFE5A0] uppercase">
-                Quick Links
+                Country Pathway Guides
               </h3>
-              <ul className="mt-3 space-y-2 text-sm">
+              <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs sm:text-sm md:grid-cols-1">
+                {PATHWAYS.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      href={p.slug}
+                      className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+                    >
+                      <ChevronRight
+                        className="h-3.5 w-3.5 text-[#E2B765]"
+                        aria-hidden="true"
+                      />
+                      <span>{p.shortLabel} — {p.country.split(",")[0]}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="md:col-span-2">
+              <h3 className="text-xs font-bold tracking-[0.16em] text-[#FFE5A0] uppercase">
+                Tools &amp; Resources
+              </h3>
+              <ul className="mt-3 space-y-1.5 text-xs sm:text-sm">
                 {[
-                  { href: "#pathways", label: "Global Licensure Pathways" },
-                  { href: "#why-us", label: "Why Choose PhysioSphere" },
-                  { href: "#mock-test", label: "Sample Mock Test Lab" },
-                  { href: "#process", label: "5-Step Registration Journey" },
-                  { href: "#founder", label: "Dr. Khyati M. Shah" },
-                  { href: "#books", label: "Published Books" },
-                  { href: "#faq", label: "Exam FAQs" },
+                  { href: "/pathways/", label: "All 9 Pathways" },
+                  { href: "/free-physiotherapy-career-evaluation/", label: "Eligibility Checker" },
+                  { href: "/country-comparison/", label: "Country Compare" },
+                  { href: "/mock-tests/", label: "Free Mock Tests" },
+                  { href: "/books/", label: "Published Books" },
+                  { href: "/blog/", label: "Guides & Blog" },
+                  { href: "/resources/", label: "Checklists" },
+                  { href: "/online-physiotherapy-exam-coaching-india/", label: "Pan-India Coaching" },
                 ].map((link) => (
                   <li key={link.href}>
-                    <a
+                    <Link
                       href={link.href}
                       className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
                     >
@@ -521,13 +550,13 @@ export function ContactFooterSection({
                         aria-hidden="true"
                       />
                       <span>{link.label}</span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="md:col-span-4">
+            <div className="md:col-span-3">
               <h3 className="text-xs font-bold tracking-[0.16em] text-[#FFE5A0] uppercase">
                 Contact &amp; Social
               </h3>
@@ -535,6 +564,7 @@ export function ContactFooterSection({
                 <li>
                   <a
                     href={CONTACT.phoneHref}
+                    onClick={() => trackEvent("phone_click", { label: "footer" })}
                     className="inline-flex items-center gap-2 transition-colors hover:text-white"
                   >
                     <Phone className="h-4 w-4 text-[#E2B765]" aria-hidden="true" />
@@ -565,6 +595,17 @@ export function ContactFooterSection({
                   </a>
                 </li>
               </ul>
+
+              <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t border-white/10 pt-3 text-xs text-slate-400">
+                <Link href="/about-us/" className="hover:text-white">About</Link>
+                <Link href="/founder/" className="hover:text-white">Founder</Link>
+                <Link href="/faq/" className="hover:text-white">FAQ</Link>
+                <Link href="/contact/" className="hover:text-white">Contact</Link>
+                <Link href="/editorial-policy/" className="hover:text-white">Editorial Policy</Link>
+                <Link href="/privacy-policy/" className="hover:text-white">Privacy</Link>
+                <Link href="/terms-and-conditions/" className="hover:text-white">Terms</Link>
+                <Link href="/refund-policy/" className="hover:text-white">Refunds</Link>
+              </div>
             </div>
           </div>
 
@@ -601,19 +642,27 @@ export function ContactFooterSection({
         </div>
       </footer>
 
-      {/* Fixed Floating Emerald WhatsApp Pill */}
+      {/* Fixed Floating Emerald WhatsApp Pill (Desktop; Mobile uses MobileStickyCta cleanly without overlap) */}
       {showFloatingWa && (
         <a
           href={floatingWaHref}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with PhysioSphere on WhatsApp"
-          className="whatsapp-float-btn whatsapp-float-pulse inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold"
+          onClick={() =>
+            trackEvent("whatsapp_click", {
+              pathway: selectedPathway.code,
+              label: "floating_pill",
+            })
+          }
+          className="whatsapp-float-btn whatsapp-float-pulse hidden md:inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold"
         >
           <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="hidden sm:inline">WhatsApp Us</span>
+          <span>WhatsApp Us</span>
         </a>
       )}
+
+      <MobileStickyCta pathwayLabel={`${selectedPathway.code} (${selectedPathway.country})`} />
     </>
   );
 }

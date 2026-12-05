@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
+import { AnalyticsProvider } from "@/components/AnalyticsProvider";
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -24,38 +26,50 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://physiosphere.in"),
-  title:
-    "PhysioSphere | Global Physiotherapy Licensure Coaching — DHA, DOH, MOH, NPTE, CPTE, APC, HCPC & CORU",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "International Physiotherapy Exam Coaching in India | PhysioSphere",
+    template: "%s | PhysioSphere",
+  },
   description:
-    "Clear your DHA, DOH (HAAD), MOH, NPTE, CPTE, APC, HCPC, CORU or Germany physiotherapy licensing exam. Founded in 2012 by Dr. Khyati M. Shah — 1,500+ physiotherapists guided with a 95% success rate.",
+    "Prepare for DHA, DOH, MOH, NPTE, CPTE and APC pathways with PhysioSphere. Get HCPC, CORU and Germany registration guidance. Book a free evaluation.",
   alternates: {
-    canonical: "https://physiosphere.in",
+    canonical: `${SITE_URL}/`,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   openGraph: {
     type: "website",
-    siteName: "PhysioSphere",
-    url: "https://physiosphere.in",
-    title:
-      "PhysioSphere — Clear Your Global Physiotherapy License First Attempt",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    url: `${SITE_URL}/`,
+    title: "International Physiotherapy Exam Coaching in India | PhysioSphere",
     description:
-      "Trusted by 1,500+ physiotherapists worldwide since 2012. One-to-one coaching & licensure guidance across 9 global pathways by Dr. Khyati M. Shah.",
+      "Prepare for DHA, DOH, MOH, NPTE, CPTE and APC pathways with PhysioSphere. Get HCPC, CORU and Germany registration guidance by Dr. Khyati M. Shah (Est. 2012).",
     images: [
       {
-        url: "/images/og-physiosphere.png",
+        url: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
         width: 1200,
         height: 630,
-        alt: "PhysioSphere — Global Physiotherapy Licensure & Exam Preparation",
+        alt: "PhysioSphere — International Physiotherapy Exam Coaching & Global Licensure Guidance",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title:
-      "PhysioSphere — Global Physiotherapy Licensure Coaching & Mock Tests",
+    title: "International Physiotherapy Exam Coaching in India | PhysioSphere",
     description:
-      "DHA, DOH, MOH, NPTE, CPTE, APC, HCPC, CORU & Germany licensure guidance by Dr. Khyati M. Shah (Est. 2012, 95% success rate).",
-    images: ["/images/og-physiosphere.png"],
+      "DHA, DOH, MOH, NPTE, CPTE, APC exam coaching and HCPC, CORU & Germany registration guidance by Dr. Khyati M. Shah (Est. 2012).",
+    images: [`${SITE_URL}${DEFAULT_OG_IMAGE}`],
   },
 };
 
@@ -71,6 +85,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="bg-[#050D1A] text-[#0B172A] antialiased selection:bg-[#E5C16C]/30 selection:text-white">
+        <AnalyticsProvider />
         {children}
       </body>
     </html>

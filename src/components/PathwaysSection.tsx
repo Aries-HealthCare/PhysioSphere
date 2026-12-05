@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
@@ -17,6 +18,7 @@ import {
   type RegionKey,
 } from "@/data/pathways";
 import { buildWhatsAppUrl } from "@/lib/contact";
+import { trackEvent } from "@/lib/analytics";
 import { CountryFlag } from "@/components/Flags";
 import { TiltCard } from "@/components/TiltCard";
 
@@ -212,6 +214,8 @@ export function PathwaysSection({
                   <img
                     src={pathway.landmarkImage}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-right transition-transform duration-500 group-hover:scale-105"
                   />
                   {/* Crisp Balanced White-to-Landmark Fade so right 50% architecture shines vividly */}
@@ -234,7 +238,18 @@ export function PathwaysSection({
                     />
                     <div>
                       <h3 className="font-serif text-xl font-bold leading-tight text-[#0B172A]">
-                        {pathway.code}
+                        <Link
+                          href={pathway.slug}
+                          onClick={() =>
+                            trackEvent("pathway_card_click", {
+                              pathway: pathway.code,
+                              label: "card_heading",
+                            })
+                          }
+                          className="hover:text-[#0B63A8] hover:underline"
+                        >
+                          {pathway.code}
+                        </Link>
                       </h3>
                       <p className="mt-0.5 text-xs font-semibold leading-snug text-slate-700">
                         {pathway.authority}
@@ -247,12 +262,18 @@ export function PathwaysSection({
                   </p>
                 </div>
 
-                {/* Dark Obsidian Gold-Rimmed Pill CTA + 3D Globe Trigger */}
-                <div className="relative z-10 mt-5 flex flex-wrap items-center gap-2.5">
+                {/* Dark Obsidian Gold-Rimmed Pill CTA + Dedicated Guide Link + 3D Globe Trigger */}
+                <div className="relative z-10 mt-5 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => openModal(pathway)}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E5C16C]/70 bg-gradient-to-r from-[#06142B] via-[#0B1E3E] to-[#06142B] px-4 py-2 text-xs font-semibold text-white shadow-md transition-all hover:border-[#F5DF9E] hover:brightness-110"
+                    onClick={() => {
+                      trackEvent("pathway_card_click", {
+                        pathway: pathway.code,
+                        label: "card_modal",
+                      });
+                      openModal(pathway);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E5C16C]/70 bg-gradient-to-r from-[#06142B] via-[#0B1E3E] to-[#06142B] px-3.5 py-2 text-xs font-semibold text-white shadow-md transition-all hover:border-[#F5DF9E] hover:brightness-110"
                   >
                     <span>View Pathway Details</span>
                     <ArrowRight
@@ -261,11 +282,24 @@ export function PathwaysSection({
                     />
                   </button>
 
+                  <Link
+                    href={pathway.slug}
+                    onClick={() =>
+                      trackEvent("pathway_card_click", {
+                        pathway: pathway.code,
+                        label: "card_full_guide",
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-full border border-[#0B63A8]/35 bg-white/95 px-3 py-2 text-[11px] font-semibold text-[#0B63A8] backdrop-blur-sm transition-colors hover:border-[#0B63A8] hover:bg-[#0B63A8] hover:text-white"
+                  >
+                    <span>Full Guide</span>
+                  </Link>
+
                   <button
                     type="button"
                     onClick={() => onFocusOnGlobe(pathway.id)}
                     title={`Focus ${pathway.code} on 3D Globe`}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-300/80 bg-white/90 px-3 py-2 text-[11px] font-semibold text-[#0B172A] backdrop-blur-sm transition-colors hover:border-[#0B63A8] hover:text-[#0B63A8]"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-300/80 bg-white/90 px-2.5 py-2 text-[11px] font-semibold text-[#0B172A] backdrop-blur-sm transition-colors hover:border-[#0B63A8] hover:text-[#0B63A8]"
                   >
                     <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>3D</span>
@@ -341,6 +375,14 @@ export function PathwaysSection({
             </div>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href={detailPathway.slug}
+                onClick={closeModal}
+                className="btn-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold"
+              >
+                <span>Open Full {detailPathway.shortLabel} Guide</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
               <a
                 href={buildWhatsAppUrl(detailPathway.whatsappPrompt)}
                 target="_blank"
@@ -357,7 +399,7 @@ export function PathwaysSection({
                   closeModal();
                   onFocusOnGlobe(id);
                 }}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E5C16C]/45 bg-[#E5C16C]/10 px-5 py-3 text-sm font-semibold text-[#F5DF9E] transition-colors hover:bg-[#E5C16C]/20"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E5C16C]/45 bg-[#E5C16C]/10 px-4 py-3 text-sm font-semibold text-[#F5DF9E] transition-colors hover:bg-[#E5C16C]/20"
               >
                 <Globe2 className="h-4 w-4" aria-hidden="true" />
                 <span>Focus on 3D Globe</span>

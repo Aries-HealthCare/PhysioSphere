@@ -1,33 +1,55 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Calendar, ChevronDown, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { CountryFlag } from "@/components/Flags";
 import { PATHWAYS } from "@/data/pathways";
+import { trackEvent } from "@/lib/analytics";
 
-const NAV_LINKS = [
-  { id: "pathways", href: "#pathways", label: "Pathways", hasDropdown: true },
-  { id: "why-us", href: "#why-us", label: "Why Us", hasDropdown: false },
-  { id: "mock-test", href: "#mock-test", label: "Mock Tests", hasDropdown: false },
-  { id: "process", href: "#process", label: "Process", hasDropdown: false },
-  { id: "founder", href: "#founder", label: "Founder", hasDropdown: false },
-  { id: "books", href: "#books", label: "Books", hasDropdown: false },
-  { id: "faq", href: "#faq", label: "FAQ", hasDropdown: false },
-  { id: "contact", href: "#contact", label: "Contact", hasDropdown: false },
+const HOME_NAV_LINKS = [
+  { id: "pathways", href: "#pathways", pageHref: "/pathways/", label: "Pathways", hasDropdown: true },
+  { id: "why-us", href: "#why-us", pageHref: "/country-comparison/", label: "Why Us", hasDropdown: false },
+  { id: "mock-test", href: "#mock-test", pageHref: "/mock-tests/", label: "Mock Tests", hasDropdown: false },
+  { id: "process", href: "#process", pageHref: "/physiotherapy-licensing-abroad/", label: "Process", hasDropdown: false },
+  { id: "founder", href: "#founder", pageHref: "/founder/", label: "Founder", hasDropdown: false },
+  { id: "books", href: "#books", pageHref: "/books/", label: "Books", hasDropdown: false },
+  { id: "faq", href: "#faq", pageHref: "/faq/", label: "FAQ", hasDropdown: false },
+  { id: "contact", href: "#contact", pageHref: "/contact/", label: "Contact", hasDropdown: false },
+] as const;
+
+const SUBPAGE_NAV_LINKS = [
+  { id: "pathways", href: "/pathways/", label: "Pathways", hasDropdown: true },
+  { id: "compare", href: "/country-comparison/", label: "Compare", hasDropdown: false },
+  { id: "mock-test", href: "/mock-tests/", label: "Mock Tests", hasDropdown: false },
+  { id: "books", href: "/books/", label: "Books", hasDropdown: false },
+  { id: "resources", href: "/blog/", label: "Resources", hasDropdown: false },
+  { id: "founder", href: "/founder/", label: "Founder", hasDropdown: false },
+  { id: "faq", href: "/faq/", label: "FAQ", hasDropdown: false },
+  { id: "contact", href: "/contact/", label: "Contact", hasDropdown: false },
 ] as const;
 
 interface HeaderProps {
   onBookClick?: () => void;
   onSelectPathway?: (pathwayId: string) => void;
+  mode?: "home" | "subpage";
+  currentPath?: string;
 }
 
-export function Header({ onBookClick, onSelectPathway }: HeaderProps) {
+export function Header({
+  onBookClick,
+  onSelectPathway,
+  mode = "home",
+  currentPath = "/",
+}: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [compact, setCompact] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const isHome = mode === "home";
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,8 +60,8 @@ export function Header({ onBookClick, onSelectPathway }: HeaderProps) {
   }, []);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const ids = NAV_LINKS.map((l) => l.id);
+    if (!isHome || typeof IntersectionObserver === "undefined") return;
+    const ids = HOME_NAV_LINKS.map((l) => l.id);
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -58,7 +80,7 @@ export function Header({ onBookClick, onSelectPathway }: HeaderProps) {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -84,19 +106,20 @@ export function Header({ onBookClick, onSelectPathway }: HeaderProps) {
   const handleBook = () => {
     setMenuOpen(false);
     setDropdownOpen(false);
+    trackEvent("evaluation_start", { label: "header_cta" });
     if (onBookClick) {
       onBookClick();
       return;
     }
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    const contactEl = document.getElementById("contact");
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: "smooth" });
+    } else if (typeof window !== "undefined") {
+      window.location.href = "/free-physiotherapy-career-evaluation/";
+    }
   };
 
-  const handlePathwayPick = (pathwayId: string) => {
-    setDropdownOpen(false);
-    setMenuOpen(false);
-    onSelectPathway?.(pathwayId);
-    document.getElementById("pathways")?.scrollIntoView({ behavior: "smooth" });
-  };
+  const navItems = isHome ? HOME_NAV_LINKS : SUBPAGE_NAV_LINKS;
 
   return (
     <header
@@ -109,13 +132,23 @@ export function Header({ onBookClick, onSelectPathway }: HeaderProps) {
           compact ? "h-14" : "h-16"
         }`}
       >
-        <a
-          href="#hero"
-          aria-label="PhysioSphere Home"
-          className="rounded-lg py-1 transition-opacity hover:opacity-90"
-        >
-          <BrandMark size={compact ? "sm" : "md"} />
-        </a>
+        {isHome ? (
+          <a
+            href="#hero"
+            aria-label="PhysioSphere Home"
+            className="rounded-lg py-1 transition-opacity hover:opacity-90"
+          >
+            <BrandMark size={compact ? "sm" : "md"} />
+          </a>
+        ) : (
+          <Link
+            href="/"
+            aria-label="PhysioSphere Home"
+            className="rounded-lg py-1 transition-opacity hover:opacity-90"
+          >
+            <BrandMark size={compact ? "sm" : "md"} />
+          </Link>
+        )}
 
         <div
           aria-hidden="true"
@@ -126,8 +159,12 @@ export function Header({ onBookClick, onSelectPathway }: HeaderProps) {
           aria-label="Primary Navigation"
           className="hidden items-center gap-1.5 lg:flex xl:gap-2"
         >
-          {NAV_LINKS.map((item) => {
-            const isActive = activeSection === item.id;
+          {navItems.map((item) => {
+            const isActive = isHome
+              ? activeSection === item.id
+              : currentPath === item.href ||
+                (item.id === "pathways" &&
+                  PATHWAYS.some((p) => p.slug === currentPath));
             const pillClass = isActive
               ? "border-[#E2B765]/80 bg-[#E2B765]/15 text-[#FFE5A0] shadow-[0_0_16px_rgba(226,183,101,0.22)]"
               : "border-transparent text-slate-200/90 hover:text-[#FFE5A0]";
@@ -155,50 +192,101 @@ export function Header({ onBookClick, onSelectPathway }: HeaderProps) {
                     <div
                       role="menu"
                       aria-label="Global Licensure Pathways Menu"
-                      className="glass-obsidian absolute left-0 top-full mt-3 grid w-[360px] grid-cols-2 gap-1.5 rounded-2xl p-3 shadow-2xl"
+                      className="glass-obsidian absolute left-0 top-full mt-3 w-[380px] rounded-2xl p-3 shadow-2xl"
                     >
-                      {PATHWAYS.map((p) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => handlePathwayPick(p.id)}
-                          className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-[#FFE5A0]"
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {PATHWAYS.map((p) => (
+                          <Link
+                            key={p.id}
+                            href={p.slug}
+                            role="menuitem"
+                            onClick={() => {
+                              setDropdownOpen(false);
+                              setMenuOpen(false);
+                              onSelectPathway?.(p.id);
+                              trackEvent("pathway_card_click", {
+                                pathway: p.code,
+                                label: "header_dropdown",
+                              });
+                            }}
+                            className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-[#FFE5A0]"
+                          >
+                            <CountryFlag code={p.flag} size={18} />
+                            <span className="truncate">
+                              <strong className="text-white">{p.shortLabel}</strong>{" "}
+                              <span className="text-slate-400">
+                                · {p.country.split(",")[0]}
+                              </span>
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
+                        <Link
+                          href="/pathways/"
+                          onClick={() => setDropdownOpen(false)}
+                          className="font-semibold text-[#FFE5A0] hover:underline"
                         >
-                          <CountryFlag code={p.flag} size={18} />
-                          <span className="truncate">
-                            <strong className="text-white">{p.shortLabel}</strong>{" "}
-                            <span className="text-slate-400">· {p.country.split(",")[0]}</span>
-                          </span>
-                        </button>
-                      ))}
+                          All 9 Pathways →
+                        </Link>
+                        <Link
+                          href="/country-comparison/"
+                          onClick={() => setDropdownOpen(false)}
+                          className="font-medium text-sky-300 hover:underline"
+                        >
+                          Compare Countries
+                        </Link>
+                      </div>
                     </div>
                   )}
                 </div>
               );
             }
 
+            if (isHome) {
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-all ${pillClass}`}
+                >
+                  {item.label}
+                </a>
+              );
+            }
+
             return (
-              <a
+              <Link
                 key={item.id}
                 href={item.href}
                 className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-all ${pillClass}`}
               >
                 {item.label}
-              </a>
+              </Link>
             );
           })}
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <button
-            type="button"
-            onClick={handleBook}
-            className="btn-gold inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold xl:px-5 xl:py-2.5"
-          >
-            <Calendar className="h-4 w-4" aria-hidden="true" />
-            <span>Book Free Evaluation</span>
-          </button>
+          {isHome ? (
+            <button
+              type="button"
+              onClick={handleBook}
+              className="btn-gold inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold xl:px-5 xl:py-2.5"
+            >
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+              <span>Book Free Evaluation</span>
+            </button>
+          ) : (
+            <Link
+              href="/free-physiotherapy-career-evaluation/"
+              onClick={() => trackEvent("evaluation_start", { label: "subpage_header_cta" })}
+              className="btn-gold inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold xl:px-5 xl:py-2.5"
+            >
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+              <span>Book Free Evaluation</span>
+            </Link>
+          )}
         </div>
 
         <button
@@ -218,21 +306,67 @@ export function Header({ onBookClick, onSelectPathway }: HeaderProps) {
           id="mobile-nav-drawer"
           className="mx-auto mt-2 max-w-7xl rounded-2xl border border-[#E2B765]/30 bg-[#050D1A]/98 px-5 py-5 shadow-2xl backdrop-blur-2xl lg:hidden"
         >
-          <nav aria-label="Mobile Navigation" className="flex flex-col gap-2">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-xl px-3 py-2 text-base font-medium text-slate-200 transition-colors hover:bg-white/5 hover:text-[#FFE5A0]"
-              >
-                {item.label}
-              </a>
-            ))}
+          <nav aria-label="Mobile Navigation" className="flex flex-col gap-1.5">
+            {navItems.map((item) =>
+              isHome ? (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-xl px-3 py-2 text-base font-medium text-slate-200 transition-colors hover:bg-white/5 hover:text-[#FFE5A0]"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-xl px-3 py-2 text-base font-medium text-slate-200 transition-colors hover:bg-white/5 hover:text-[#FFE5A0]"
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
+            <div className="mt-2 border-t border-white/10 pt-2">
+              <p className="px-3 text-[11px] font-semibold tracking-wider text-[#E2B765] uppercase">
+                Tools &amp; Country Guides
+              </p>
+              <div className="mt-1.5 grid grid-cols-2 gap-1">
+                <Link
+                  href="/free-physiotherapy-career-evaluation/"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg px-3 py-1.5 text-sm text-sky-300 hover:bg-white/5"
+                >
+                  Eligibility Checker
+                </Link>
+                <Link
+                  href="/country-comparison/"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg px-3 py-1.5 text-sm text-sky-300 hover:bg-white/5"
+                >
+                  Country Compare
+                </Link>
+                <Link
+                  href="/pathways/"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg px-3 py-1.5 text-sm text-slate-300 hover:bg-white/5"
+                >
+                  All 9 Pathways
+                </Link>
+                <Link
+                  href="/blog/"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg px-3 py-1.5 text-sm text-slate-300 hover:bg-white/5"
+                >
+                  Guides &amp; Blog
+                </Link>
+              </div>
+            </div>
             <button
               type="button"
               onClick={handleBook}
-              className="btn-gold mt-2 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
+              className="btn-gold mt-3 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
               <span>Book Free Evaluation</span>

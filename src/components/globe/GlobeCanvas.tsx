@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, Suspense, useEffect, useState } from "react";
+import React, { Component, Suspense, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { LicensureGlobeScene } from "@/components/globe/LicensureGlobeScene";
 import { GlobeFallback } from "@/components/globe/GlobeFallback";
@@ -55,33 +55,65 @@ export function GlobeCanvas({
   onSelectPathway,
   onWebGLStatusChange,
 }: GlobeCanvasProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [webglReady, setWebglReady] = useState(false);
   const [contextLost, setContextLost] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const [pageHidden, setPageHidden] = useState(false);
 
   useEffect(() => {
     const supported = detectWebGLSupport();
-    setWebglReady(supported);
     onWebGLStatusChange?.(supported);
-    if (typeof window.matchMedia !== "function") return;
 
-    const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const touchMq = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    if (typeof window.matchMedia === "function") {
+      const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const touchMq = window.matchMedia("(max-width: 767px), (pointer: coarse)");
 
-    const syncMotion = () => setReducedMotion(motionMq.matches);
-    const syncTouch = () => setIsTouchDevice(touchMq.matches);
+      const syncMotion = () => setReducedMotion(motionMq.matches);
+      const syncTouch = () => setIsTouchDevice(touchMq.matches);
 
-    syncMotion();
-    syncTouch();
+      syncMotion();
+      syncTouch();
 
-    motionMq.addEventListener?.("change", syncMotion);
-    touchMq.addEventListener?.("change", syncTouch);
-    return () => {
-      motionMq.removeEventListener?.("change", syncMotion);
-      touchMq.removeEventListener?.("change", syncTouch);
-    };
+      motionMq.addEventListener?.("change", syncMotion);
+      touchMq.addEventListener?.("change", syncTouch);
+
+      // Defer WebGL mount briefly so critical hero copy paints first
+      const mountTimer = window.setTimeout(() => setWebglReady(supported), 60);
+
+      return () => {
+        window.clearTimeout(mountTimer);
+        motionMq.removeEventListener?.("change", syncMotion);
+        touchMq.removeEventListener?.("change", syncTouch);
+      };
+    }
+
+    setWebglReady(supported);
   }, [onWebGLStatusChange]);
+
+  // Pause 3D render loop when globe scrolls offscreen or browser tab is backgrounded
+  useEffect(() => {
+    const el = containerRef.current;
+    let observer: IntersectionObserver | undefined;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          setIsInView(Boolean(entries[0]?.isIntersecting));
+        },
+        { rootMargin: "120px 0px" }
+      );
+      observer.observe(el);
+    }
+
+    const onVisChange = () => setPageHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisChange);
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisChange);
+    };
+  }, [webglReady]);
 
   useEffect(() => {
     if (contextLost) {
@@ -100,9 +132,12 @@ export function GlobeCanvas({
     return fallback;
   }
 
+  const shouldAnimate = isInView && !pageHidden;
+
   return (
     <WebGLErrorBoundary fallback={fallback}>
       <div
+        ref={containerRef}
         className={`relative mx-auto aspect-square w-full max-w-[480px] select-none sm:max-w-[540px] lg:max-w-[600px] xl:max-w-[650px] 2xl:max-w-[690px] ${
           isTouchDevice
             ? "pointer-events-none touch-pan-y"
@@ -112,11 +147,12 @@ export function GlobeCanvas({
       >
         <Suspense fallback={fallback}>
           <Canvas
-            dpr={[1, 2]}
+            frameloop={shouldAnimate ? "always" : "never"}
+            dpr={isTouchDevice ? [1, 1.5] : [1, 2]}
             style={getCanvasInteractionStyle(isTouchDevice)}
             camera={{ position: [0, 0.2, 6.85], fov: 40 }}
             gl={{
-              antialias: true,
+              antialias: !isTouchDevice,
               alpha: true,
               powerPreference: "high-performance",
             }}

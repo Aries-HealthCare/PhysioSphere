@@ -9,7 +9,7 @@ export const CONTACT = {
   emailHref: "mailto:Physiosphereinc@gmail.com",
   instagramUrl: "https://www.instagram.com/Physiospherein",
   instagramHandle: "@Physiospherein",
-  websiteUrl: "https://physiosphere.in",
+  websiteUrl: "https://www.physiosphere.in",
   designerName: "Aries HealthCare International Pvt Ltd",
   designerWhatsappNumber: "919372681410",
 } as const;
@@ -18,6 +18,8 @@ export interface ConsultationInput {
   name: string;
   pathwayName: string;
   qualification: string;
+  cityState?: string;
+  consultationTime?: string;
   message?: string;
 }
 
@@ -27,6 +29,12 @@ export function buildWhatsAppUrl(message: string): string {
     return `https://wa.me/${CONTACT.whatsappNumber}`;
   }
   return `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(clean)}`;
+}
+
+export function buildPathwayWhatsAppUrl(pathwayLabel: string): string {
+  return buildWhatsAppUrl(
+    `Hello PhysioSphere, I am a physiotherapist from India interested in the ${pathwayLabel} licensing pathway. Please guide me regarding eligibility, examination preparation and coaching packages.`
+  );
 }
 
 export function buildDesignerWhatsAppUrl(
@@ -47,6 +55,8 @@ export function formatConsultationMessage(input: ConsultationInput): string {
   const name = input.name.trim() || "A Physiotherapist";
   const pathway = input.pathwayName.trim() || "International Licensure";
   const qualification = input.qualification.trim() || "Physiotherapy Professional";
+  const cityState = input.cityState?.trim();
+  const slot = input.consultationTime?.trim();
   const extra = input.message?.trim();
 
   const lines = [
@@ -57,6 +67,12 @@ export function formatConsultationMessage(input: ConsultationInput): string {
     `Target Pathway: ${pathway}`,
   ];
 
+  if (cityState) {
+    lines.push(`City / State: ${cityState}`);
+  }
+  if (slot) {
+    lines.push(`Preferred Consultation Time: ${slot}`);
+  }
   if (extra) {
     lines.push(`Question: ${extra}`);
   }

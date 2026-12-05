@@ -2,6 +2,7 @@
 
 import React, { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import {
   ArrowRight,
   Award,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { PATHWAYS } from "@/data/pathways";
 import { buildWhatsAppUrl } from "@/lib/contact";
+import { trackEvent } from "@/lib/analytics";
 import { CountryFlag } from "@/components/Flags";
 import { GlobeFallback } from "@/components/globe/GlobeFallback";
 import { AnimatedStatValue } from "@/components/LuxuryPrimitives";
@@ -105,6 +107,10 @@ export function HeroSection({
         }
         alt=""
         aria-hidden="true"
+        width={1672}
+        height={941}
+        fetchPriority="high"
+        decoding="async"
         className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
       />
       {/* Cinematic Depth Vignette & Readability Scrim */}
@@ -150,8 +156,12 @@ export function HeroSection({
             </h1>
 
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
-              Trusted exam coaching, registration guidance, and international
-              career mentorship by{" "}
+              International physiotherapy licensing exam coaching &amp;
+              registration mentorship across India for{" "}
+              <strong className="font-semibold text-white">
+                DHA, DOH, MOH, NPTE, CPTE, APC, HCPC, CORU &amp; Germany
+              </strong>{" "}
+              by{" "}
               <strong className="font-semibold text-white">
                 Dr. Khyati M. Shah.
               </strong>
@@ -161,7 +171,10 @@ export function HeroSection({
             <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
               <button
                 type="button"
-                onClick={onStartMockTest}
+                onClick={() => {
+                  trackEvent("mock_test_start", { label: "hero_cta" });
+                  onStartMockTest();
+                }}
                 className="btn-cerulean inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-3.5 text-sm font-semibold"
               >
                 <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -173,11 +186,39 @@ export function HeroSection({
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("whatsapp_click", {
+                    pathway: activePathway.code,
+                    label: "hero_cta",
+                  })
+                }
                 className="btn-emerald inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-3.5 text-sm font-semibold"
               >
                 <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>WhatsApp Counseling</span>
               </a>
+            </div>
+
+            {/* Subtle Crawlable SEO Tool Links */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-300 lg:justify-start">
+              <Link
+                href="/free-physiotherapy-career-evaluation/"
+                className="font-medium text-[#FFE5A0] underline-offset-4 hover:underline"
+              >
+                Check Eligibility →
+              </Link>
+              <Link
+                href="/country-comparison/"
+                className="font-medium text-sky-300 underline-offset-4 hover:underline"
+              >
+                Compare 9 Countries
+              </Link>
+              <Link
+                href="/online-physiotherapy-exam-coaching-india/"
+                className="font-medium text-slate-300 underline-offset-4 hover:text-white hover:underline"
+              >
+                Pan-India Online Coaching
+              </Link>
             </div>
           </div>
 
