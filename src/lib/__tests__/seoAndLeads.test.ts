@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { render } from "@testing-library/react";
 import { canonicalPath, canonicalUrl, SITE_URL } from "@/lib/seo";
 import {
   buildStructuredDataGraph,
   buildPathwayPageGraph,
   buildArticlePageGraph,
+  buildGenericPageGraph,
 } from "@/lib/structuredData";
+import FounderPage from "@/app/founder/page";
 import { normalizeAndValidatePhone, validateLeadInput } from "@/lib/leads";
 import { sanitizeAnalyticsParams } from "@/lib/analytics";
 import sitemap from "@/app/sitemap";
@@ -81,6 +84,41 @@ describe("SEO Canonicalization, Sitemap, Robots & Structured Data", () => {
       })
     );
     expect(articleGraph).toContain("BlogPosting");
+  });
+
+  it("includes mainEntity pointing to a valid Person on ProfilePage structured data for /founder/", () => {
+    const { container } = render(FounderPage());
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script).not.toBeNull();
+
+    const parsed = JSON.parse(script!.textContent ?? "{}") as {
+      "@graph": Array<Record<string, unknown>>;
+    };
+    const graph = parsed["@graph"];
+    const profilePage = graph.find((node) => node["@type"] === "ProfilePage");
+    expect(profilePage).toBeDefined();
+    expect(profilePage?.mainEntity).toBeDefined();
+
+    const mainEntity = profilePage?.mainEntity as Record<string, unknown>;
+    const resolvedPerson =
+      typeof mainEntity["@id"] === "string"
+        ? graph.find((node) => node["@id"] === mainEntity["@id"])
+        : mainEntity;
+
+    expect(resolvedPerson).toBeDefined();
+    expect(resolvedPerson?.["@type"]).toBe("Person");
+    expect(resolvedPerson?.name).toBe("Dr. Khyati M. Shah");
+
+    const directGraph = buildGenericPageGraph({
+      pageType: "ProfilePage",
+      name: "Dr. Khyati M. Shah — PhysioSphere Founder",
+      description: "Founder profile",
+      path: "/founder/",
+      breadcrumbs: [{ name: "Home", path: "/" }],
+      mainEntity: { "@id": `${SITE_URL}/#founder` },
+    }) as { "@graph": Array<Record<string, unknown>> };
+    const directProfile = directGraph["@graph"].find((n) => n["@type"] === "ProfilePage");
+    expect(directProfile?.mainEntity).toEqual({ "@id": `${SITE_URL}/#founder` });
   });
 });
 

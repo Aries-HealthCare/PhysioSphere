@@ -243,15 +243,29 @@ export function buildArticlePageGraph(input: {
   };
 }
 
-export function buildGenericPageGraph(input: {
-  pageType?: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage" | "ProfilePage";
+type GenericPageBaseInput = {
   name: string;
   description: string;
   path: string;
   breadcrumbs: BreadcrumbItem[];
   faqs?: SchemaFaqItem[];
   includeBooks?: boolean;
-}): Record<string, unknown> {
+  dateModified?: string;
+};
+
+type GenericPageGraphInput =
+  | (GenericPageBaseInput & {
+      pageType?: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage";
+      mainEntity?: Record<string, unknown>;
+    })
+  | (GenericPageBaseInput & {
+      pageType: "ProfilePage";
+      mainEntity: Record<string, unknown>;
+    });
+
+export function buildGenericPageGraph(
+  input: GenericPageGraphInput
+): Record<string, unknown> {
   const pageUrl = canonicalUrl(input.path);
   const graph: Record<string, unknown>[] = [
     ...buildOrganizationEntities(),
@@ -261,6 +275,8 @@ export function buildGenericPageGraph(input: {
       url: pageUrl,
       name: input.name,
       description: input.description,
+      ...(input.dateModified ? { dateModified: input.dateModified } : {}),
+      ...(input.mainEntity ? { mainEntity: input.mainEntity } : {}),
       isPartOf: { "@id": `${SITE_URL}/#website` },
       inLanguage: "en-IN",
     },
