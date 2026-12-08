@@ -55,7 +55,9 @@ describe("SEO Canonicalization, Sitemap, Robots & Structured Data", () => {
     expect(homeGraph).toContain("https://www.physiosphere.in/");
     expect(homeGraph).not.toContain("https://physiosphere.in");
     expect(homeGraph).not.toContain("AggregateRating");
-    expect(homeGraph).toContain("EducationalOrganization");
+    expect(homeGraph).toContain('"@type":"Organization"');
+    expect(homeGraph).not.toContain("EducationalOrganization");
+    expect(homeGraph).not.toContain("LocalBusiness");
     expect(homeGraph).toContain("FAQPage");
 
     const pathwayGraph = JSON.stringify(

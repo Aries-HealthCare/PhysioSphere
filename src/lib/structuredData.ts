@@ -16,7 +16,7 @@ export interface SchemaFaqItem {
 export function buildOrganizationEntities() {
   return [
     {
-      "@type": ["Organization", "EducationalOrganization"],
+      "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: CONTACT.brandName,
       url: `${SITE_URL}/`,
