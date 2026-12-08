@@ -51,7 +51,19 @@ describe("SEO Canonicalization, Sitemap, Robots & Structured Data", () => {
   });
 
   it("produces clean JSON-LD without fabricated AggregateRating or non-www URLs", () => {
-    const homeGraph = JSON.stringify(buildStructuredDataGraph());
+    const graphObj = buildStructuredDataGraph() as {
+      "@graph": Array<Record<string, unknown>>;
+    };
+    const orgNode = graphObj["@graph"].find(
+      (n) => n["@id"] === "https://www.physiosphere.in/#organization"
+    );
+    expect(orgNode).toBeDefined();
+    expect(orgNode?.["@type"]).toBe("Organization");
+    expect(orgNode?.image).toBeUndefined();
+    expect(orgNode?.telephone).toBeUndefined();
+    expect(orgNode?.contactPoint).toBeDefined();
+
+    const homeGraph = JSON.stringify(graphObj);
     expect(homeGraph).toContain("https://www.physiosphere.in/");
     expect(homeGraph).not.toContain("https://physiosphere.in");
     expect(homeGraph).not.toContain("AggregateRating");

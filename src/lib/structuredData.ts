@@ -26,7 +26,6 @@ export function buildOrganizationEntities() {
         width: 922,
         height: 180,
       },
-      image: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
       foundingDate: "2012",
       areaServed: {
         "@type": "Country",
@@ -34,7 +33,6 @@ export function buildOrganizationEntities() {
       },
       description:
         "Independent international physiotherapy licensing exam coaching, mock test practice, and professional registration guidance across DHA, DOH (HAAD), MOH, NPTE, CPTE, APC, HCPC, CORU, and Germany for Indian physiotherapists.",
-      telephone: "+91-9769940263",
       email: CONTACT.email,
       sameAs: [CONTACT.instagramUrl],
       contactPoint: [
