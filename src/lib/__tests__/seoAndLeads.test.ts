@@ -108,6 +108,9 @@ describe("SEO Canonicalization, Sitemap, Robots & Structured Data", () => {
     expect(resolvedPerson).toBeDefined();
     expect(resolvedPerson?.["@type"]).toBe("Person");
     expect(resolvedPerson?.name).toBe("Dr. Khyati M. Shah");
+    expect(profilePage?.dateModified).toMatch(
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/
+    );
 
     const directGraph = buildGenericPageGraph({
       pageType: "ProfilePage",

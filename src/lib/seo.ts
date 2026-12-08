@@ -5,6 +5,7 @@ export const SITE_NAME = "PhysioSphere";
 export const DEFAULT_OG_IMAGE = "/images/og-physiosphere.png";
 export const LAST_REGULATORY_REVIEW_DATE = "December 2026";
 export const LAST_REGULATORY_REVIEW_ISO = "2026-12-05";
+export const LAST_REGULATORY_REVIEW_DATETIME_ISO = `${LAST_REGULATORY_REVIEW_ISO}T00:00:00+05:30`;
 
 /**
  * Normalizes any internal route path to canonical lowercase with leading & trailing slashes.

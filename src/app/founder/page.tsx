@@ -4,7 +4,11 @@ import { Award, BookOpen, Calendar, GraduationCap, MessageCircle, ShieldCheck } 
 import { PageShell } from "@/components/PageShell";
 import { BOOKS } from "@/data/books";
 import { buildWhatsAppUrl } from "@/lib/contact";
-import { buildPageMetadata, LAST_REGULATORY_REVIEW_ISO, SITE_URL } from "@/lib/seo";
+import {
+  buildPageMetadata,
+  LAST_REGULATORY_REVIEW_DATETIME_ISO,
+  SITE_URL,
+} from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
 
 export const metadata = buildPageMetadata({
@@ -28,7 +32,7 @@ export default function FounderPage() {
     path: "/founder/",
     breadcrumbs,
     includeBooks: true,
-    dateModified: LAST_REGULATORY_REVIEW_ISO,
+    dateModified: LAST_REGULATORY_REVIEW_DATETIME_ISO,
     mainEntity: { "@id": `${SITE_URL}/#founder` },
   });
 
