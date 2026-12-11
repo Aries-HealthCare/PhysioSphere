@@ -1,0 +1,242 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { Cpu, HelpCircle, Play, RotateCcw, Settings } from "lucide-react";
+import { PageShell } from "@/components/PageShell";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { apiClient } from "@/lib/apiClient";
+
+interface AdminTicket {
+  _id: string;
+  ticketNumber: string;
+  studentId: string;
+  subject: string;
+  status: string;
+  messages: { _id: string; senderName: string; body: string; isInternal: boolean }[];
+}
+
+interface BackgroundJobItem {
+  _id: string;
+  jobType: string;
+  status: string;
+  attempts: number;
+  maxAttempts: number;
+  lastError: string | null;
+}
+
+interface SystemSettingItem {
+  key: string;
+  value: unknown;
+  description: string;
+}
+
+function OperationsContent() {
+  const [tickets, setTickets] = useState<AdminTicket[]>([]);
+  const [jobs, setJobs] = useState<BackgroundJobItem[]>([]);
+  const [settings, setSettings] = useState<SystemSettingItem[]>([]);
+  const [replyText, setReplyText] = useState<Record<string, string>>({});
+  const [replyInternal, setReplyInternal] = useState<Record<string, boolean>>({});
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const loadAll = useCallback(async () => {
+    const [tRes, jRes, sRes] = await Promise.allSettled([
+      apiClient.get<{ tickets: AdminTicket[] }>("/support/tickets"),
+      apiClient.get<{ jobs: BackgroundJobItem[] }>("/settings/jobs"),
+      apiClient.get<{ settings: SystemSettingItem[] }>("/settings"),
+    ]);
+    if (tRes.status === "fulfilled") setTickets(tRes.value.tickets);
+    if (jRes.status === "fulfilled") setJobs(jRes.value.jobs);
+    if (sRes.status === "fulfilled") setSettings(sRes.value.settings);
+  }, []);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  const handleReplyTicket = async (ticketId: string) => {
+    const body = replyText[ticketId]?.trim();
+    if (!body) return;
+    await apiClient.post(`/support/tickets/${ticketId}/reply`, {
+      body,
+      isInternal: Boolean(replyInternal[ticketId]),
+    });
+    setReplyText((prev) => ({ ...prev, [ticketId]: "" }));
+    setStatusMsg("Ticket reply posted.");
+    await loadAll();
+  };
+
+  const handleRunJobsNow = async () => {
+    const res = await apiClient.post<{ summary: { processed: number; succeeded: number } }>(
+      "/settings/jobs/run-now",
+      {}
+    );
+    setStatusMsg(
+      `Executed due background jobs: ${res.summary.succeeded}/${res.summary.processed} succeeded.`
+    );
+    await loadAll();
+  };
+
+  const handleRetryJob = async (jobId: string) => {
+    await apiClient.post(`/settings/jobs/${jobId}/retry`, {});
+    setStatusMsg("Dead-letter job reset to pending queue.");
+    await loadAll();
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="glass-sapphire-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
+        <div>
+          <p className="text-xs font-semibold tracking-wider text-[#D4AF37] uppercase">
+            Platform Operations
+          </p>
+          <h1 className="mt-1 font-serif text-2xl font-semibold text-white">
+            Support Desk, Durable Job Queue &amp; System Settings
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={() => void handleRunJobsNow()}
+          className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+        >
+          <Play className="h-3.5 w-3.5" />
+          <span>Run Due Background Jobs</span>
+        </button>
+      </div>
+
+      {statusMsg && <p className="text-xs text-emerald-300">{statusMsg}</p>}
+
+      {/* Support Queue */}
+      <div className="glass-obsidian rounded-3xl p-6 space-y-4">
+        <div className="flex items-center gap-2 text-[#38BDF8]">
+          <HelpCircle className="h-5 w-5" />
+          <h2 className="text-base font-semibold text-white">Support Tickets ({tickets.length})</h2>
+        </div>
+        {tickets.map((t) => (
+          <div key={t._id} className="rounded-2xl border border-white/10 bg-[#071426] p-4 text-xs space-y-2">
+            <div className="flex justify-between">
+              <strong className="text-white">
+                <span className="font-mono text-[#D4AF37] mr-2">{t.ticketNumber}</span>
+                {t.subject}
+              </strong>
+              <span className="text-slate-400">
+                {t.studentId} · {t.status}
+              </span>
+            </div>
+            <div className="space-y-1">
+              {t.messages.slice(-3).map((m) => (
+                <p key={m._id} className={m.isInternal ? "text-rose-300" : "text-slate-300"}>
+                  <strong>{m.senderName}</strong>
+                  {m.isInternal ? " [INTERNAL ONLY]" : ""}: {m.body}
+                </p>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <input
+                type="text"
+                placeholder="Write reply or internal note..."
+                value={replyText[t._id] || ""}
+                onChange={(e) => setReplyText((prev) => ({ ...prev, [t._id]: e.target.value }))}
+                className="flex-1 rounded-lg border border-white/15 bg-[#0A192F] px-3 py-1.5 text-white"
+              />
+              <label className="inline-flex items-center gap-1.5 text-rose-200">
+                <input
+                  type="checkbox"
+                  checked={Boolean(replyInternal[t._id])}
+                  onChange={(e) =>
+                    setReplyInternal((prev) => ({ ...prev, [t._id]: e.target.checked }))
+                  }
+                />
+                <span>Internal Only</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => void handleReplyTicket(t._id)}
+                className="btn-cerulean rounded-lg px-3 py-1.5 font-semibold"
+              >
+                Post Reply
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Background Jobs */}
+      <div className="glass-obsidian rounded-3xl p-6 space-y-3 text-xs">
+        <div className="flex items-center gap-2 text-[#D4AF37]">
+          <Cpu className="h-5 w-5" />
+          <h2 className="text-base font-semibold text-white">
+            Durable MongoDB Jobs ({jobs.length})
+          </h2>
+        </div>
+        {jobs.map((j) => (
+          <div
+            key={j._id}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#071426] px-4 py-2.5"
+          >
+            <div>
+              <strong className="text-white">{j.jobType}</strong>{" "}
+              <span className="text-slate-400">
+                · attempts {j.attempts}/{j.maxAttempts}
+              </span>
+              {j.lastError && <p className="text-[11px] text-rose-300">{j.lastError}</p>}
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 uppercase text-slate-200">
+                {j.status}
+              </span>
+              {j.status === "dead_letter" && (
+                <button
+                  type="button"
+                  onClick={() => void handleRetryJob(j._id)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 px-2 py-1 text-amber-200 hover:bg-amber-500/20"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Retry</span>
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* System Settings */}
+      <div className="glass-obsidian rounded-3xl p-6 space-y-3 text-xs">
+        <div className="flex items-center gap-2 text-[#38BDF8]">
+          <Settings className="h-5 w-5" />
+          <h2 className="text-base font-semibold text-white">System Settings</h2>
+        </div>
+        {settings.map((s) => (
+          <div
+            key={s.key}
+            className="flex flex-wrap justify-between gap-2 rounded-xl border border-white/10 bg-[#071426] px-4 py-2.5"
+          >
+            <div>
+              <code className="text-[#FFE5A0]">{s.key}</code>
+              <p className="text-slate-400">{s.description}</p>
+            </div>
+            <span className="font-mono text-white">{JSON.stringify(s.value)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function AdminOperationsPage() {
+  return (
+    <PageShell
+      currentPath="/admin/operations/"
+      breadcrumbs={[
+        { name: "Home", path: "/" },
+        { name: "Admin Portal", path: "/admin/" },
+        { name: "Operations & Settings", path: "/admin/operations/" },
+      ]}
+    >
+      <section className="stage-sapphire-dark px-4 py-10 sm:px-6 lg:px-8">
+        <ProtectedRoute requiredAccountType="admin">
+          <OperationsContent />
+        </ProtectedRoute>
+      </section>
+    </PageShell>
+  );
+}

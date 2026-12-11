@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, LogOut, Route, ShieldCheck, Users } from "lucide-react";
+import { Activity, Cpu, IndianRupee, LogOut, Route, ShieldCheck, Users } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
@@ -23,14 +23,44 @@ interface AuditRecord {
   createdAt: string;
 }
 
+interface OverviewKpis {
+  students: {
+    totalRegistrations: number;
+    verifiedStudents: number;
+    decidedStudents: number;
+    payingStudents: number;
+  };
+  examinations: {
+    attemptsStarted: number;
+    attemptsCompleted: number;
+    averageScorePercent: number;
+  };
+  operations: {
+    pendingDocumentReviews: number;
+    openSupportTickets: number;
+    activeConsultationRequests: number;
+  };
+  financial: {
+    combinedInrEquivalentGrossMinorUnits: number;
+    monthlyTargetInrMinorUnits: number;
+    targetAchievementPercent: number;
+  } | null;
+}
+
 function AdminPortalContent() {
   const { user, adminProfile, permissions, logout } = useAuth();
   const [roles, setRoles] = useState<RoleRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditRecord[]>([]);
+  const [kpis, setKpis] = useState<OverviewKpis | null>(null);
 
   useEffect(() => {
     const canReadRoles = permissions.includes("*") || permissions.includes("roles:read");
     const canReadAudit = permissions.includes("*") || permissions.includes("audit:read");
+
+    void apiClient
+      .get<OverviewKpis>("/dashboard/overview")
+      .then((res) => setKpis(res))
+      .catch(() => setKpis(null));
 
     if (canReadRoles) {
       void apiClient
@@ -63,30 +93,100 @@ function AdminPortalContent() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 self-start sm:self-center">
+        <div className="flex flex-wrap gap-2.5 self-start sm:self-center">
+          <Link
+            href="/admin/revenue/"
+            className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+          >
+            <IndianRupee className="h-3.5 w-3.5" />
+            <span>Revenue Command</span>
+          </Link>
+          <Link
+            href="/admin/crm/"
+            className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+          >
+            <Users className="h-3.5 w-3.5" />
+            <span>Student 360° CRM</span>
+          </Link>
+          <Link
+            href="/admin/operations/"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10"
+          >
+            <Cpu className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>Support &amp; Jobs</span>
+          </Link>
           <Link
             href="/admin/pathways/"
-            className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10"
           >
-            <Route className="h-3.5 w-3.5" />
-            <span>Visual Pathway Builder</span>
+            <Route className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <span>Pathway Builder</span>
           </Link>
           <Link
             href="/admin/exams/"
-            className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10"
           >
-            <span>Question Bank &amp; Packages</span>
+            <span>Question Bank &amp; Exams</span>
           </Link>
           <button
             type="button"
             onClick={() => void logout()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/10"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Sign Out</span>
           </button>
         </div>
       </div>
+
+      {kpis && (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="glass-obsidian rounded-2xl p-4 text-xs">
+            <p className="text-slate-400">Student Registrations</p>
+            <p className="mt-1 text-xl font-semibold text-white">
+              {kpis.students.totalRegistrations}
+            </p>
+            <p className="text-[11px] text-[#38BDF8]">
+              {kpis.students.verifiedStudents} verified · {kpis.students.payingStudents} paid
+            </p>
+          </div>
+          <div className="glass-obsidian rounded-2xl p-4 text-xs">
+            <p className="text-slate-400">Examination Attempts</p>
+            <p className="mt-1 text-xl font-semibold text-white">
+              {kpis.examinations.attemptsCompleted}/{kpis.examinations.attemptsStarted}
+            </p>
+            <p className="text-[11px] text-[#FFE5A0]">
+              Avg Score: {kpis.examinations.averageScorePercent}%
+            </p>
+          </div>
+          <div className="glass-obsidian rounded-2xl p-4 text-xs">
+            <p className="text-slate-400">Operational Queue</p>
+            <p className="mt-1 text-xl font-semibold text-white">
+              {kpis.operations.pendingDocumentReviews} docs
+            </p>
+            <p className="text-[11px] text-slate-300">
+              {kpis.operations.openSupportTickets} tickets ·{" "}
+              {kpis.operations.activeConsultationRequests} consultations
+            </p>
+          </div>
+          <div className="glass-obsidian rounded-2xl p-4 text-xs">
+            <p className="text-slate-400">Monthly Gross Target</p>
+            {kpis.financial ? (
+              <>
+                <p className="mt-1 text-xl font-semibold text-white">
+                  ₹{Math.round(kpis.financial.combinedInrEquivalentGrossMinorUnits / 100).toLocaleString("en-IN")}
+                </p>
+                <p className="text-[11px] text-emerald-300">
+                  {kpis.financial.targetAchievementPercent}% of ₹
+                  {Math.round(kpis.financial.monthlyTargetInrMinorUnits / 100).toLocaleString("en-IN")}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-xs text-slate-400">Restricted to Finance roles</p>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="glass-obsidian rounded-3xl p-6">
