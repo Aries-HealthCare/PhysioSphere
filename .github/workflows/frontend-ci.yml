@@ -1,0 +1,42 @@
+name: PhysioSphere Frontend CI
+
+on:
+  push:
+    branches:
+      - feat/enterprise-platform
+      - main
+  pull_request:
+    branches:
+      - feat/enterprise-platform
+      - main
+
+jobs:
+  verify-frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout PhysioSphere Frontend
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify clean .env.example
+        run: test -f .env.example
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run frontend unit and component tests
+        run: npm test
+
+      - name: Verify Next.js production build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: https://api.physiosphere.in/api/v1
+        run: npm run build
