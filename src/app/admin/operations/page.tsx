@@ -2,7 +2,18 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Bell, Cpu, HelpCircle, Play, RotateCcw, Send, Settings } from "lucide-react";
+import {
+  AlertTriangle,
+  Bell,
+  CheckCircle2,
+  Cpu,
+  HelpCircle,
+  Mail,
+  Play,
+  RotateCcw,
+  Send,
+  Settings,
+} from "lucide-react";
 import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
 import { apiClient } from "@/lib/apiClient";
 
@@ -30,12 +41,38 @@ interface SystemSettingItem {
   description: string;
 }
 
+interface EmailDiagnostics {
+  provider: string;
+  smtpHost: string;
+  smtpPort: number;
+  smtpSecure: boolean;
+  smtpUserConfigured: boolean;
+  smtpPassConfigured: boolean;
+  emailFrom: string;
+  fromMatchesSmtpUser: boolean;
+  frontendUrl: string;
+  warnings: string[];
+}
+
+interface TestEmailResult {
+  delivered: boolean;
+  provider: string;
+  to: string;
+  messageId: string | null;
+  error: string | null;
+  diagnostics: EmailDiagnostics;
+}
+
 function OperationsContent() {
   const searchParams = useSearchParams();
   const [tab, setTab] = useState<string>(searchParams.get("tab") || "tickets");
   const [tickets, setTickets] = useState<AdminTicket[]>([]);
   const [jobs, setJobs] = useState<BackgroundJobItem[]>([]);
   const [settings, setSettings] = useState<SystemSettingItem[]>([]);
+  const [emailStatus, setEmailStatus] = useState<EmailDiagnostics | null>(null);
+  const [testEmailTo, setTestEmailTo] = useState("");
+  const [testEmailSending, setTestEmailSending] = useState(false);
+  const [testEmailResult, setTestEmailResult] = useState<TestEmailResult | null>(null);
   const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [replyInternal, setReplyInternal] = useState<Record<string, boolean>>({});
   const [notifRecipient, setNotifRecipient] = useState("");
@@ -49,14 +86,16 @@ function OperationsContent() {
   }, [searchParams]);
 
   const loadAll = useCallback(async () => {
-    const [tRes, jRes, sRes] = await Promise.allSettled([
+    const [tRes, jRes, sRes, eRes] = await Promise.allSettled([
       apiClient.get<{ tickets: AdminTicket[] }>("/support/tickets"),
       apiClient.get<{ jobs: BackgroundJobItem[] }>("/settings/jobs"),
       apiClient.get<{ settings: SystemSettingItem[] }>("/settings"),
+      apiClient.get<{ email: EmailDiagnostics }>("/settings/email-status"),
     ]);
     if (tRes.status === "fulfilled") setTickets(tRes.value.tickets);
     if (jRes.status === "fulfilled") setJobs(jRes.value.jobs);
     if (sRes.status === "fulfilled") setSettings(sRes.value.settings);
+    if (eRes.status === "fulfilled") setEmailStatus(eRes.value.email);
   }, []);
 
   useEffect(() => {
@@ -105,6 +144,42 @@ function OperationsContent() {
     setNotifTitle("");
     setNotifBody("");
     setStatusMsg("Transactional notification dispatched.");
+  };
+
+  const handleSendTestEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTestEmailSending(true);
+    setTestEmailResult(null);
+    try {
+      const res = await apiClient.post<TestEmailResult>(
+        "/settings/test-email",
+        testEmailTo.trim() ? { to: testEmailTo.trim() } : {}
+      );
+      setTestEmailResult(res);
+      setEmailStatus(res.diagnostics);
+    } catch (err) {
+      setTestEmailResult({
+        delivered: false,
+        provider: emailStatus?.provider ?? "unknown",
+        to: testEmailTo.trim() || "admin",
+        messageId: null,
+        error: err instanceof Error ? err.message : "Failed to invoke test-email endpoint.",
+        diagnostics: emailStatus ?? {
+          provider: "unknown",
+          smtpHost: "",
+          smtpPort: 465,
+          smtpSecure: true,
+          smtpUserConfigured: false,
+          smtpPassConfigured: false,
+          emailFrom: "",
+          fromMatchesSmtpUser: false,
+          frontendUrl: "",
+          warnings: [],
+        },
+      });
+    } finally {
+      setTestEmailSending(false);
+    }
   };
 
   return (
@@ -293,23 +368,139 @@ function OperationsContent() {
       )}
 
       {tab === "settings" && (
-        <div className="glass-obsidian rounded-3xl p-6 space-y-3 text-xs">
-          <div className="flex items-center gap-2 text-[#38BDF8]">
-            <Settings className="h-5 w-5" />
-            <h2 className="text-base font-semibold text-white">System Settings</h2>
-          </div>
-          {settings.map((s) => (
-            <div
-              key={s.key}
-              className="flex flex-wrap justify-between gap-2 rounded-xl border border-white/10 bg-[#050E1D] px-4 py-2.5"
-            >
-              <div>
-                <code className="text-[#FFE5A0]">{s.key}</code>
-                <p className="text-slate-400">{s.description}</p>
+        <div className="space-y-6 text-xs">
+          <div className="glass-obsidian rounded-3xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[#D4AF37]">
+                <Mail className="h-5 w-5" />
+                <h2 className="text-base font-semibold text-white">
+                  Email Delivery &amp; Hostinger SMTP Diagnostics
+                </h2>
               </div>
-              <span className="font-mono text-white">{JSON.stringify(s.value)}</span>
+              {emailStatus && (
+                <span
+                  className={`rounded-full px-3 py-1 font-semibold uppercase ${
+                    emailStatus.provider === "smtp" && emailStatus.warnings.length === 0
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+                      : "bg-amber-500/20 text-amber-200 border border-amber-400/30"
+                  }`}
+                >
+                  Provider: {emailStatus.provider}
+                </span>
+              )}
             </div>
-          ))}
+
+            {emailStatus ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="rounded-xl border border-white/10 bg-[#050E1D] p-3">
+                  <p className="text-[11px] text-slate-400">SMTP Host &amp; Port</p>
+                  <p className="mt-1 font-mono text-white">
+                    {emailStatus.smtpHost}:{emailStatus.smtpPort} (
+                    {emailStatus.smtpSecure ? "SSL" : "STARTTLS"})
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-[#050E1D] p-3">
+                  <p className="text-[11px] text-slate-400">EMAIL_FROM Address</p>
+                  <p className="mt-1 font-mono text-white">{emailStatus.emailFrom}</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-[#050E1D] p-3">
+                  <p className="text-[11px] text-slate-400">SMTP Credentials &amp; Sender Match</p>
+                  <p className="mt-1 text-white">
+                    User: {emailStatus.smtpUserConfigured ? "Configured" : "Missing"} · Pass:{" "}
+                    {emailStatus.smtpPassConfigured ? "Configured" : "Missing"} · Match:{" "}
+                    {emailStatus.fromMatchesSmtpUser ? "Yes" : "No"}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-[#050E1D] p-3 sm:col-span-2 lg:col-span-3">
+                  <p className="text-[11px] text-slate-400">Verification Link Base (FRONTEND_URL)</p>
+                  <p className="mt-1 font-mono text-[#38BDF8]">{emailStatus.frontendUrl}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-slate-400">Loading backend email configuration status...</p>
+            )}
+
+            {emailStatus?.warnings.map((w, idx) => (
+              <div
+                key={idx}
+                className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-amber-200"
+              >
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>{w}</span>
+              </div>
+            ))}
+
+            <form
+              onSubmit={handleSendTestEmail}
+              className="flex flex-wrap items-center gap-3 pt-2 border-t border-white/10"
+            >
+              <input
+                type="email"
+                placeholder="Recipient email (leave blank to send to your admin email)"
+                value={testEmailTo}
+                onChange={(e) => setTestEmailTo(e.target.value)}
+                className="flex-1 min-w-[240px] rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2 text-white"
+              />
+              <button
+                type="submit"
+                disabled={testEmailSending}
+                className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold disabled:opacity-60"
+              >
+                <Send className="h-3.5 w-3.5" />
+                <span>{testEmailSending ? "Sending Test Email..." : "Send Test Email"}</span>
+              </button>
+            </form>
+
+            {testEmailResult && (
+              <div
+                className={`flex items-start gap-2 rounded-xl border p-3 ${
+                  testEmailResult.delivered
+                    ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"
+                    : "border-rose-400/30 bg-rose-500/10 text-rose-200"
+                }`}
+              >
+                {testEmailResult.delivered ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                )}
+                <div className="space-y-0.5">
+                  <p className="font-semibold">
+                    {testEmailResult.delivered
+                      ? `Test email delivered to ${testEmailResult.to} via ${testEmailResult.provider}`
+                      : `Test email NOT delivered (${testEmailResult.provider})`}
+                  </p>
+                  {testEmailResult.messageId && (
+                    <p className="font-mono text-[11px] opacity-90">
+                      Message-ID: {testEmailResult.messageId}
+                    </p>
+                  )}
+                  {testEmailResult.error && (
+                    <p className="text-[11px] opacity-95">{testEmailResult.error}</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="glass-obsidian rounded-3xl p-6 space-y-3">
+            <div className="flex items-center gap-2 text-[#38BDF8]">
+              <Settings className="h-5 w-5" />
+              <h2 className="text-base font-semibold text-white">System Settings</h2>
+            </div>
+            {settings.map((s) => (
+              <div
+                key={s.key}
+                className="flex flex-wrap justify-between gap-2 rounded-xl border border-white/10 bg-[#050E1D] px-4 py-2.5"
+              >
+                <div>
+                  <code className="text-[#FFE5A0]">{s.key}</code>
+                  <p className="text-slate-400">{s.description}</p>
+                </div>
+                <span className="font-mono text-white">{JSON.stringify(s.value)}</span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
