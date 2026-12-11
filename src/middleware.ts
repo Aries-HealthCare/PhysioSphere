@@ -17,11 +17,20 @@ export function middleware(request: NextRequest) {
 
   const response = NextResponse.next();
 
-  // Prevent duplicate indexing on Vercel preview, staging, or localhost deployments
+  const pathname = request.nextUrl.pathname.toLowerCase();
+  const isPrivateOrAuthRoute =
+    pathname.startsWith("/student") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register") ||
+    pathname.startsWith("/verify-email") ||
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/reset-password");
+
+  // Prevent duplicate indexing on Vercel preview/staging/localhost or private portal/auth routes
   if (
-    host &&
-    host !== CANONICAL_HOST &&
-    host !== APEX_HOST
+    isPrivateOrAuthRoute ||
+    (host && host !== CANONICAL_HOST && host !== APEX_HOST)
   ) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }

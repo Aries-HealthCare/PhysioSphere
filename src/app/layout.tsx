@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
+import { AppProviders } from "@/components/AppProviders";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -86,7 +87,7 @@ export default function RootLayout({
     >
       <body className="bg-[#050D1A] text-[#0B172A] antialiased selection:bg-[#E5C16C]/30 selection:text-white">
         <AnalyticsProvider />
-        {children}
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

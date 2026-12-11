@@ -151,6 +151,52 @@ export async function POST(request: NextRequest) {
     submittedAt: new Date(now).toISOString(),
   };
 
+  // 0. Forward to independent PhysioSphere-Backend when configured
+  const backendApiUrl = process.env.BACKEND_API_URL?.trim().replace(/\/$/, "");
+  if (backendApiUrl) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(`${backendApiUrl}/leads`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record),
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (res.status === 409) {
+        return NextResponse.json(
+          {
+            ok: false,
+            code: "DUPLICATE_LEAD",
+            message:
+              "We already received your recent enquiry for this pathway. Our team will reach out shortly, or you can message us directly on WhatsApp (+91 97699 40263) for immediate assistance.",
+          },
+          { status: 409 }
+        );
+      }
+
+      if (res.ok) {
+        const payload = (await res.json()) as { data?: { leadId?: string; status?: string } };
+        return NextResponse.json(
+          {
+            ok: true,
+            persisted: true,
+            storageMode: "physiosphere_backend",
+            leadId: payload.data?.leadId ?? record.leadId,
+            status: payload.data?.status ?? record.status,
+            message:
+              "Your evaluation enquiry has been recorded. Dr. Khyati M. Shah's team will contact you during your preferred slot.",
+          },
+          { status: 201 }
+        );
+      }
+    } catch {
+      // Fall through to configured fallback storage if backend is temporarily unreachable
+    }
+  }
+
   // 1. Optional configured CRM / Webhook destination (never exposes credentials to frontend)
   const webhookUrl = process.env.LEADS_WEBHOOK_URL?.trim();
   if (webhookUrl) {

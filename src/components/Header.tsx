@@ -2,9 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Calendar, ChevronDown, Menu, X } from "lucide-react";
+import { Calendar, ChevronDown, LogIn, Menu, UserPlus, X } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { CountryFlag } from "@/components/Flags";
+import { useOptionalAuth } from "@/context/AuthContext";
 import { PATHWAYS } from "@/data/pathways";
 import { trackEvent } from "@/lib/analytics";
 
@@ -48,6 +49,8 @@ export function Header({
   const [compact, setCompact] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const auth = useOptionalAuth();
+  const portalHref = auth?.user?.accountType === "admin" ? "/admin/" : "/student/";
 
   const isHome = mode === "home";
 
@@ -267,7 +270,32 @@ export function Header({
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          {auth?.isAuthenticated ? (
+            <Link
+              href={portalHref}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/10 px-3.5 py-2 text-sm font-medium text-[#7DD3FC] transition-colors hover:bg-[#38BDF8]/20"
+            >
+              <span>{auth.user?.accountType === "admin" ? "Admin Portal" : "Student Portal"}</span>
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login/"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-[#E2B765]/50 hover:text-[#FFE5A0]"
+              >
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Login</span>
+              </Link>
+              <Link
+                href="/register/"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-sm font-medium text-sky-200 transition-colors hover:bg-[#38BDF8]/20"
+              >
+                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Register</span>
+              </Link>
+            </>
+          )}
           {isHome ? (
             <button
               type="button"
@@ -362,6 +390,34 @@ export function Header({
                   Guides &amp; Blog
                 </Link>
               </div>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
+              {auth?.isAuthenticated ? (
+                <Link
+                  href={portalHref}
+                  onClick={() => setMenuOpen(false)}
+                  className="col-span-2 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-3 py-2 text-center text-sm font-semibold text-[#7DD3FC]"
+                >
+                  Open {auth.user?.accountType === "admin" ? "Admin Portal" : "Student Portal"}
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login/"
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-center text-sm font-medium text-slate-200"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register/"
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-center text-sm font-medium text-sky-200"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
             <button
               type="button"
