@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import {
   DigitalStudentIdCard,
@@ -76,21 +75,13 @@ function IdCardContent() {
 
 export default function StudentIdCardPage() {
   return (
-    <PageShell
-      currentPath="/student/id-card/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "Digital Student ID", path: "/student/id-card/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <IdCardContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="Digital Student ID Card"
+        subtitle="Interactive 3D academic membership card with revocable QR verification"
+      >
+        <IdCardContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

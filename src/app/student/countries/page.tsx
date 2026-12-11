@@ -1,11 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, ExternalLink, Globe2, Loader2 } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
+import {
+  Bookmark,
+  BookmarkCheck,
+  CheckCircle2,
+  Compass,
+  ExternalLink,
+  Globe2,
+  Loader2,
+} from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
+import { COUNTRY_META, StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { useAuth } from "@/context/AuthContext";
 import { apiClient } from "@/lib/apiClient";
 
@@ -24,6 +32,7 @@ interface AuthorityComparison {
   estimatedTimeline: string;
   officialAuthorityFees: string;
   physioSphereServiceSummary: string;
+  lastReviewedAt?: string;
   officialLinks: { label: string; url: string }[];
 }
 
@@ -39,6 +48,11 @@ function CountriesContent() {
     "IE",
     "AE",
   ]);
+  const [shortlist, setShortlist] = useState<string[]>(
+    studentProfile?.shortlistedCountries || []
+  );
+  const [shortlistOnly, setShortlistOnly] = useState(false);
+  const [usState, setUsState] = useState(studentProfile?.targetState || "");
   const [loading, setLoading] = useState(true);
   const [activating, setActivating] = useState<string | null>(null);
 
@@ -63,12 +77,30 @@ function CountriesContent() {
     );
   };
 
+  const handleToggleShortlist = async (countryCode: string) => {
+    const next = shortlist.includes(countryCode)
+      ? shortlist.filter((c) => c !== countryCode)
+      : [...shortlist, countryCode];
+    setShortlist(next);
+    try {
+      const res = await apiClient.patch<{ shortlistedCountries: string[] }>(
+        "/students/me/shortlist",
+        { countryCodes: next }
+      );
+      setShortlist(res.shortlistedCountries);
+      await refreshProfile();
+    } catch {
+      // ignore
+    }
+  };
+
   const handleActivate = async (countryCode: string, authorityCode: string) => {
     setActivating(authorityCode);
     try {
       await apiClient.post("/students/me/destination", {
         targetCountryCode: countryCode,
         ...(countryCode === "AE" ? { targetAuthorityCode: authorityCode } : {}),
+        ...(countryCode === "US" && usState.trim() ? { targetState: usState.trim() } : {}),
       });
       await refreshProfile();
       router.push("/student/journey/");
@@ -77,70 +109,132 @@ function CountriesContent() {
     }
   };
 
+  const visibleList = shortlistOnly
+    ? comparison.filter((c) => shortlist.includes(c.countryCode))
+    : comparison;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-serif text-2xl font-semibold text-white sm:text-3xl">
-          Explore &amp; Compare Licensing Countries
-        </h1>
-        <p className="mt-1 text-sm text-slate-300">
-          Verified regulatory authorities, eligibility rules, timelines, official fees, and PhysioSphere service scope.
-        </p>
+      <div className="glass-obsidian flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/10 p-6">
+        <div>
+          <p className="text-[11px] font-bold tracking-[0.2em] text-[#D4AF37] uppercase">
+            International Licensing Matrix
+          </p>
+          <h1 className="mt-1 font-serif text-2xl font-semibold text-white">
+            Explore &amp; Compare Licensing Countries
+          </h1>
+          <p className="mt-1 text-xs text-slate-300">
+            Official regulator fees are shown strictly separate from PhysioSphere preparation and documentation charges.
+          </p>
+        </div>
+        <Link
+          href="/student/consultation/"
+          className="btn-cerulean inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+        >
+          <Compass className="h-3.5 w-3.5" />
+          <span>Need Guidance? Book Consultation</span>
+        </Link>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {[
-          { code: "UK", label: "UK (HCPC)" },
-          { code: "US", label: "USA (NPTE)" },
-          { code: "CA", label: "Canada (CPTE)" },
-          { code: "AU", label: "Australia (APC)" },
-          { code: "IE", label: "Ireland (CORU)" },
-          { code: "AE", label: "UAE (DHA/DOH/MOHAP)" },
-        ].map((item) => {
-          const active = selectedCodes.includes(item.code);
-          return (
-            <button
-              key={item.code}
-              type="button"
-              onClick={() => toggleCountry(item.code)}
-              className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
-                active
-                  ? "border-[#D4AF37]/70 bg-[#D4AF37]/15 text-[#FFE5A0]"
-                  : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { code: "UK", label: "🇬🇧 UK (HCPC)" },
+            { code: "US", label: "🇺🇸 USA (NPTE)" },
+            { code: "CA", label: "🇨🇦 Canada (CPTE)" },
+            { code: "AU", label: "🇦🇺 Australia (APC)" },
+            { code: "IE", label: "🇮🇪 Ireland (CORU)" },
+            { code: "AE", label: "🇦🇪 UAE (DHA/DOH/MOHAP)" },
+          ].map((item) => {
+            const active = selectedCodes.includes(item.code);
+            return (
+              <button
+                key={item.code}
+                type="button"
+                onClick={() => toggleCountry(item.code)}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? "border-[#D4AF37]/70 bg-[#D4AF37]/15 text-[#FFE5A0]"
+                    : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShortlistOnly((v) => !v)}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold ${
+            shortlistOnly
+              ? "border-[#D4AF37] bg-[#D4AF37]/20 text-[#FFE5A0]"
+              : "border-white/15 bg-white/5 text-slate-300"
+          }`}
+        >
+          <BookmarkCheck className="h-3.5 w-3.5" />
+          <span>Shortlisted Only ({shortlist.length})</span>
+        </button>
       </div>
 
       {loading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-[#38BDF8]" />
         </div>
+      ) : visibleList.length === 0 ? (
+        <div className="glass-obsidian rounded-3xl p-8 text-center text-xs text-slate-400">
+          No countries shortlisted yet. Click &ldquo;Shortlist&rdquo; on any country card below to save it for comparison.
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {comparison.map((item) => {
+          {visibleList.map((item) => {
             const isCurrent = studentProfile?.targetAuthorityCode === item.authorityCode;
+            const isShortlisted = shortlist.includes(item.countryCode);
+            const meta = COUNTRY_META[item.countryCode];
+
             return (
-              <div key={item.authorityCode} className="glass-obsidian flex flex-col justify-between rounded-2xl p-6">
+              <div
+                key={item.authorityCode}
+                className="glass-obsidian flex flex-col justify-between rounded-3xl border border-white/10 p-6"
+              >
                 <div>
                   <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-3">
                     <div>
                       <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4AF37] uppercase">
                         <Globe2 className="h-3.5 w-3.5" />
-                        <span>{item.countryName}</span>
+                        <span>
+                          {meta?.flag} {item.countryName}
+                        </span>
                       </p>
                       <h2 className="mt-1 font-serif text-lg font-semibold text-white">
                         {item.authorityCode} — {item.authorityName}
                       </h2>
                     </div>
-                    {item.examName && (
-                      <span className="rounded-lg bg-[#38BDF8]/15 px-2.5 py-1 text-[11px] font-semibold text-[#7DD3FC]">
-                        {item.examName}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleShortlist(item.countryCode)}
+                        aria-label={`Shortlist ${item.countryName}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                          isShortlisted
+                            ? "border-[#D4AF37]/60 bg-[#D4AF37]/20 text-[#FFE5A0]"
+                            : "border-white/15 bg-white/5 text-slate-300"
+                        }`}
+                      >
+                        {isShortlisted ? (
+                          <BookmarkCheck className="h-3.5 w-3.5" />
+                        ) : (
+                          <Bookmark className="h-3.5 w-3.5" />
+                        )}
+                        <span>{isShortlisted ? "Saved" : "Shortlist"}</span>
+                      </button>
+                      {item.examName && (
+                        <span className="rounded-lg bg-[#38BDF8]/15 px-2.5 py-1 text-[11px] font-semibold text-[#7DD3FC]">
+                          {item.examName}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <p className="mt-3 rounded-xl border border-amber-300/25 bg-amber-950/25 p-2.5 text-[11px] text-amber-100">
@@ -165,12 +259,38 @@ function CountriesContent() {
                       <dd>{item.examinationRequirements}</dd>
                     </div>
                     <div>
-                      <dt className="font-semibold text-white">Timeline &amp; Official Fees:</dt>
-                      <dd>
-                        {item.estimatedTimeline} · {item.officialAuthorityFees}
-                      </dd>
+                      <dt className="font-semibold text-white">Documentation:</dt>
+                      <dd>{item.documentationRequirements}</dd>
+                    </div>
+                    <div className="grid grid-cols-1 gap-2 rounded-xl border border-white/10 bg-[#071426] p-3 sm:grid-cols-2">
+                      <div>
+                        <dt className="text-[10px] font-bold text-slate-400 uppercase">
+                          Official Authority Fee (Separate)
+                        </dt>
+                        <dd className="mt-0.5 text-slate-200">{item.officialAuthorityFees}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[10px] font-bold text-[#D4AF37] uppercase">
+                          PhysioSphere Services &amp; Timeline
+                        </dt>
+                        <dd className="mt-0.5 text-slate-200">
+                          {item.physioSphereServiceSummary} ({item.estimatedTimeline})
+                        </dd>
+                      </div>
                     </div>
                   </dl>
+
+                  {item.countryCode === "US" && (
+                    <div className="mt-3">
+                      <input
+                        type="text"
+                        value={usState}
+                        onChange={(e) => setUsState(e.target.value)}
+                        placeholder="Optional target US State (e.g. New York)"
+                        className="w-full rounded-xl border border-white/15 bg-[#071426] px-3 py-1.5 text-xs text-white placeholder:text-slate-500"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
@@ -213,21 +333,13 @@ function CountriesContent() {
 
 export default function StudentCountriesPage() {
   return (
-    <PageShell
-      currentPath="/student/countries/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "Explore Countries", path: "/student/countries/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <CountriesContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="Explore & Compare Countries"
+        subtitle="Side-by-side regulatory requirements, timelines, official fees, and destination selection"
+      >
+        <CountriesContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Background,
   Controls,
@@ -11,7 +12,7 @@ import {
   type Node,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { Clock, FileText, IndianRupee } from "lucide-react";
+import { Calendar, Clock, FileText, FolderLock, GraduationCap, HelpCircle, IndianRupee, Package } from "lucide-react";
 
 export interface StudentStageNodeData {
   stageKey: string;
@@ -155,10 +156,20 @@ export function StudentPathwayFlow({
               <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 text-emerald-300">
                 Service: {selectedStage.serviceStatus}
               </span>
+              <span className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-slate-200">
+                Regulator Outcome: {selectedStage.regulatoryOutcomeStatus}
+              </span>
             </div>
           </div>
 
           <p className="mt-4 text-sm text-slate-300">{selectedStage.description}</p>
+
+          {selectedStage.studentInstructions && (
+            <div className="mt-4 rounded-xl border border-white/10 bg-[#071426]/80 p-3.5 text-xs text-slate-200">
+              <strong className="text-[#D4AF37]">Step-by-Step Candidate Instructions:</strong>{" "}
+              {selectedStage.studentInstructions}
+            </div>
+          )}
 
           <div className="mt-4 grid grid-cols-1 gap-4 text-xs text-slate-300 sm:grid-cols-3">
             <div className="rounded-xl border border-white/10 bg-[#071426] p-3">
@@ -171,9 +182,14 @@ export function StudentPathwayFlow({
             <div className="rounded-xl border border-white/10 bg-[#071426] p-3">
               <p className="flex items-center gap-1.5 font-semibold text-white">
                 <IndianRupee className="h-4 w-4 text-[#D4AF37]" />
-                <span>Regulator Fee Note</span>
+                <span>PhysioSphere &amp; Regulator Fees</span>
               </p>
-              <p className="mt-1">{selectedStage.regulatorFeeDisplay}</p>
+              <p className="mt-1">
+                {selectedStage.servicePriceMinorUnits > 0
+                  ? `Service: ${selectedStage.currency} ${(selectedStage.servicePriceMinorUnits / 100).toLocaleString()} · `
+                  : ""}
+                {selectedStage.regulatorFeeDisplay}
+              </p>
             </div>
             <div className="rounded-xl border border-white/10 bg-[#071426] p-3">
               <p className="flex items-center gap-1.5 font-semibold text-white">
@@ -193,6 +209,53 @@ export function StudentPathwayFlow({
               <strong>Mentor / Admin Guidance:</strong> {selectedStage.studentVisibleNotes}
             </div>
           )}
+
+          {/* Direct Stage Action Controls */}
+          <div className="mt-5 flex flex-wrap gap-2.5 border-t border-white/10 pt-4 text-xs">
+            {selectedStage.requiredDocuments.length > 0 && (
+              <Link
+                href="/student/documents/"
+                className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-semibold"
+              >
+                <FolderLock className="h-3.5 w-3.5" />
+                <span>Upload Documents</span>
+              </Link>
+            )}
+            {selectedStage.servicePriceMinorUnits > 0 && selectedStage.paymentStatus !== "paid" && (
+              <Link
+                href="/student/packages/"
+                className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-semibold"
+              >
+                <Package className="h-3.5 w-3.5" />
+                <span>Purchase Service Pack</span>
+              </Link>
+            )}
+            {(selectedStage.category.includes("exam") ||
+              selectedStage.name.toLowerCase().includes("exam") ||
+              selectedStage.name.toLowerCase().includes("mock")) && (
+              <Link
+                href="/student/exams/"
+                className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-semibold"
+              >
+                <GraduationCap className="h-3.5 w-3.5" />
+                <span>Open Exam Centre</span>
+              </Link>
+            )}
+            <Link
+              href="/student/appointments/"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 font-semibold text-slate-200 hover:bg-white/10"
+            >
+              <Calendar className="h-3.5 w-3.5 text-[#D4AF37]" />
+              <span>Book Review Call</span>
+            </Link>
+            <Link
+              href="/student/support/"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 font-semibold text-slate-200 hover:bg-white/10"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <span>Contact Support</span>
+            </Link>
+          </div>
         </div>
       )}
     </div>

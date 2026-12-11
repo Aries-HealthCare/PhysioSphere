@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Download, FileCheck2, Loader2, Save, Send } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
@@ -347,21 +346,13 @@ function HcpcSopContent() {
 
 export default function StudentHcpcSopPage() {
   return (
-    <PageShell
-      currentPath="/student/hcpc-sop/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "HCPC SOP Mapping", path: "/student/hcpc-sop/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <HcpcSopContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="HCPC SOP Mapping Workspace"
+        subtitle="UK Standards of Proficiency evidence mapping anchored to your uploaded documents"
+      >
+        <HcpcSopContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

@@ -20,6 +20,18 @@ export interface AuthUser {
   lastLoginAt: string | null;
 }
 
+export interface StudentAcademicProfile {
+  qualification?: string | null;
+  university?: string | null;
+  college?: string | null;
+  graduationYear?: number | null;
+  internshipStatus?: string | null;
+  experienceYears?: string | null;
+  registrationNumber?: string | null;
+  englishTest?: string | null;
+  englishScore?: string | null;
+}
+
 export interface StudentProfile {
   id: string;
   studentId: string;
@@ -35,6 +47,15 @@ export interface StudentProfile {
   targetCountryCode: string | null;
   targetAuthorityCode: string | null;
   targetExamCode: string | null;
+  targetState?: string | null;
+  targetExamDate?: string | null;
+  shortlistedCountries?: string[];
+  bookmarkedQuestionCodes?: string[];
+  profileVerificationStatus?: string;
+  academicVerificationStatus?: string;
+  registrationVerificationStatus?: string;
+  academicProfile?: StudentAcademicProfile | null;
+  marketingConsent?: boolean;
   qrVerificationCode: string;
   firstLoginCompleted: boolean;
   memberSince: string;

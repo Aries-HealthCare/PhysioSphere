@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, CheckCheck } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient } from "@/lib/apiClient";
@@ -124,21 +123,13 @@ function NotificationsContent() {
 
 export default function StudentNotificationsPage() {
   return (
-    <PageShell
-      currentPath="/student/notifications/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "Notifications", path: "/student/notifications/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark min-h-[70vh]">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <NotificationsContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="Notifications"
+        subtitle="Transactional updates on verifications, payments, reviews, and examinations"
+      >
+        <NotificationsContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

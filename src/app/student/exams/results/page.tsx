@@ -4,7 +4,6 @@ import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Award, CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
@@ -221,29 +220,21 @@ function ExamResultsClient() {
 
 export default function ExamResultsPage() {
   return (
-    <PageShell
-      currentPath="/student/exams/results/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "Examination Results", path: "/student/exams/results/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <Suspense
-              fallback={
-                <div className="flex justify-center py-12">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#38BDF8]" />
-                </div>
-              }
-            >
-              <ExamResultsClient />
-            </Suspense>
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="Examination Results & Review"
+        subtitle="Detailed domain accuracy, timing analytics, and question-by-question rationales"
+      >
+        <Suspense
+          fallback={
+            <div className="flex justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-[#38BDF8]" />
+            </div>
+          }
+        >
+          <ExamResultsClient />
+        </Suspense>
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

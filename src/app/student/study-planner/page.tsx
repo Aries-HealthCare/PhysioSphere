@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Calendar, CheckCircle2, Clock, Sparkles } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient } from "@/lib/apiClient";
@@ -214,21 +213,13 @@ function StudyPlannerContent() {
 
 export default function StudentStudyPlannerPage() {
   return (
-    <PageShell
-      currentPath="/student/study-planner/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "Study Planner", path: "/student/study-planner/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark min-h-[70vh]">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <StudyPlannerContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="Study Planner"
+        subtitle="Weekly targets, revision schedules, and adaptive preparation tasks"
+      >
+        <StudyPlannerContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

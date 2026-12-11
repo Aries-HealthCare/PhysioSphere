@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Calendar, GraduationCap, MessageSquare } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient } from "@/lib/apiClient";
@@ -196,21 +195,13 @@ function GuidanceContent() {
 
 export default function StudentGuidancePage() {
   return (
-    <PageShell
-      currentPath="/student/guidance/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "Mentor Guidance", path: "/student/guidance/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark min-h-[70vh]">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <GuidanceContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="Mentor Guidance"
+        subtitle="Academic coaching notes, clinical feedback, and preparation recommendations"
+      >
+        <GuidanceContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

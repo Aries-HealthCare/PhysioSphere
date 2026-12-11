@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, FileText, Lock, Save } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
@@ -229,21 +228,13 @@ function CoruContent() {
 
 export default function StudentCoruPage() {
   return (
-    <PageShell
-      currentPath="/student/coru/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "CORU Assistance", path: "/student/coru/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <CoruContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="CORU Recognition & Registration"
+        subtitle="Ireland Physiotherapy Registration Board qualification recognition and registration tracking"
+      >
+        <CoruContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

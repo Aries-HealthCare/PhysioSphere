@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { HelpCircle, Send } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient } from "@/lib/apiClient";
@@ -166,21 +165,13 @@ function SupportContent() {
 
 export default function StudentSupportPage() {
   return (
-    <PageShell
-      currentPath="/student/support/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "Help & Support", path: "/student/support/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark min-h-[70vh]">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <SupportContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="Help & Support"
+        subtitle="Dedicated technical, billing, documentation, and pathway ticket support"
+      >
+        <SupportContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

@@ -9,7 +9,6 @@ import {
   FolderLock,
   Loader2,
 } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
@@ -270,21 +269,13 @@ function DocumentsContent() {
 
 export default function StudentDocumentsPage() {
   return (
-    <PageShell
-      currentPath="/student/documents/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "My Documents", path: "/student/documents/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <DocumentsContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="Secure Document Vault"
+        subtitle="Upload, track versions, and resolve internal documentation reviews safely"
+      >
+        <DocumentsContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

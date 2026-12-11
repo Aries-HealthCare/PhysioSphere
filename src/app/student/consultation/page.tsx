@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { Calendar, CheckCircle2, Compass, Loader2 } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
@@ -334,21 +333,13 @@ function ConsultationContent() {
 
 export default function StudentConsultationPage() {
   return (
-    <PageShell
-      currentPath="/student/consultation/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "Country Selection Guidance", path: "/student/consultation/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <ConsultationContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="Country Selection Guidance"
+        subtitle="Profile assessment, counsellor consultation, and destination activation"
+      >
+        <ConsultationContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }

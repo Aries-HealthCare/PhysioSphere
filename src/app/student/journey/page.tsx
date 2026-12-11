@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, Route } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import {
   StudentPathwayFlow,
@@ -115,21 +114,13 @@ function JourneyContent() {
 
 export default function StudentJourneyPage() {
   return (
-    <PageShell
-      currentPath="/student/journey/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Student Portal", path: "/student/" },
-        { name: "My Career Journey", path: "/student/journey/" },
-      ]}
-    >
-      <section className="stage-sapphire-dark">
-        <ProtectedRoute requiredAccountType="student">
-          <StudentPortalLayout>
-            <JourneyContent />
-          </StudentPortalLayout>
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+    <ProtectedRoute requiredAccountType="student">
+      <StudentPortalLayout
+        title="My Career Journey"
+        subtitle="Interactive international licensing pathway and milestone tracker"
+      >
+        <JourneyContent />
+      </StudentPortalLayout>
+    </ProtectedRoute>
   );
 }
