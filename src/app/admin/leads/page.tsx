@@ -2,16 +2,21 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Compass, MessageSquare } from "lucide-react";
+import { Compass, Columns3, MessageSquare, Table2 } from "lucide-react";
 import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
+import { StatusBadge } from "@/components/admin/ui/StatusBadge";
 import { apiClient } from "@/lib/apiClient";
 
 interface LeadRow {
   _id: string;
+  leadId?: string;
   fullName: string;
   email: string;
   phoneNumber?: string;
+  normalizedPhone?: string;
+  preferredPathway?: string;
   targetCountry?: string;
+  sourcePage?: string;
   message?: string;
   status: string;
   createdAt: string;
@@ -31,6 +36,7 @@ interface ConsultationRow {
 function LeadsConsultationsContent() {
   const searchParams = useSearchParams();
   const [tab, setTab] = useState<string>(searchParams.get("tab") || "leads");
+  const [leadViewMode, setLeadViewMode] = useState<"kanban" | "table">("kanban");
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [consultations, setConsultations] = useState<ConsultationRow[]>([]);
   const [feeInr, setFeeInr] = useState<string>("499");
@@ -92,13 +98,88 @@ function LeadsConsultationsContent() {
       {statusMsg && <p className="text-xs text-emerald-300">{statusMsg}</p>}
 
       {tab === "leads" && (
-        <div className="glass-obsidian rounded-3xl p-6 text-xs">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-            <MessageSquare className="h-5 w-5 text-[#38BDF8]" />
-            <span>Website Enquiries &amp; Lead Funnel ({leads.length})</span>
-          </h2>
+        <div className="glass-obsidian rounded-3xl p-6 text-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+              <MessageSquare className="h-5 w-5 text-[#38BDF8]" />
+              <span>Website Enquiries &amp; Lead Pipeline ({leads.length})</span>
+            </h2>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setLeadViewMode("kanban")}
+                className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 font-semibold ${
+                  leadViewMode === "kanban"
+                    ? "bg-[#071426] text-[#FFE5A0]"
+                    : "border border-white/15 text-slate-400"
+                }`}
+              >
+                <Columns3 className="h-3.5 w-3.5" />
+                <span>Kanban Board</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setLeadViewMode("table")}
+                className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 font-semibold ${
+                  leadViewMode === "table"
+                    ? "bg-[#071426] text-[#FFE5A0]"
+                    : "border border-white/15 text-slate-400"
+                }`}
+              >
+                <Table2 className="h-3.5 w-3.5" />
+                <span>Table View</span>
+              </button>
+            </div>
+          </div>
+
           {leads.length === 0 ? (
             <p className="mt-4 text-slate-400">No leads submitted yet.</p>
+          ) : leadViewMode === "kanban" ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {(["New", "Contacted", "Converted", "Archived"] as const).map((colStatus) => {
+                const colLeads = leads.filter(
+                  (l) => l.status.toLowerCase() === colStatus.toLowerCase()
+                );
+                return (
+                  <div
+                    key={colStatus}
+                    className="rounded-2xl border border-white/10 bg-[#050E1D] p-3.5 space-y-3"
+                  >
+                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                      <strong className="text-white">{colStatus}</strong>
+                      <span className="rounded-full bg-[#D4AF37]/20 px-2 py-0.5 text-[10px] font-bold text-[#FFE5A0]">
+                        {colLeads.length}
+                      </span>
+                    </div>
+                    {colLeads.length === 0 ? (
+                      <p className="text-[11px] text-slate-400">No leads in {colStatus}.</p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {colLeads.map((l) => (
+                          <div
+                            key={l._id}
+                            className="glass-obsidian rounded-xl p-3 space-y-1.5"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <strong className="truncate text-white">{l.fullName}</strong>
+                              <StatusBadge status={l.status} />
+                            </div>
+                            <p className="truncate text-[11px] text-slate-400">{l.email}</p>
+                            <p className="text-[11px] text-[#38BDF8]">
+                              {l.preferredPathway || l.targetCountry || "General"}
+                            </p>
+                            <p className="text-[10px] text-slate-400">
+                              {l.sourcePage ? `Source: ${l.sourcePage} · ` : ""}
+                              {new Date(l.createdAt).toLocaleDateString()}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left">
@@ -106,7 +187,7 @@ function LeadsConsultationsContent() {
                   <tr className="border-b border-white/10 text-[11px] text-slate-400 uppercase">
                     <th className="py-2 pr-3">Name</th>
                     <th className="py-2 pr-3">Contact</th>
-                    <th className="py-2 pr-3">Target</th>
+                    <th className="py-2 pr-3">Pathway / Source</th>
                     <th className="py-2 pr-3">Status</th>
                     <th className="py-2">Date</th>
                   </tr>
@@ -116,13 +197,13 @@ function LeadsConsultationsContent() {
                     <tr key={l._id}>
                       <td className="py-2.5 pr-3 font-medium text-white">{l.fullName}</td>
                       <td className="py-2.5 pr-3 text-slate-300">
-                        {l.email} {l.phoneNumber ? `· ${l.phoneNumber}` : ""}
+                        {l.email} {l.normalizedPhone || l.phoneNumber ? `· ${l.normalizedPhone || l.phoneNumber}` : ""}
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-300">{l.targetCountry || "—"}</td>
+                      <td className="py-2.5 pr-3 text-slate-300">
+                        {l.preferredPathway || l.targetCountry || "—"}
+                      </td>
                       <td className="py-2.5 pr-3">
-                        <span className="rounded-full bg-[#38BDF8]/15 px-2 py-0.5 text-[#7DD3FC]">
-                          {l.status}
-                        </span>
+                        <StatusBadge status={l.status} />
                       </td>
                       <td className="py-2.5 text-slate-400">
                         {new Date(l.createdAt).toLocaleDateString()}

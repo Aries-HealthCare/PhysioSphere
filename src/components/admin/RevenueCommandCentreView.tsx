@@ -66,6 +66,8 @@ export function RevenueCommandCentreView({
 
   const [data, setData] = useState<RevenueCommandCentreData | null>(initialData ?? null);
   const [targetInputInr, setTargetInputInr] = useState<string>("1000000");
+  const [quarterlyTargetInr, setQuarterlyTargetInr] = useState<string>("3000000");
+  const [annualTargetInr, setAnnualTargetInr] = useState<string>("12000000");
   const [targetStatus, setTargetStatus] = useState<string | null>(null);
 
   const [scenarioLabel, setScenarioLabel] = useState("NPTE 5-Mock Bundle");
@@ -75,11 +77,23 @@ export function RevenueCommandCentreView({
 
   const loadData = useCallback(async () => {
     try {
-      const res = await apiClient.get<RevenueCommandCentreData>(
-        "/dashboard/revenue-command-centre"
-      );
-      setData(res);
-      setTargetInputInr(String(Math.round(res.monthlyTargetInrMinorUnits / 100)));
+      const [res, tRes] = await Promise.allSettled([
+        apiClient.get<RevenueCommandCentreData>("/dashboard/revenue-command-centre"),
+        apiClient.get<{
+          monthlyTargetInr: number;
+          quarterlyTargetInr: number;
+          annualTargetInr: number;
+        }>("/dashboard/admin/revenue/targets"),
+      ]);
+      if (res.status === "fulfilled") {
+        setData(res.value);
+        setTargetInputInr(String(Math.round(res.value.monthlyTargetInrMinorUnits / 100)));
+      }
+      if (tRes.status === "fulfilled") {
+        setTargetInputInr(String(tRes.value.monthlyTargetInr));
+        setQuarterlyTargetInr(String(tRes.value.quarterlyTargetInr));
+        setAnnualTargetInr(String(tRes.value.annualTargetInr));
+      }
     } catch {
       // Leave null when unauthorized
     }
@@ -94,10 +108,12 @@ export function RevenueCommandCentreView({
   const handleUpdateTarget = async (e: React.FormEvent) => {
     e.preventDefault();
     setTargetStatus(null);
-    await apiClient.patch("/dashboard/revenue-command-centre/target", {
+    await apiClient.put("/dashboard/admin/revenue/targets", {
       monthlyTargetInr: Number(targetInputInr),
+      quarterlyTargetInr: Number(quarterlyTargetInr) || Number(targetInputInr) * 3,
+      annualTargetInr: Number(annualTargetInr) || Number(targetInputInr) * 12,
     });
-    setTargetStatus("Monthly revenue target updated.");
+    setTargetStatus("Monthly, quarterly, and annual targets saved.");
     await loadData();
   };
 
@@ -202,19 +218,43 @@ export function RevenueCommandCentreView({
             {isSuperAdmin && (
               <form
                 onSubmit={handleUpdateTarget}
-                className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4 text-xs"
+                className="flex flex-wrap items-end gap-3 border-t border-white/10 pt-4 text-xs"
               >
-                <IndianRupee className="h-4 w-4 text-[#D4AF37]" />
-                <span className="text-slate-300">Super Admin Monthly Target (INR):</span>
-                <input
-                  type="number"
-                  min={10000}
-                  value={targetInputInr}
-                  onChange={(e) => setTargetInputInr(e.target.value)}
-                  className="rounded-xl border border-white/15 bg-[#071426] px-3 py-1.5 text-white"
-                />
-                <button type="submit" className="btn-cerulean rounded-xl px-3 py-1.5 font-semibold">
-                  Update Target
+                <label className="space-y-1">
+                  <span className="flex items-center gap-1 text-[11px] text-slate-400">
+                    <IndianRupee className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    <span>Monthly Target (INR)</span>
+                  </span>
+                  <input
+                    type="number"
+                    min={10000}
+                    value={targetInputInr}
+                    onChange={(e) => setTargetInputInr(e.target.value)}
+                    className="rounded-xl border border-white/15 bg-[#071426] px-3 py-1.5 text-white"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="block text-[11px] text-slate-400">Quarterly Target (INR)</span>
+                  <input
+                    type="number"
+                    min={10000}
+                    value={quarterlyTargetInr}
+                    onChange={(e) => setQuarterlyTargetInr(e.target.value)}
+                    className="rounded-xl border border-white/15 bg-[#071426] px-3 py-1.5 text-white"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="block text-[11px] text-slate-400">Annual Target (INR)</span>
+                  <input
+                    type="number"
+                    min={10000}
+                    value={annualTargetInr}
+                    onChange={(e) => setAnnualTargetInr(e.target.value)}
+                    className="rounded-xl border border-white/15 bg-[#071426] px-3 py-1.5 text-white"
+                  />
+                </label>
+                <button type="submit" className="btn-cerulean rounded-xl px-4 py-1.5 font-semibold">
+                  Update Targets
                 </button>
                 {targetStatus && <span className="text-emerald-300">{targetStatus}</span>}
               </form>

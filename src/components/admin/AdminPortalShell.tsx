@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
+  AlertTriangle,
   Award,
   BarChart3,
   Bell,
@@ -16,6 +17,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Command,
   Compass,
   CreditCard,
   ExternalLink,
@@ -26,17 +28,24 @@ import {
   GraduationCap,
   HelpCircle,
   IndianRupee,
+  Layers,
   LayoutDashboard,
   Lock,
   LogOut,
+  Maximize2,
   Menu,
   MessageSquare,
+  Minimize2,
+  Moon,
   Package,
+  Plus,
   RefreshCcw,
   Route,
   Search,
+  Server,
   Settings,
   ShieldCheck,
+  Sun,
   Tag,
   TrendingUp,
   UserCheck,
@@ -46,7 +55,19 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { CommandPalette } from "@/components/admin/ui/CommandPalette";
+import { SlideOverDrawer } from "@/components/admin/ui/SlideOverDrawer";
 import { useAuth } from "@/context/AuthContext";
+import { apiClient } from "@/lib/apiClient";
+
+export interface AdminCounters {
+  unverifiedStudents: number;
+  pendingDocuments: number;
+  openTickets: number;
+  pendingConsultations: number;
+  activeInterventions: number;
+  deadLetterJobs: number;
+}
 
 interface AdminNavItem {
   label: string;
@@ -54,6 +75,7 @@ interface AdminNavItem {
   matchPath: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
+  counterKey?: keyof AdminCounters;
   requiredPermission?: string;
 }
 
@@ -94,23 +116,60 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         icon: TrendingUp,
         requiredPermission: "analytics:read",
       },
+      {
+        label: "Intervention Centre",
+        href: "/admin/analytics/?tab=interventions",
+        matchPath: "/admin/analytics/",
+        icon: AlertTriangle,
+        counterKey: "activeInterventions",
+        requiredPermission: "analytics:read",
+      },
     ],
   },
   {
     groupTitle: "Student CRM & Admissions",
     items: [
       {
-        label: "Student CRM",
-        href: "/admin/crm/",
-        matchPath: "/admin/crm/",
+        label: "All Students",
+        href: "/admin/students/",
+        matchPath: "/admin/students/",
         icon: Users,
         requiredPermission: "students:read",
       },
       {
-        label: "Student Registrations",
-        href: "/admin/crm/?tab=registrations",
-        matchPath: "/admin/crm/",
+        label: "Add New Student",
+        href: "/admin/students/new/",
+        matchPath: "/admin/students/new/",
         icon: UserPlus,
+        requiredPermission: "students:write",
+      },
+      {
+        label: "Student Verification",
+        href: "/admin/students/verification/",
+        matchPath: "/admin/students/verification/",
+        icon: ShieldCheck,
+        counterKey: "unverifiedStudents",
+        requiredPermission: "students:read",
+      },
+      {
+        label: "Bulk Actions",
+        href: "/admin/students/bulk-actions/",
+        matchPath: "/admin/students/bulk-actions/",
+        icon: Layers,
+        requiredPermission: "students:write",
+      },
+      {
+        label: "Tags & Segments",
+        href: "/admin/students/segments/",
+        matchPath: "/admin/students/segments/",
+        icon: Tag,
+        requiredPermission: "students:read",
+      },
+      {
+        label: "Student CRM",
+        href: "/admin/crm/",
+        matchPath: "/admin/crm/",
+        icon: UserCheck,
         requiredPermission: "students:read",
       },
       {
@@ -125,6 +184,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: "/admin/leads/?tab=consultations",
         matchPath: "/admin/leads/",
         icon: Compass,
+        counterKey: "pendingConsultations",
         requiredPermission: "consultations:read",
       },
       {
@@ -186,6 +246,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: "/admin/compliance/?tab=documents",
         matchPath: "/admin/compliance/",
         icon: FolderLock,
+        counterKey: "pendingDocuments",
         requiredPermission: "documents:review",
       },
       {
@@ -306,6 +367,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: "/admin/operations/?tab=tickets",
         matchPath: "/admin/operations/",
         icon: HelpCircle,
+        counterKey: "openTickets",
         requiredPermission: "support:read",
       },
       {
@@ -327,6 +389,14 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: "/admin/governance/?tab=audit",
         matchPath: "/admin/governance/",
         icon: Activity,
+        requiredPermission: "audit:read",
+      },
+      {
+        label: "System Health",
+        href: "/admin/governance/?tab=health",
+        matchPath: "/admin/governance/",
+        icon: Server,
+        counterKey: "deadLetterJobs",
         requiredPermission: "audit:read",
       },
       {
@@ -371,12 +441,95 @@ export function AdminShellFrame({
   const { user, adminProfile, permissions, logout } = useAuth();
 
   const [collapsed, setCollapsed] = useState(false);
+  const [theme, setTheme] = useState<"platinum" | "obsidian">("platinum");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moduleFilter, setModuleFilter] = useState("");
   const [globalSearch, setGlobalSearch] = useState("");
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [counters, setCounters] = useState<AdminCounters | null>(null);
+
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [quickCreateOpen, setQuickCreateOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
+
+  useEffect(() => {
+    try {
+      const savedCollapse = localStorage.getItem("physiosphere_admin_sidebar_collapsed");
+      if (savedCollapse === "true") setCollapsed(true);
+      const savedTheme = localStorage.getItem("physiosphere_admin_theme");
+      if (savedTheme === "obsidian" || savedTheme === "platinum") {
+        setTheme(savedTheme);
+      }
+    } catch {
+      // Ignore storage access errors in SSR/tests
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .get<AdminCounters>("/dashboard/admin/counters")
+      .then((res) => {
+        if (active && res && typeof res.unverifiedStudents === "number") {
+          setCounters(res);
+        }
+      })
+      .catch(() => {
+        // Ignore gracefully when unauthenticated or in unit test mocks
+      });
+    return () => {
+      active = false;
+    };
+  }, [normalizedPath]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const toggleCollapse = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("physiosphere_admin_sidebar_collapsed", String(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "platinum" ? "obsidian" : "platinum";
+      try {
+        localStorage.setItem("physiosphere_admin_theme", next);
+      } catch {}
+      return next;
+    });
+  };
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+        setIsFullscreen(true);
+      } else {
+        await document.exitFullscreen();
+        setIsFullscreen(false);
+      }
+    } catch {
+      // Ignore fullscreen rejections
+    }
+  };
 
   const visibleGroups = useMemo(() => {
     const q = moduleFilter.trim().toLowerCase();
@@ -397,8 +550,16 @@ export function AdminShellFrame({
   const handleGlobalSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = globalSearch.trim();
-    router.push(q ? `/admin/crm/?search=${encodeURIComponent(q)}` : "/admin/crm/");
+    router.push(q ? `/admin/students/?search=${encodeURIComponent(q)}` : "/admin/students/");
   };
+
+  const totalAlerts = counters
+    ? counters.unverifiedStudents +
+      counters.pendingDocuments +
+      counters.openTickets +
+      counters.activeInterventions +
+      counters.deadLetterJobs
+    : 0;
 
   const renderSidebarContent = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col">
@@ -414,7 +575,7 @@ export function AdminShellFrame({
         </Link>
         <button
           type="button"
-          onClick={() => setCollapsed((c) => !c)}
+          onClick={toggleCollapse}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           className="hidden rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white lg:inline-flex"
         >
@@ -468,6 +629,9 @@ export function AdminShellFrame({
                   {group.items.map((item) => {
                     const Icon = item.icon;
                     const active = normalizedPath === item.matchPath;
+                    const counterValue =
+                      item.counterKey && counters ? counters[item.counterKey] : 0;
+
                     return (
                       <Link
                         key={item.label}
@@ -476,7 +640,7 @@ export function AdminShellFrame({
                         title={collapsed ? item.label : undefined}
                         className={`flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium transition-colors ${
                           active
-                            ? "border border-[#D4AF37]/45 bg-[#102B50]/85 text-[#FFE5A0] shadow-[inset_2px_0_0_#D4AF37]"
+                            ? "border border-[#D4AF37]/45 bg-[#163D73]/75 text-[#FFE5A0] shadow-[inset_2px_0_0_#D4AF37]"
                             : "border border-transparent text-slate-300 hover:bg-white/5 hover:text-white"
                         }`}
                       >
@@ -493,6 +657,11 @@ export function AdminShellFrame({
                             {item.badge}
                           </span>
                         )}
+                        {!collapsed && !item.badge && counterValue > 0 && (
+                          <span className="ml-2 shrink-0 rounded-full bg-[#38BDF8]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC]">
+                            {counterValue}
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
@@ -503,8 +672,20 @@ export function AdminShellFrame({
         })}
       </nav>
 
-      {/* Sidebar Bottom Links */}
+      {/* Sidebar Bottom Status & Links */}
       <div className="space-y-1.5 border-t border-white/10 p-3">
+        {!collapsed && (
+          <Link
+            href="/admin/governance/?tab=health"
+            className="flex items-center justify-between rounded-xl border border-white/10 bg-[#050D1A] px-3 py-1.5 text-[11px] text-slate-300 hover:border-[#38BDF8]/40"
+          >
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span>API &amp; Health</span>
+            </span>
+            <span className="text-[10px] text-[#38BDF8]">Inspect</span>
+          </Link>
+        )}
         <Link
           href="/"
           className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
@@ -528,10 +709,10 @@ export function AdminShellFrame({
   const roleLabel = (user?.roleKeys[0] || "administrator").replace(/_/g, " ");
 
   return (
-    <div className="min-h-screen bg-[#050E1D] text-slate-100">
-      {/* Desktop Fixed Sidebar */}
+    <div className="min-h-screen bg-[#071426]">
+      {/* Desktop Fixed Midnight Navy Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-white/10 bg-[#071426] transition-all duration-200 lg:block ${
+        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-white/10 bg-[#071426] text-slate-100 transition-all duration-200 lg:block ${
           collapsed ? "w-[74px]" : "w-[272px]"
         }`}
       >
@@ -545,7 +726,7 @@ export function AdminShellFrame({
             className="fixed inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-72 flex-col border-r border-white/15 bg-[#071426]">
+          <aside className="relative z-10 flex h-full w-72 flex-col border-r border-white/15 bg-[#071426] text-slate-100">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
@@ -566,7 +747,7 @@ export function AdminShellFrame({
         }`}
       >
         {/* Sticky Enterprise CRM Top Header */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-white/10 bg-[#071426]/95 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-white/10 bg-[#071426]/95 px-4 text-slate-100 backdrop-blur-md sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -590,9 +771,9 @@ export function AdminShellFrame({
             </div>
           </div>
 
-          {/* Global Student Search */}
-          <form onSubmit={handleGlobalSearch} className="hidden max-w-sm flex-1 md:block">
-            <div className="relative">
+          {/* Global Search + Command Palette Trigger */}
+          <div className="hidden max-w-md flex-1 items-center gap-2 md:flex">
+            <form onSubmit={handleGlobalSearch} className="relative flex-1">
               <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-slate-400" />
               <input
                 type="search"
@@ -600,35 +781,172 @@ export function AdminShellFrame({
                 onChange={(e) => setGlobalSearch(e.target.value)}
                 placeholder="Search students by name or PS ID..."
                 aria-label="Global student search"
-                className="w-full rounded-xl border border-white/15 bg-[#050E1D] py-1.5 pr-3 pl-9 text-xs text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0B1C35] py-1.5 pr-3 pl-9 text-xs text-white placeholder:text-slate-400 focus:border-[#38BDF8] focus:outline-none"
               />
-            </div>
-          </form>
+            </form>
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open command palette"
+              className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-[#0B1C35] px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-[#38BDF8] hover:text-white"
+            >
+              <Command className="h-3 w-3 text-[#D4AF37]" />
+              <span>K</span>
+            </button>
+          </div>
 
-          {/* Header Status & Profile Actions */}
-          <div className="flex items-center gap-2.5">
+          {/* Header Actions */}
+          <div className="relative flex items-center gap-2">
             <span className="hidden items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-950/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 xl:inline-flex">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>TOTP MFA</span>
             </span>
 
-            <Link
-              href="/admin/revenue/"
-              className="hidden items-center gap-1 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#FFE5A0] hover:bg-[#D4AF37]/20 sm:inline-flex"
-            >
-              <IndianRupee className="h-3.5 w-3.5" />
-              <span>₹10L Target</span>
-            </Link>
+            {/* Quick Create Menu */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setQuickCreateOpen((v) => !v);
+                  setNotifOpen(false);
+                }}
+                aria-label="Quick create menu"
+                className="btn-gold inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Create</span>
+              </button>
+              {quickCreateOpen && (
+                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-white/15 bg-[#071426] p-2 text-xs shadow-2xl">
+                  <Link
+                    href="/admin/students/new/"
+                    onClick={() => setQuickCreateOpen(false)}
+                    className="block rounded-xl px-3 py-2 text-slate-200 hover:bg-white/10"
+                  >
+                    + Onboard New Student
+                  </Link>
+                  <Link
+                    href="/admin/leads/"
+                    onClick={() => setQuickCreateOpen(false)}
+                    className="block rounded-xl px-3 py-2 text-slate-200 hover:bg-white/10"
+                  >
+                    + Add Enquiry / Lead
+                  </Link>
+                  <Link
+                    href="/admin/exams/?tab=questions"
+                    onClick={() => setQuickCreateOpen(false)}
+                    className="block rounded-xl px-3 py-2 text-slate-200 hover:bg-white/10"
+                  >
+                    + Author Question
+                  </Link>
+                  <Link
+                    href="/admin/commerce/?tab=services"
+                    onClick={() => setQuickCreateOpen(false)}
+                    className="block rounded-xl px-3 py-2 text-slate-200 hover:bg-white/10"
+                  >
+                    + Create Service / Package
+                  </Link>
+                  <Link
+                    href="/admin/governance/?tab=users"
+                    onClick={() => setQuickCreateOpen(false)}
+                    className="block rounded-xl px-3 py-2 text-slate-200 hover:bg-white/10"
+                  >
+                    + Provision Admin Account
+                  </Link>
+                </div>
+              )}
+            </div>
 
-            <Link
-              href="/admin/operations/?tab=tickets"
-              aria-label="Support Tickets Queue"
+            {/* Notification Centre */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen((v) => !v);
+                  setQuickCreateOpen(false);
+                }}
+                aria-label="Notification centre"
+                className="relative rounded-xl border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white"
+              >
+                <Bell className="h-4 w-4 text-[#38BDF8]" />
+                {totalAlerts > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#D4AF37] px-1 text-[9px] font-bold text-[#071426]">
+                    {totalAlerts > 99 ? "99+" : totalAlerts}
+                  </span>
+                )}
+              </button>
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-white/15 bg-[#071426] p-3 text-xs shadow-2xl space-y-2">
+                  <p className="font-semibold text-[#FFE5A0]">Operational Queue Alerts</p>
+                  <Link
+                    href="/admin/students/verification/"
+                    onClick={() => setNotifOpen(false)}
+                    className="flex justify-between rounded-xl px-2.5 py-2 hover:bg-white/10"
+                  >
+                    <span>Pending Email Verifications</span>
+                    <strong>{counters?.unverifiedStudents ?? 0}</strong>
+                  </Link>
+                  <Link
+                    href="/admin/compliance/?tab=documents"
+                    onClick={() => setNotifOpen(false)}
+                    className="flex justify-between rounded-xl px-2.5 py-2 hover:bg-white/10"
+                  >
+                    <span>Pending Document Reviews</span>
+                    <strong>{counters?.pendingDocuments ?? 0}</strong>
+                  </Link>
+                  <Link
+                    href="/admin/operations/?tab=tickets"
+                    onClick={() => setNotifOpen(false)}
+                    className="flex justify-between rounded-xl px-2.5 py-2 hover:bg-white/10"
+                  >
+                    <span>Open Support Tickets</span>
+                    <strong>{counters?.openTickets ?? 0}</strong>
+                  </Link>
+                  <Link
+                    href="/admin/analytics/?tab=interventions"
+                    onClick={() => setNotifOpen(false)}
+                    className="flex justify-between rounded-xl px-2.5 py-2 hover:bg-white/10"
+                  >
+                    <span>Active Intervention Tasks</span>
+                    <strong>{counters?.activeInterventions ?? 0}</strong>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              aria-label="Help centre"
+              className="hidden rounded-xl border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white sm:inline-flex"
+            >
+              <HelpCircle className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void toggleFullscreen()}
+              aria-label="Toggle full screen"
+              className="hidden rounded-xl border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white xl:inline-flex"
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle workspace theme"
+              title={`Switch to ${theme === "platinum" ? "Obsidian Dark" : "Platinum Light"} workspace`}
               className="rounded-xl border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white"
             >
-              <Bell className="h-4 w-4 text-[#38BDF8]" />
-            </Link>
+              {theme === "platinum" ? (
+                <Moon className="h-4 w-4 text-[#D4AF37]" />
+              ) : (
+                <Sun className="h-4 w-4 text-[#FFE5A0]" />
+              )}
+            </button>
 
-            <div className="flex items-center gap-2 rounded-2xl border border-white/15 bg-[#050E1D] px-2.5 py-1.5">
+            <div className="flex items-center gap-2 rounded-2xl border border-white/15 bg-[#0B1C35] px-2.5 py-1.5">
               <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#D4AF37] to-[#9E7B1C] text-[11px] font-bold text-[#071426]">
                 {initials}
               </div>
@@ -642,11 +960,57 @@ export function AdminShellFrame({
           </div>
         </header>
 
-        {/* Enterprise Workspace Canvas */}
-        <main className="flex-1 bg-[radial-gradient(ellipse_at_top,_rgba(16,43,80,0.45),_#050E1D_65%)] p-4 sm:p-6 lg:p-8">
+        {/* Enterprise Workspace Canvas (Platinum Light default or Obsidian Dark) */}
+        <main
+          className={`flex-1 p-4 sm:p-6 lg:p-8 ${
+            theme === "platinum"
+              ? "admin-theme-platinum"
+              : "admin-theme-obsidian bg-[#050E1D] text-slate-100"
+          }`}
+        >
           {children}
         </main>
       </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+
+      <SlideOverDrawer
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        title="PhysioSphere Super Admin Help Centre"
+        subtitle="Operational Safeguards, Keyboard Shortcuts & Governance Rules"
+      >
+        <div className="space-y-4 text-xs text-slate-700">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <h3 className="font-semibold text-[#071426]">Keyboard Shortcuts</h3>
+            <p>
+              <strong>Cmd / Ctrl + K</strong> — Open Global Command Palette (search students,
+              leads, orders, exams, or jump directly to any module).
+            </p>
+            <p>
+              <strong>Escape</strong> — Close open slide-over drawers and search palette.
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <h3 className="font-semibold text-[#071426]">Strict Governance Rules</h3>
+            <ul className="list-disc pl-4 space-y-1">
+              <li>
+                Email verification can only be completed via the student’s single-use inbox link.
+              </li>
+              <li>
+                Internal document approvals never represent official regulatory board clearance.
+              </li>
+              <li>
+                Payment capture updates orders/entitlements automatically via verified Razorpay
+                webhooks.
+              </li>
+              <li>
+                Confidential internal notes and audit logs are strictly isolated from student APIs.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </SlideOverDrawer>
     </div>
   );
 }
