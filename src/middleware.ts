@@ -24,6 +24,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/login") ||
     pathname.startsWith("/register") ||
     pathname.startsWith("/verify-email") ||
+    pathname.startsWith("/verify-id") ||
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password");
 

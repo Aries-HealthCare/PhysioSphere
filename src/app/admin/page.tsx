@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Activity, LogOut, ShieldCheck, Users } from "lucide-react";
+import Link from "next/link";
+import { Activity, LogOut, Route, ShieldCheck, Users } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
@@ -62,14 +63,23 @@ function AdminPortalContent() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/10 sm:self-center"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          <span>Sign Out</span>
-        </button>
+        <div className="flex flex-wrap gap-3 self-start sm:self-center">
+          <Link
+            href="/admin/pathways/"
+            className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+          >
+            <Route className="h-3.5 w-3.5" />
+            <span>Visual Pathway Builder</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sign Out</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
