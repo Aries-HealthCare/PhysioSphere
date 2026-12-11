@@ -39,8 +39,14 @@ export interface Student360Record {
   timeline: { timestamp: string; type: string; summary: string }[];
 }
 
-export function Crm360View({ initialDetail }: { initialDetail?: Student360Record | null }) {
-  const [search, setSearch] = useState("");
+export function Crm360View({
+  initialDetail,
+  initialSearch = "",
+}: {
+  initialDetail?: Student360Record | null;
+  initialSearch?: string;
+}) {
+  const [search, setSearch] = useState(initialSearch);
   const [students, setStudents] = useState<CrmStudentSummary[]>([]);
   const [selected, setSelected] = useState<Student360Record | null>(initialDetail ?? null);
   const [activeTab, setActiveTab] = useState<
@@ -67,13 +73,14 @@ export function Crm360View({ initialDetail }: { initialDetail?: Student360Record
 
   useEffect(() => {
     if (!initialDetail) {
-      void loadList();
+      setSearch(initialSearch);
+      void loadList(initialSearch);
       void apiClient
         .get<{ mentors: { userId: string; fullName: string; email: string }[] }>("/mentors")
         .then((r) => setMentors(r.mentors))
         .catch(() => setMentors([]));
     }
-  }, [initialDetail, loadList]);
+  }, [initialDetail, initialSearch, loadList]);
 
   const selectStudent = async (userId: string) => {
     setFeedback(null);

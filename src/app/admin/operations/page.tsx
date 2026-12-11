@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { Cpu, HelpCircle, Play, RotateCcw, Settings } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Bell, Cpu, HelpCircle, Play, RotateCcw, Send, Settings } from "lucide-react";
+import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
 import { apiClient } from "@/lib/apiClient";
 
 interface AdminTicket {
@@ -31,12 +31,22 @@ interface SystemSettingItem {
 }
 
 function OperationsContent() {
+  const searchParams = useSearchParams();
+  const [tab, setTab] = useState<string>(searchParams.get("tab") || "tickets");
   const [tickets, setTickets] = useState<AdminTicket[]>([]);
   const [jobs, setJobs] = useState<BackgroundJobItem[]>([]);
   const [settings, setSettings] = useState<SystemSettingItem[]>([]);
   const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [replyInternal, setReplyInternal] = useState<Record<string, boolean>>({});
+  const [notifRecipient, setNotifRecipient] = useState("");
+  const [notifTitle, setNotifTitle] = useState("");
+  const [notifBody, setNotifBody] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const t = searchParams.get("tab");
+    if (t) setTab(t);
+  }, [searchParams]);
 
   const loadAll = useCallback(async () => {
     const [tRes, jRes, sRes] = await Promise.allSettled([
@@ -82,16 +92,44 @@ function OperationsContent() {
     await loadAll();
   };
 
+  const handleSendNotification = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!notifRecipient.trim() || !notifTitle.trim() || !notifBody.trim()) return;
+    await apiClient.post("/notifications/send", {
+      recipientUserId: notifRecipient.trim(),
+      channel: "in_app",
+      category: "transactional",
+      title: notifTitle.trim(),
+      body: notifBody.trim(),
+    });
+    setNotifTitle("");
+    setNotifBody("");
+    setStatusMsg("Transactional notification dispatched.");
+  };
+
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="glass-sapphire-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
-        <div>
-          <p className="text-xs font-semibold tracking-wider text-[#D4AF37] uppercase">
-            Platform Operations
-          </p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-white">
-            Support Desk, Durable Job Queue &amp; System Settings
-          </h1>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2 text-xs">
+          {[
+            ["tickets", `Support Tickets (${tickets.length})`],
+            ["notifications", "Notifications"],
+            ["jobs", `Background Jobs (${jobs.length})`],
+            ["settings", `System Settings (${settings.length})`],
+          ].map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setTab(k)}
+              className={`rounded-xl px-4 py-2 font-semibold ${
+                tab === k
+                  ? "bg-[#D4AF37] text-[#071426]"
+                  : "border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
         <button
           type="button"
@@ -105,138 +143,188 @@ function OperationsContent() {
 
       {statusMsg && <p className="text-xs text-emerald-300">{statusMsg}</p>}
 
-      {/* Support Queue */}
-      <div className="glass-obsidian rounded-3xl p-6 space-y-4">
-        <div className="flex items-center gap-2 text-[#38BDF8]">
-          <HelpCircle className="h-5 w-5" />
-          <h2 className="text-base font-semibold text-white">Support Tickets ({tickets.length})</h2>
-        </div>
-        {tickets.map((t) => (
-          <div key={t._id} className="rounded-2xl border border-white/10 bg-[#071426] p-4 text-xs space-y-2">
-            <div className="flex justify-between">
-              <strong className="text-white">
-                <span className="font-mono text-[#D4AF37] mr-2">{t.ticketNumber}</span>
-                {t.subject}
-              </strong>
-              <span className="text-slate-400">
-                {t.studentId} · {t.status}
-              </span>
-            </div>
-            <div className="space-y-1">
-              {t.messages.slice(-3).map((m) => (
-                <p key={m._id} className={m.isInternal ? "text-rose-300" : "text-slate-300"}>
-                  <strong>{m.senderName}</strong>
-                  {m.isInternal ? " [INTERNAL ONLY]" : ""}: {m.body}
-                </p>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <input
-                type="text"
-                placeholder="Write reply or internal note..."
-                value={replyText[t._id] || ""}
-                onChange={(e) => setReplyText((prev) => ({ ...prev, [t._id]: e.target.value }))}
-                className="flex-1 rounded-lg border border-white/15 bg-[#0A192F] px-3 py-1.5 text-white"
-              />
-              <label className="inline-flex items-center gap-1.5 text-rose-200">
-                <input
-                  type="checkbox"
-                  checked={Boolean(replyInternal[t._id])}
-                  onChange={(e) =>
-                    setReplyInternal((prev) => ({ ...prev, [t._id]: e.target.checked }))
-                  }
-                />
-                <span>Internal Only</span>
-              </label>
-              <button
-                type="button"
-                onClick={() => void handleReplyTicket(t._id)}
-                className="btn-cerulean rounded-lg px-3 py-1.5 font-semibold"
+      {tab === "tickets" && (
+        <div className="glass-obsidian rounded-3xl p-6 space-y-4">
+          <div className="flex items-center gap-2 text-[#38BDF8]">
+            <HelpCircle className="h-5 w-5" />
+            <h2 className="text-base font-semibold text-white">
+              Support Tickets ({tickets.length})
+            </h2>
+          </div>
+          {tickets.length === 0 ? (
+            <p className="text-xs text-slate-400">No support tickets in the queue.</p>
+          ) : (
+            tickets.map((t) => (
+              <div
+                key={t._id}
+                className="rounded-2xl border border-white/10 bg-[#050E1D] p-4 text-xs space-y-2"
               >
-                Post Reply
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Background Jobs */}
-      <div className="glass-obsidian rounded-3xl p-6 space-y-3 text-xs">
-        <div className="flex items-center gap-2 text-[#D4AF37]">
-          <Cpu className="h-5 w-5" />
-          <h2 className="text-base font-semibold text-white">
-            Durable MongoDB Jobs ({jobs.length})
-          </h2>
+                <div className="flex justify-between">
+                  <strong className="text-white">
+                    <span className="font-mono text-[#D4AF37] mr-2">{t.ticketNumber}</span>
+                    {t.subject}
+                  </strong>
+                  <span className="text-slate-400">
+                    {t.studentId} · {t.status}
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  {t.messages.slice(-3).map((m) => (
+                    <p key={m._id} className={m.isInternal ? "text-rose-300" : "text-slate-300"}>
+                      <strong>{m.senderName}</strong>
+                      {m.isInternal ? " [INTERNAL ONLY]" : ""}: {m.body}
+                    </p>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <input
+                    type="text"
+                    placeholder="Write reply or internal note..."
+                    value={replyText[t._id] || ""}
+                    onChange={(e) => setReplyText((prev) => ({ ...prev, [t._id]: e.target.value }))}
+                    className="flex-1 rounded-lg border border-white/15 bg-[#071426] px-3 py-1.5 text-white"
+                  />
+                  <label className="inline-flex items-center gap-1.5 text-rose-200">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(replyInternal[t._id])}
+                      onChange={(e) =>
+                        setReplyInternal((prev) => ({ ...prev, [t._id]: e.target.checked }))
+                      }
+                    />
+                    <span>Internal Only</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void handleReplyTicket(t._id)}
+                    className="btn-cerulean rounded-lg px-3 py-1.5 font-semibold"
+                  >
+                    Post Reply
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
-        {jobs.map((j) => (
-          <div
-            key={j._id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#071426] px-4 py-2.5"
-          >
-            <div>
-              <strong className="text-white">{j.jobType}</strong>{" "}
-              <span className="text-slate-400">
-                · attempts {j.attempts}/{j.maxAttempts}
-              </span>
-              {j.lastError && <p className="text-[11px] text-rose-300">{j.lastError}</p>}
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 uppercase text-slate-200">
-                {j.status}
-              </span>
-              {j.status === "dead_letter" && (
-                <button
-                  type="button"
-                  onClick={() => void handleRetryJob(j._id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 px-2 py-1 text-amber-200 hover:bg-amber-500/20"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Retry</span>
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+      )}
 
-      {/* System Settings */}
-      <div className="glass-obsidian rounded-3xl p-6 space-y-3 text-xs">
-        <div className="flex items-center gap-2 text-[#38BDF8]">
-          <Settings className="h-5 w-5" />
-          <h2 className="text-base font-semibold text-white">System Settings</h2>
-        </div>
-        {settings.map((s) => (
-          <div
-            key={s.key}
-            className="flex flex-wrap justify-between gap-2 rounded-xl border border-white/10 bg-[#071426] px-4 py-2.5"
-          >
-            <div>
-              <code className="text-[#FFE5A0]">{s.key}</code>
-              <p className="text-slate-400">{s.description}</p>
-            </div>
-            <span className="font-mono text-white">{JSON.stringify(s.value)}</span>
+      {tab === "notifications" && (
+        <div className="glass-obsidian rounded-3xl p-6 space-y-4 text-xs">
+          <div className="flex items-center gap-2 text-[#D4AF37]">
+            <Bell className="h-5 w-5" />
+            <h2 className="text-base font-semibold text-white">
+              Dispatch Transactional Notification
+            </h2>
           </div>
-        ))}
-      </div>
+          <form onSubmit={handleSendNotification} className="max-w-xl space-y-3">
+            <input
+              type="text"
+              required
+              placeholder="Recipient User ObjectId (from CRM)"
+              value={notifRecipient}
+              onChange={(e) => setNotifRecipient(e.target.value)}
+              className="w-full rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2 text-white"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Notification Title"
+              value={notifTitle}
+              onChange={(e) => setNotifTitle(e.target.value)}
+              className="w-full rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2 text-white"
+            />
+            <textarea
+              rows={3}
+              required
+              placeholder="Notification Body..."
+              value={notifBody}
+              onChange={(e) => setNotifBody(e.target.value)}
+              className="w-full rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2 text-white"
+            />
+            <button
+              type="submit"
+              className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>Send Notification</span>
+            </button>
+          </form>
+        </div>
+      )}
+
+      {tab === "jobs" && (
+        <div className="glass-obsidian rounded-3xl p-6 space-y-3 text-xs">
+          <div className="flex items-center gap-2 text-[#D4AF37]">
+            <Cpu className="h-5 w-5" />
+            <h2 className="text-base font-semibold text-white">
+              Durable MongoDB Jobs ({jobs.length})
+            </h2>
+          </div>
+          {jobs.map((j) => (
+            <div
+              key={j._id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#050E1D] px-4 py-2.5"
+            >
+              <div>
+                <strong className="text-white">{j.jobType}</strong>{" "}
+                <span className="text-slate-400">
+                  · attempts {j.attempts}/{j.maxAttempts}
+                </span>
+                {j.lastError && <p className="text-[11px] text-rose-300">{j.lastError}</p>}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 uppercase text-slate-200">
+                  {j.status}
+                </span>
+                {j.status === "dead_letter" && (
+                  <button
+                    type="button"
+                    onClick={() => void handleRetryJob(j._id)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 px-2 py-1 text-amber-200 hover:bg-amber-500/20"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Retry</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "settings" && (
+        <div className="glass-obsidian rounded-3xl p-6 space-y-3 text-xs">
+          <div className="flex items-center gap-2 text-[#38BDF8]">
+            <Settings className="h-5 w-5" />
+            <h2 className="text-base font-semibold text-white">System Settings</h2>
+          </div>
+          {settings.map((s) => (
+            <div
+              key={s.key}
+              className="flex flex-wrap justify-between gap-2 rounded-xl border border-white/10 bg-[#050E1D] px-4 py-2.5"
+            >
+              <div>
+                <code className="text-[#FFE5A0]">{s.key}</code>
+                <p className="text-slate-400">{s.description}</p>
+              </div>
+              <span className="font-mono text-white">{JSON.stringify(s.value)}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 export default function AdminOperationsPage() {
   return (
-    <PageShell
-      currentPath="/admin/operations/"
-      breadcrumbs={[
-        { name: "Home", path: "/" },
-        { name: "Admin Portal", path: "/admin/" },
-        { name: "Operations & Settings", path: "/admin/operations/" },
-      ]}
+    <AdminPortalShell
+      title="Operations, Support & Jobs"
+      subtitle="Support Ticket Triage, Transactional Notifications, Background Workers & System Settings"
     >
-      <section className="stage-sapphire-dark px-4 py-10 sm:px-6 lg:px-8">
-        <ProtectedRoute requiredAccountType="admin">
-          <OperationsContent />
-        </ProtectedRoute>
-      </section>
-    </PageShell>
+      <Suspense fallback={<div className="text-xs text-slate-400">Loading operations...</div>}>
+        <OperationsContent />
+      </Suspense>
+    </AdminPortalShell>
   );
 }
