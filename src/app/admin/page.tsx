@@ -71,6 +71,12 @@ function AdminPortalContent() {
             <Route className="h-3.5 w-3.5" />
             <span>Visual Pathway Builder</span>
           </Link>
+          <Link
+            href="/admin/exams/"
+            className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+          >
+            <span>Question Bank &amp; Packages</span>
+          </Link>
           <button
             type="button"
             onClick={() => void logout()}
