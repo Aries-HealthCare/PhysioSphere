@@ -2,17 +2,19 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Award, Briefcase, CreditCard, RefreshCcw, Tag } from "lucide-react";
+import { Award, CreditCard, RefreshCcw } from "lucide-react";
 import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
-import { apiClient } from "@/lib/apiClient";
-
-interface ServiceRow {
-  code: string;
-  name: string;
-  countryCode: string;
-  status: string;
-  prices: { currency: string; amountMinorUnits: number }[];
-}
+import { AdminServiceCataloguePanel } from "@/components/admin/AdminServiceCataloguePanel";
+import {
+  AdminPackagesAndFulfillmentPanel,
+  type AdminPackageRow,
+} from "@/components/admin/AdminPackagesAndFulfillmentPanel";
+import { apiClient, ApiClientError } from "@/lib/apiClient";
+import type {
+  CustomPackageRecord,
+  MasterServiceRecord,
+  StudentEntitlementRecord,
+} from "@/types/personalisation";
 
 interface OrderRow {
   orderNumber: string;
@@ -51,12 +53,17 @@ interface CouponRow {
 function CommerceContent() {
   const searchParams = useSearchParams();
   const [tab, setTab] = useState<string>(searchParams.get("tab") || "services");
-  const [services, setServices] = useState<ServiceRow[]>([]);
+  const [services, setServices] = useState<MasterServiceRecord[]>([]);
+  const [packages, setPackages] = useState<AdminPackageRow[]>([]);
+  const [customPackages, setCustomPackages] = useState<CustomPackageRecord[]>([]);
+  const [entitlements, setEntitlements] = useState<StudentEntitlementRecord[]>([]);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
   const [refunds, setRefunds] = useState<RefundRow[]>([]);
   const [coupons, setCoupons] = useState<CouponRow[]>([]);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponPct, setCouponPct] = useState("10");
+  const [couponMsg, setCouponMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const t = searchParams.get("tab");
@@ -64,14 +71,20 @@ function CommerceContent() {
   }, [searchParams]);
 
   const loadData = useCallback(async () => {
-    const [sRes, oRes, iRes, rRes, cRes] = await Promise.allSettled([
-      apiClient.get<{ services: ServiceRow[] }>("/services/admin/all"),
+    const [sRes, pRes, cpRes, eRes, oRes, iRes, rRes, cRes] = await Promise.allSettled([
+      apiClient.get<{ services: MasterServiceRecord[] }>("/services/admin/all"),
+      apiClient.get<{ packages: AdminPackageRow[] }>("/packages/admin/all"),
+      apiClient.get<{ customPackages: CustomPackageRecord[] }>("/custom-packages/admin/all"),
+      apiClient.get<{ entitlements: StudentEntitlementRecord[] }>("/entitlements/admin/all"),
       apiClient.get<{ orders: OrderRow[] }>("/orders/admin/all"),
       apiClient.get<{ invoices: InvoiceRow[] }>("/invoices/admin/all"),
       apiClient.get<{ refunds: RefundRow[] }>("/refunds/admin/all"),
       apiClient.get<{ coupons: CouponRow[] }>("/coupons"),
     ]);
     if (sRes.status === "fulfilled") setServices(sRes.value.services);
+    if (pRes.status === "fulfilled") setPackages(pRes.value.packages);
+    if (cpRes.status === "fulfilled") setCustomPackages(cpRes.value.customPackages);
+    if (eRes.status === "fulfilled") setEntitlements(eRes.value.entitlements);
     if (oRes.status === "fulfilled") setOrders(oRes.value.orders);
     if (iRes.status === "fulfilled") setInvoices(iRes.value.invoices);
     if (rRes.status === "fulfilled") setRefunds(rRes.value.refunds);
@@ -82,11 +95,39 @@ function CommerceContent() {
     void loadData();
   }, [loadData]);
 
+  const handleCreateCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCouponMsg(null);
+    try {
+      const validUntil = new Date(Date.now() + 90 * 86400_000).toISOString();
+      await apiClient.post("/coupons", {
+        code: couponCode.trim().toUpperCase(),
+        discountType: "percentage",
+        discountValue: Number(couponPct || 10),
+        currency: "ALL",
+        maxRedemptions: 500,
+        validUntil,
+      });
+      setCouponCode("");
+      setCouponMsg("Promotional coupon created.");
+      await loadData();
+    } catch (err) {
+      setCouponMsg(
+        err instanceof ApiClientError ? err.message : "Failed to create coupon."
+      );
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2 text-xs">
         {[
-          ["services", `Services (${services.length})`],
+          ["services", `Master Services (${services.length})`],
+          ["predefined_packages", `Predefined Packages (${packages.length})`],
+          [
+            "custom_packages",
+            `Custom Packages & Fulfillment (${customPackages.length})`,
+          ],
           ["pricing", "Regional Pricing Matrix"],
           ["payments", `Orders (${orders.length}) & Invoices (${invoices.length})`],
           ["refunds", `Refunds (${refunds.length})`],
@@ -107,44 +148,23 @@ function CommerceContent() {
         ))}
       </div>
 
-      {msg && <p className="text-xs text-emerald-300">{msg}</p>}
-
       {(tab === "services" || tab === "pricing") && (
-        <div className="glass-obsidian rounded-3xl p-6 text-xs space-y-3">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-            {tab === "pricing" ? (
-              <Tag className="h-5 w-5 text-[#D4AF37]" />
-            ) : (
-              <Briefcase className="h-5 w-5 text-[#38BDF8]" />
-            )}
-            <span>{tab === "pricing" ? "Regional INR / USD Service Pricing" : "Licensing Services Catalogue"} ({services.length})</span>
-          </h2>
-          {services.length === 0 ? (
-            <p className="text-slate-400">
-              No services imported yet. Run the workbook importer (`Physiosphere assistance at various levels.xlsx`) or create services via API.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {services.map((s) => (
-                <div
-                  key={s.code}
-                  className="rounded-xl border border-white/10 bg-[#050E1D] p-3.5 space-y-1"
-                >
-                  <div className="flex justify-between">
-                    <strong className="font-mono text-[#D4AF37]">{s.code}</strong>
-                    <span className="text-slate-400">{s.countryCode} · {s.status}</span>
-                  </div>
-                  <p className="font-medium text-white">{s.name}</p>
-                  <p className="text-[#38BDF8]">
-                    {s.prices
-                      .map((p) => `${p.currency} ${(p.amountMinorUnits / 100).toLocaleString()}`)
-                      .join(" / ")}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <AdminServiceCataloguePanel
+          services={services}
+          pricingMatrixMode={tab === "pricing"}
+          onRefresh={loadData}
+        />
+      )}
+
+      {(tab === "predefined_packages" || tab === "custom_packages") && (
+        <AdminPackagesAndFulfillmentPanel
+          mode={tab}
+          services={services}
+          packages={packages}
+          customPackages={customPackages}
+          entitlements={entitlements}
+          onRefresh={loadData}
+        />
       )}
 
       {tab === "payments" && (
@@ -223,11 +243,38 @@ function CommerceContent() {
       )}
 
       {tab === "coupons" && (
-        <div className="glass-obsidian rounded-3xl p-6 text-xs space-y-3">
+        <div className="glass-obsidian rounded-3xl p-6 text-xs space-y-4">
           <h2 className="flex items-center gap-2 text-base font-semibold text-white">
             <Award className="h-5 w-5 text-[#D4AF37]" />
             <span>Coupons &amp; Promotions ({coupons.length})</span>
           </h2>
+          <form onSubmit={handleCreateCoupon} className="flex flex-wrap gap-2">
+            <input
+              type="text"
+              required
+              value={couponCode}
+              onChange={(e) => setCouponCode(e.target.value)}
+              placeholder="COUPON2026"
+              className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2 text-white"
+            />
+            <input
+              type="number"
+              required
+              min={1}
+              max={80}
+              value={couponPct}
+              onChange={(e) => setCouponPct(e.target.value)}
+              placeholder="% Off"
+              className="w-24 rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2 text-white"
+            />
+            <button
+              type="submit"
+              className="rounded-xl bg-[#D4AF37] px-4 py-2 font-semibold text-[#071426]"
+            >
+              Create Coupon
+            </button>
+          </form>
+          {couponMsg && <p className="text-emerald-300">{couponMsg}</p>}
           {coupons.length === 0 ? (
             <p className="text-slate-400">No promotional coupons configured yet.</p>
           ) : (
@@ -244,13 +291,6 @@ function CommerceContent() {
               </div>
             ))
           )}
-          <button
-            type="button"
-            onClick={() => setMsg("Use POST /api/v1/coupons to add new promotional codes.")}
-            className="text-[11px] text-slate-400 hover:text-white"
-          >
-            Coupon governance API ready
-          </button>
         </div>
       )}
     </div>
@@ -260,8 +300,8 @@ function CommerceContent() {
 export default function AdminCommercePage() {
   return (
     <AdminPortalShell
-      title="Commerce, Payments & Invoices"
-      subtitle="Services, Regional INR/USD Pricing, Razorpay Orders, Refunds & Coupons"
+      title="Commerce, Master Catalogue & Packages"
+      subtitle="Master Service Catalogue, Predefined Package Builder, Student Custom Packages, Entitlements & Invoices"
     >
       <Suspense fallback={<div className="text-xs text-slate-400">Loading commerce...</div>}>
         <CommerceContent />

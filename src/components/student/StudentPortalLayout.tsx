@@ -1,13 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Award,
   Bell,
-  BookOpen,
-  Calendar,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -15,29 +12,28 @@ import {
   Compass,
   CreditCard,
   ExternalLink,
-  FileCheck2,
-  FileText,
-  FolderLock,
   Globe2,
   GraduationCap,
   HelpCircle,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageSquare,
   Package,
   Route,
   Search,
   Settings,
-  ShieldCheck,
   TrendingUp,
   User,
-  Users,
   X,
 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { useAuth } from "@/context/AuthContext";
 import { apiClient } from "@/lib/apiClient";
+import type {
+  DynamicNavItem,
+  PersonalisedStudentExperience,
+} from "@/types/personalisation";
 
 export const COUNTRY_META: Record<
   string,
@@ -51,30 +47,11 @@ export const COUNTRY_META: Record<
   AE: { flag: "🇦🇪", label: "United Arab Emirates", defaultExam: "DHA / DOH / MOHAP" },
 };
 
-interface SidebarItem {
-  label: string;
-  href: string;
-  matchPath: string;
-  icon: React.ComponentType<{ className?: string }>;
-  badge?: string;
-  countBadge?: number;
-  show?: boolean;
-}
-
-interface SidebarGroup {
-  groupTitle: string;
-  items: SidebarItem[];
-}
-
 interface LayoutSummarySlice {
   student?: {
     profileCompletionPercent?: number;
     daysToTargetExam?: number | null;
     targetExamDate?: string | null;
-  };
-  commerce?: {
-    activeEntitlementsCount?: number;
-    remainingMockCredits?: number;
   };
   operations?: {
     unreadNotificationsCount?: number;
@@ -83,6 +60,8 @@ interface LayoutSummarySlice {
 }
 
 const PATH_TITLES: { prefix: string; title: string }[] = [
+  { prefix: "/student/my-services/", title: "My Services & Deliverables" },
+  { prefix: "/student/custom-package/", title: "Build Custom Package" },
   { prefix: "/student/profile/", title: "My Profile & Verification" },
   { prefix: "/student/id-card/", title: "Digital Student ID Card" },
   { prefix: "/student/journey/", title: "My Career Journey" },
@@ -100,21 +79,151 @@ const PATH_TITLES: { prefix: string; title: string }[] = [
   { prefix: "/student/guidance/", title: "Mentor Guidance" },
   { prefix: "/student/appointments/", title: "Appointments & Consultations" },
   { prefix: "/student/packages/", title: "Services & Packages" },
-  { prefix: "/student/payments/", title: "Payments, Orders & Invoices" },
+  { prefix: "/student/payments/", title: "My Purchases & Invoices" },
   { prefix: "/student/notifications/", title: "Notifications" },
   { prefix: "/student/support/", title: "Help & Support" },
-  { prefix: "/student/settings/", title: "Account Settings & Security" },
-  { prefix: "/student/", title: "My Dashboard" },
+  { prefix: "/student/settings/", title: "Settings" },
+  { prefix: "/student/", title: "Dashboard" },
 ];
+
+const ICON_MAP: Record<
+  DynamicNavItem["iconKey"],
+  React.ComponentType<{ className?: string }>
+> = {
+  dashboard: LayoutDashboard,
+  countries: Globe2,
+  consultation: Compass,
+  journey: Route,
+  my_services: Layers,
+  preparation: GraduationCap,
+  performance: TrendingUp,
+  packages: Package,
+  purchases: CreditCard,
+  profile: User,
+  support: HelpCircle,
+  settings: Settings,
+};
+
+function buildFallbackNav(
+  destinationDecision?: "decided" | "not_decided",
+  countryCode?: string | null,
+  authorityCode?: string | null,
+  primaryGoal?: string | null
+): DynamicNavItem[] {
+  const isUndecided = destinationDecision === "not_decided";
+  const isUk = countryCode === "UK" || authorityCode === "HCPC";
+  const isIe = countryCode === "IE" || authorityCode === "CORU";
+  const isExamCountry = ["US", "CA", "AU", "AE"].includes(countryCode || "");
+
+  const items: DynamicNavItem[] = [
+    { key: "dashboard", label: "Dashboard", href: "/student/", iconKey: "dashboard" },
+  ];
+
+  if (isUndecided || primaryGoal === "country_guidance") {
+    items.push(
+      {
+        key: "countries",
+        label: "Explore Countries",
+        href: "/student/countries/",
+        iconKey: "countries",
+      },
+      {
+        key: "consultation",
+        label: "Country Guidance",
+        href: "/student/consultation/",
+        iconKey: "consultation",
+        badge: isUndecided ? "Recommended" : undefined,
+      }
+    );
+  }
+
+  if (
+    !isUndecided &&
+    primaryGoal !== "mock_exams_only" &&
+    primaryGoal !== "topic_preparation"
+  ) {
+    items.push({
+      key: "journey",
+      label: "My Journey",
+      href: "/student/journey/",
+      iconKey: "journey",
+      children: [
+        { key: "documents", label: "My Documents", href: "/student/documents/" },
+        ...(isUk
+          ? [{ key: "hcpc_sop", label: "HCPC SOP Mapping", href: "/student/hcpc-sop/", badge: "UK" }]
+          : []),
+        ...(isIe
+          ? [{ key: "coru", label: "CORU Assistance", href: "/student/coru/", badge: "IE" }]
+          : []),
+      ],
+    });
+  }
+
+  items.push({
+    key: "my_services",
+    label: "My Services",
+    href: "/student/my-services/",
+    iconKey: "my_services",
+  });
+
+  if (
+    isExamCountry ||
+    primaryGoal === "mock_exams_only" ||
+    primaryGoal === "exam_coaching" ||
+    primaryGoal === "topic_preparation"
+  ) {
+    items.push({
+      key: "preparation",
+      label: "My Preparation",
+      href: "/student/exams/",
+      iconKey: "preparation",
+      children: [
+        { key: "exam_centre", label: "Examination Centre", href: "/student/exams/" },
+        { key: "topics", label: "Topic Practice", href: "/student/topics/" },
+      ],
+    });
+  }
+
+  items.push(
+    {
+      key: "packages",
+      label: "Services & Packages",
+      href: "/student/packages/",
+      iconKey: "packages",
+      children: [
+        {
+          key: "custom_package",
+          label: "Build Custom Package",
+          href: "/student/custom-package/",
+          badge: "Custom",
+        },
+      ],
+    },
+    { key: "purchases", label: "My Purchases", href: "/student/payments/", iconKey: "purchases" },
+    {
+      key: "profile",
+      label: "My Profile",
+      href: "/student/profile/",
+      iconKey: "profile",
+      children: [{ key: "id_card", label: "Digital Student ID", href: "/student/id-card/" }],
+    },
+    { key: "support", label: "Help & Support", href: "/student/support/", iconKey: "support" },
+    { key: "settings", label: "Settings", href: "/student/settings/", iconKey: "settings" }
+  );
+
+  return items;
+}
 
 export function StudentPortalLayout({
   children,
   title,
   subtitle,
+  initialPersonalisation,
 }: {
   children: React.ReactNode;
   title?: string;
   subtitle?: string;
+  initialPersonalisation?: PersonalisedStudentExperience;
 }) {
   const pathname = usePathname() || "/student/";
   const router = useRouter();
@@ -123,14 +232,20 @@ export function StudentPortalLayout({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    "Overview & Identity": true,
-    "Licensing & Pathways": true,
-    "Examinations & Prep": true,
-    "Mentorship & Commerce": true,
-    "Account & Support": true,
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
+    journey: true,
+    preparation: true,
+    packages: true,
   });
+  const [personalisation, setPersonalisation] =
+    useState<PersonalisedStudentExperience | null>(initialPersonalisation ?? null);
   const [summarySlice, setSummarySlice] = useState<LayoutSummarySlice | null>(null);
+
+  useEffect(() => {
+    if (initialPersonalisation) {
+      setPersonalisation(initialPersonalisation);
+    }
+  }, [initialPersonalisation]);
 
   useEffect(() => {
     try {
@@ -141,23 +256,50 @@ export function StudentPortalLayout({
     }
   }, []);
 
-  useEffect(() => {
-    let active = true;
+  const fetchNavAndCounters = useCallback(() => {
     if (!apiClient || typeof apiClient.get !== "function") return;
+    if (!initialPersonalisation) {
+      apiClient
+        .get<{ personalisation: PersonalisedStudentExperience }>("/students/me/navigation")
+        .then((res) => {
+          if (res?.personalisation) {
+            setPersonalisation(res.personalisation);
+          }
+        })
+        .catch(() => {
+          // Use compact fallback silently
+        });
+    }
+
     apiClient
       .get<{ summary: LayoutSummarySlice }>("/students/me/dashboard-summary")
       .then((res) => {
-        if (active && res?.summary) {
+        if (res?.summary) {
           setSummarySlice(res.summary);
         }
       })
       .catch(() => {
         // Non-blocking enrichment
       });
-    return () => {
-      active = false;
+  }, [initialPersonalisation]);
+
+  useEffect(() => {
+    fetchNavAndCounters();
+  }, [fetchNavAndCounters, pathname]);
+
+  useEffect(() => {
+    const onUpdated = () => {
+      if (!apiClient || typeof apiClient.get !== "function") return;
+      apiClient
+        .get<{ personalisation: PersonalisedStudentExperience }>("/students/me/navigation")
+        .then((res) => {
+          if (res?.personalisation) setPersonalisation(res.personalisation);
+        })
+        .catch(() => {});
     };
-  }, [pathname]);
+    window.addEventListener("ps:personalisation-updated", onUpdated);
+    return () => window.removeEventListener("ps:personalisation-updated", onUpdated);
+  }, []);
 
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
@@ -171,17 +313,28 @@ export function StudentPortalLayout({
     });
   };
 
-  const isUndecided = studentProfile?.destinationDecision === "not_decided";
-  const isUkHcpc =
-    studentProfile?.targetCountryCode === "UK" ||
-    studentProfile?.targetAuthorityCode === "HCPC";
-  const isIeCoru =
-    studentProfile?.targetCountryCode === "IE" ||
-    studentProfile?.targetAuthorityCode === "CORU";
+  const navItems: DynamicNavItem[] = useMemo(() => {
+    if (personalisation?.sidebar && personalisation.sidebar.length > 0) {
+      return personalisation.sidebar;
+    }
+    return buildFallbackNav(
+      studentProfile?.destinationDecision,
+      studentProfile?.targetCountryCode,
+      studentProfile?.targetAuthorityCode,
+      studentProfile?.primaryGoal
+    );
+  }, [personalisation, studentProfile]);
 
-  const countryMeta = studentProfile?.targetCountryCode
-    ? COUNTRY_META[studentProfile.targetCountryCode]
-    : null;
+  const effectiveDecision =
+    personalisation?.destinationDecision || studentProfile?.destinationDecision;
+  const effectiveCountry =
+    personalisation?.targetCountryCode || studentProfile?.targetCountryCode;
+  const effectiveAuthority =
+    personalisation?.targetAuthorityCode || studentProfile?.targetAuthorityCode;
+  const effectiveExam = personalisation?.targetExamCode || studentProfile?.targetExamCode;
+
+  const isUndecided = effectiveDecision === "not_decided";
+  const countryMeta = effectiveCountry ? COUNTRY_META[effectiveCountry] : null;
 
   const normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
   const pageTitle =
@@ -190,180 +343,9 @@ export function StudentPortalLayout({
     "Student Portal";
 
   const unreadCount = summarySlice?.operations?.unreadNotificationsCount ?? 0;
-  const mockCredits = summarySlice?.commerce?.remainingMockCredits ?? 0;
-  const activePackages = summarySlice?.commerce?.activeEntitlementsCount ?? 0;
+  const activeServicesCount = personalisation?.activeServices?.length ?? 0;
   const completionPercent = summarySlice?.student?.profileCompletionPercent ?? null;
   const daysToExam = summarySlice?.student?.daysToTargetExam ?? null;
-
-  const navGroups: SidebarGroup[] = useMemo(
-    () => [
-      {
-        groupTitle: "Overview & Identity",
-        items: [
-          {
-            label: "My Dashboard",
-            href: "/student/",
-            matchPath: "/student/",
-            icon: LayoutDashboard,
-          },
-          {
-            label: "My Profile",
-            href: "/student/profile/",
-            matchPath: "/student/profile/",
-            icon: User,
-          },
-          {
-            label: "My Digital Student ID",
-            href: "/student/id-card/",
-            matchPath: "/student/id-card/",
-            icon: ShieldCheck,
-          },
-        ],
-      },
-      {
-        groupTitle: "Licensing & Pathways",
-        items: [
-          {
-            label: "My Career Journey",
-            href: "/student/journey/",
-            matchPath: "/student/journey/",
-            icon: Route,
-          },
-          {
-            label: "Explore Countries",
-            href: "/student/countries/",
-            matchPath: "/student/countries/",
-            icon: Globe2,
-          },
-          {
-            label: "Country Selection Guidance",
-            href: "/student/consultation/",
-            matchPath: "/student/consultation/",
-            icon: Compass,
-            badge: isUndecided ? "Recommended" : undefined,
-          },
-          {
-            label: "My Documents",
-            href: "/student/documents/",
-            matchPath: "/student/documents/",
-            icon: FolderLock,
-          },
-          {
-            label: "HCPC SOP Mapping",
-            href: "/student/hcpc-sop/",
-            matchPath: "/student/hcpc-sop/",
-            icon: FileCheck2,
-            show: isUkHcpc || isUndecided,
-            badge: isUkHcpc ? "UK" : undefined,
-          },
-          {
-            label: "CORU Assistance",
-            href: "/student/coru/",
-            matchPath: "/student/coru/",
-            icon: FileText,
-            show: isIeCoru || isUndecided,
-            badge: isIeCoru ? "IE" : undefined,
-          },
-        ],
-      },
-      {
-        groupTitle: "Examinations & Prep",
-        items: [
-          {
-            label: "Examination Centre",
-            href: "/student/exams/",
-            matchPath: "/student/exams/",
-            icon: GraduationCap,
-          },
-          {
-            label: "My Mock Tests",
-            href: "/student/exams/?tab=purchased",
-            matchPath: "/student/exams/?tab=purchased",
-            icon: Award,
-            countBadge: mockCredits > 0 ? mockCredits : undefined,
-          },
-          {
-            label: "Topic-wise Preparation",
-            href: "/student/topics/",
-            matchPath: "/student/topics/",
-            icon: BookOpen,
-          },
-          {
-            label: "My Performance",
-            href: "/student/performance/",
-            matchPath: "/student/performance/",
-            icon: TrendingUp,
-          },
-          {
-            label: "Study Planner",
-            href: "/student/study-planner/",
-            matchPath: "/student/study-planner/",
-            icon: Calendar,
-          },
-        ],
-      },
-      {
-        groupTitle: "Mentorship & Commerce",
-        items: [
-          {
-            label: "My Coaching Programme",
-            href: "/student/coaching/",
-            matchPath: "/student/coaching/",
-            icon: Users,
-          },
-          {
-            label: "Mentor Guidance",
-            href: "/student/guidance/",
-            matchPath: "/student/guidance/",
-            icon: MessageSquare,
-          },
-          {
-            label: "Appointments",
-            href: "/student/appointments/",
-            matchPath: "/student/appointments/",
-            icon: Clock,
-          },
-          {
-            label: "Services & Packages",
-            href: "/student/packages/",
-            matchPath: "/student/packages/",
-            icon: Package,
-          },
-          {
-            label: "Payments & Invoices",
-            href: "/student/payments/",
-            matchPath: "/student/payments/",
-            icon: CreditCard,
-          },
-        ],
-      },
-      {
-        groupTitle: "Account & Support",
-        items: [
-          {
-            label: "Notifications",
-            href: "/student/notifications/",
-            matchPath: "/student/notifications/",
-            icon: Bell,
-            countBadge: unreadCount > 0 ? unreadCount : undefined,
-          },
-          {
-            label: "Help & Support",
-            href: "/student/support/",
-            matchPath: "/student/support/",
-            icon: HelpCircle,
-          },
-          {
-            label: "Account Settings",
-            href: "/student/settings/",
-            matchPath: "/student/settings/",
-            icon: Settings,
-          },
-        ],
-      },
-    ],
-    [isUkHcpc, isIeCoru, isUndecided, mockCredits, unreadCount]
-  );
 
   const initials = (studentProfile?.fullName || user?.email || "PS")
     .split(" ")
@@ -377,88 +359,107 @@ export function StudentPortalLayout({
     e.preventDefault();
     const q = searchQuery.trim().toLowerCase();
     if (!q) return;
-    const allItems = navGroups.flatMap((g) => g.items).filter((i) => i.show !== false);
-    const match = allItems.find((i) => i.label.toLowerCase().includes(q));
+    const flatLinks = navItems.flatMap((i) => [
+      { label: i.label, href: i.href },
+      ...(i.children || []).map((c) => ({ label: c.label, href: c.href })),
+    ]);
+    const match = flatLinks.find((l) => l.label.toLowerCase().includes(q));
     if (match) {
       router.push(match.href);
       setSearchQuery("");
     }
   };
 
-  const renderNavGroups = (onNavigate?: () => void, isCollapsed = false) => (
-    <nav aria-label="Student Portal Navigation" className="space-y-4">
-      {navGroups.map((group) => {
-        const visibleItems = group.items.filter((i) => i.show !== false);
-        if (visibleItems.length === 0) return null;
-        const isGroupOpen = openGroups[group.groupTitle] ?? true;
+  const renderNav = (onNavigate?: () => void, isCollapsed = false) => (
+    <nav aria-label="Student Portal Navigation" className="space-y-1">
+      {navItems.map((item) => {
+        const Icon = ICON_MAP[item.iconKey] || LayoutDashboard;
+        const cleanHref = item.href.split("?")[0];
+        const isDirectActive = normalizedPath === cleanHref;
+        const hasChildren = Boolean(item.children && item.children.length > 0);
+        const childActive = Boolean(
+          item.children?.some((c) => normalizedPath === c.href.split("?")[0])
+        );
+        const isActive = isDirectActive || childActive;
+        const isExpanded = openMenus[item.key] ?? isActive;
 
         return (
-          <div key={group.groupTitle}>
-            {!isCollapsed && (
-              <button
-                type="button"
-                onClick={() =>
-                  setOpenGroups((prev) => ({
-                    ...prev,
-                    [group.groupTitle]: !isGroupOpen,
-                  }))
-                }
-                className="mb-1.5 flex w-full items-center justify-between px-2.5 text-[10px] font-bold tracking-[0.16em] text-slate-400 uppercase hover:text-[#D4AF37]"
+          <div key={item.key}>
+            <div className="flex items-center gap-1">
+              <Link
+                href={item.href}
+                title={isCollapsed ? item.label : undefined}
+                onClick={onNavigate}
+                className={`group flex flex-1 items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium transition-all ${
+                  isDirectActive
+                    ? "border border-[#D4AF37]/60 bg-gradient-to-r from-[#D4AF37]/20 to-[#163D73]/40 text-[#FFE5A0] shadow-sm"
+                    : childActive
+                    ? "border border-[#38BDF8]/35 bg-[#102B50]/60 text-white"
+                    : "border border-transparent text-slate-300 hover:bg-white/5 hover:text-white"
+                }`}
               >
-                <span>{group.groupTitle}</span>
-                <ChevronDown
-                  className={`h-3 w-3 transition-transform ${
-                    isGroupOpen ? "rotate-0" : "-rotate-90"
+                <span
+                  className={`flex items-center gap-2.5 truncate ${
+                    isCollapsed ? "mx-auto justify-center" : ""
                   }`}
-                />
-              </button>
-            )}
+                >
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      isActive ? "text-[#D4AF37]" : "text-[#38BDF8] group-hover:text-[#7DD3FC]"
+                    }`}
+                  />
+                  {!isCollapsed && <span className="truncate">{item.label}</span>}
+                </span>
 
-            {(isCollapsed || isGroupOpen) && (
-              <div className="space-y-0.5">
-                {visibleItems.map((item) => {
-                  const Icon = item.icon;
-                  const cleanMatch = item.matchPath.split("?")[0];
-                  const isActive =
-                    item.href.includes("?")
-                      ? false
-                      : normalizedPath === cleanMatch;
+                {!isCollapsed && item.count !== undefined && (
+                  <span className="ml-2 rounded-full bg-[#38BDF8]/20 px-2 py-0.5 text-[10px] font-bold text-[#7DD3FC]">
+                    {item.count}
+                  </span>
+                )}
+                {!isCollapsed && item.count === undefined && item.badge && (
+                  <span className="ml-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FFE5A0]">
+                    {item.badge}
+                  </span>
+                )}
+              </Link>
 
+              {!isCollapsed && hasChildren && (
+                <button
+                  type="button"
+                  aria-label={`Toggle ${item.label} submenu`}
+                  onClick={() =>
+                    setOpenMenus((prev) => ({ ...prev, [item.key]: !isExpanded }))
+                  }
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
+                >
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${
+                      isExpanded ? "rotate-0" : "-rotate-90"
+                    }`}
+                  />
+                </button>
+              )}
+            </div>
+
+            {!isCollapsed && hasChildren && isExpanded && (
+              <div className="mt-0.5 ml-4 space-y-0.5 border-l border-white/10 pl-3">
+                {item.children!.map((child) => {
+                  const childIsActive = normalizedPath === child.href.split("?")[0];
                   return (
                     <Link
-                      key={`${item.label}-${item.href}`}
-                      href={item.href}
-                      title={isCollapsed ? item.label : undefined}
+                      key={child.key}
+                      href={child.href}
                       onClick={onNavigate}
-                      className={`group flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium transition-all ${
-                        isActive
-                          ? "border border-[#D4AF37]/60 bg-gradient-to-r from-[#D4AF37]/20 to-[#163D73]/40 text-[#FFE5A0] shadow-sm"
-                          : "border border-transparent text-slate-300 hover:bg-white/5 hover:text-white"
+                      className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+                        childIsActive
+                          ? "bg-[#D4AF37]/15 font-semibold text-[#FFE5A0]"
+                          : "text-slate-300 hover:bg-white/5 hover:text-white"
                       }`}
                     >
-                      <span
-                        className={`flex items-center gap-2.5 truncate ${
-                          isCollapsed ? "mx-auto justify-center" : ""
-                        }`}
-                      >
-                        <Icon
-                          className={`h-4 w-4 shrink-0 ${
-                            isActive
-                              ? "text-[#D4AF37]"
-                              : "text-[#38BDF8] group-hover:text-[#7DD3FC]"
-                          }`}
-                        />
-                        {!isCollapsed && <span className="truncate">{item.label}</span>}
-                      </span>
-
-                      {!isCollapsed && item.countBadge !== undefined && (
-                        <span className="ml-2 rounded-full bg-[#38BDF8]/20 px-2 py-0.5 text-[10px] font-bold text-[#7DD3FC]">
-                          {item.countBadge}
-                        </span>
-                      )}
-                      {!isCollapsed && item.countBadge === undefined && item.badge && (
-                        <span className="ml-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FFE5A0]">
-                          {item.badge}
+                      <span className="truncate">{child.label}</span>
+                      {child.badge && (
+                        <span className="ml-2 rounded-full border border-[#38BDF8]/35 bg-[#102B50] px-1.5 py-0.2 text-[9px] font-semibold text-[#7DD3FC]">
+                          {child.badge}
                         </span>
                       )}
                     </Link>
@@ -474,13 +475,12 @@ export function StudentPortalLayout({
 
   return (
     <div className="flex min-h-screen bg-[#06101F] text-[#FAFAFC]">
-      {/* Desktop Collapsible Sidebar */}
+      {/* Desktop Collapsible Dynamic Sidebar */}
       <aside
         className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-white/10 bg-gradient-to-b from-[#071426] via-[#09182E] to-[#071426] transition-all duration-200 lg:flex ${
           collapsed ? "w-[76px]" : "w-[276px]"
         }`}
       >
-        {/* Brand Header */}
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-3.5">
           <Link href="/student/" className="flex items-center gap-2 overflow-hidden">
             {collapsed ? (
@@ -508,7 +508,7 @@ export function StudentPortalLayout({
           </button>
         </div>
 
-        {/* Identity & Destination Card */}
+        {/* Personalised Identity Card */}
         {!collapsed ? (
           <div className="border-b border-white/10 px-4 py-3.5">
             <div className="flex items-center gap-3">
@@ -528,7 +528,7 @@ export function StudentPortalLayout({
                   {studentProfile?.fullName || user?.email}
                 </p>
                 <p className="font-mono text-[11px] font-semibold text-[#38BDF8]">
-                  {studentProfile?.studentId || "Scholar"}
+                  {personalisation?.studentId || studentProfile?.studentId || "Scholar"}
                 </p>
               </div>
             </div>
@@ -541,13 +541,13 @@ export function StudentPortalLayout({
               ) : (
                 <span className="rounded-full border border-[#38BDF8]/35 bg-[#102B50] px-2 py-0.5 font-semibold text-[#7DD3FC]">
                   {countryMeta?.flag || "🌍"}{" "}
-                  {studentProfile?.targetAuthorityCode || countryMeta?.label || "Assigned"}
-                  {studentProfile?.targetExamCode ? ` · ${studentProfile.targetExamCode}` : ""}
+                  {effectiveAuthority || countryMeta?.label || "Assigned"}
+                  {effectiveExam ? ` · ${effectiveExam}` : ""}
                 </span>
               )}
-              {activePackages > 0 && (
+              {activeServicesCount > 0 && (
                 <span className="rounded-full border border-emerald-400/35 bg-emerald-950/40 px-2 py-0.5 font-semibold text-emerald-300">
-                  {activePackages} Active Pkg
+                  {activeServicesCount} Active Service{activeServicesCount > 1 ? "s" : ""}
                 </span>
               )}
             </div>
@@ -578,12 +578,10 @@ export function StudentPortalLayout({
           </div>
         )}
 
-        {/* Scrollable Nav */}
         <div className="flex-1 overflow-y-auto px-3 py-4">
-          {renderNavGroups(undefined, collapsed)}
+          {renderNav(undefined, collapsed)}
         </div>
 
-        {/* Footer Actions */}
         <div className="space-y-1.5 border-t border-white/10 p-3">
           <Link
             href="/"
@@ -607,7 +605,6 @@ export function StudentPortalLayout({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Global Top Bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-white/10 bg-[#071426]/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -635,38 +632,28 @@ export function StudentPortalLayout({
             </div>
           </div>
 
-          {/* Quick Jump Search */}
           <form onSubmit={handleQuickJump} className="relative hidden max-w-xs flex-1 md:block">
             <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-slate-400" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Jump to portal module (e.g. topics, mock)..."
+              placeholder="Jump to workspace..."
               aria-label="Quick portal navigation search"
               className="w-full rounded-xl border border-white/15 bg-[#0B1C35] py-1.5 pr-3 pl-9 text-xs text-white placeholder:text-slate-400 focus:border-[#38BDF8] focus:outline-none"
             />
           </form>
 
-          {/* Header Right Pills */}
           <div className="flex items-center gap-2">
-            {daysToExam !== null ? (
+            {daysToExam !== null && !isUndecided && (
               <Link
                 href="/student/study-planner/"
                 className="hidden items-center gap-1.5 rounded-full border border-[#D4AF37]/45 bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-semibold text-[#FFE5A0] sm:inline-flex"
               >
                 <Clock className="h-3.5 w-3.5 text-[#D4AF37]" />
                 <span>
-                  {daysToExam}d to {studentProfile?.targetExamCode || "Exam"}
+                  {daysToExam}d to {effectiveExam || "Exam"}
                 </span>
-              </Link>
-            ) : (
-              <Link
-                href="/student/profile/"
-                className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-[#0B1C35] px-3 py-1 text-[11px] font-medium text-slate-300 hover:border-[#38BDF8]/50 sm:inline-flex"
-              >
-                <Calendar className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>Set Target Exam Date</span>
               </Link>
             )}
 
@@ -705,7 +692,6 @@ export function StudentPortalLayout({
           </div>
         </header>
 
-        {/* Mobile Drawer */}
         {mobileNavOpen && (
           <div className="border-b border-[#D4AF37]/30 bg-[#071426] p-4 lg:hidden">
             <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
@@ -714,7 +700,7 @@ export function StudentPortalLayout({
                   {studentProfile?.fullName || user?.email}
                 </p>
                 <p className="font-mono text-[11px] text-[#38BDF8]">
-                  {studentProfile?.studentId}
+                  {personalisation?.studentId || studentProfile?.studentId}
                 </p>
               </div>
               <button
@@ -725,11 +711,10 @@ export function StudentPortalLayout({
                 Sign Out
               </button>
             </div>
-            {renderNavGroups(() => setMobileNavOpen(false), false)}
+            {renderNav(() => setMobileNavOpen(false), false)}
           </div>
         )}
 
-        {/* Main Workspace */}
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>

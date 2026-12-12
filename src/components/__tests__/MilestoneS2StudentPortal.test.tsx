@@ -175,19 +175,23 @@ describe("Milestone S2 Luxury Student Portal Components", () => {
 
     expect(screen.getByLabelText("Student Portal Navigation")).toBeInTheDocument();
     expect(screen.getByText("PS-2026-000042")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Topic-wise Preparation/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Topic Practice/i })).toHaveAttribute(
       "href",
       expect.stringMatching(/^\/student\/topics\/?$/)
     );
-    expect(screen.getByRole("link", { name: /Payments & Invoices/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /My Services/i })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/student\/my-services\/?$/)
+    );
+    expect(screen.getByRole("link", { name: /Build Custom Package/i })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/student\/custom-package\/?$/)
+    );
+    expect(screen.getByRole("link", { name: /My Purchases/i })).toHaveAttribute(
       "href",
       expect.stringMatching(/^\/student\/payments\/?$/)
     );
-    expect(screen.getByRole("link", { name: /My Coaching Programme/i })).toHaveAttribute(
-      "href",
-      expect.stringMatching(/^\/student\/coaching\/?$/)
-    );
-    expect(screen.getByRole("link", { name: /Account Settings/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Settings/i })).toHaveAttribute(
       "href",
       expect.stringMatching(/^\/student\/settings\/?$/)
     );

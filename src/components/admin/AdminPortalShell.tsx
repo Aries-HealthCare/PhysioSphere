@@ -276,6 +276,20 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         requiredPermission: "pricing:read",
       },
       {
+        label: "Predefined Package Builder",
+        href: "/admin/commerce/?tab=predefined_packages",
+        matchPath: "/admin/commerce/",
+        icon: Package,
+        requiredPermission: "pricing:read",
+      },
+      {
+        label: "Student Custom Packages",
+        href: "/admin/commerce/?tab=custom_packages",
+        matchPath: "/admin/commerce/",
+        icon: Layers,
+        requiredPermission: "pricing:read",
+      },
+      {
         label: "Package Management",
         href: "/admin/exams/?tab=packages",
         matchPath: "/admin/exams/",

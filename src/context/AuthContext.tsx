@@ -51,6 +51,8 @@ export interface StudentProfile {
   targetExamDate?: string | null;
   shortlistedCountries?: string[];
   bookmarkedQuestionCodes?: string[];
+  primaryGoal?: string | null;
+  secondaryGoals?: string[];
   profileVerificationStatus?: string;
   academicVerificationStatus?: string;
   registrationVerificationStatus?: string;

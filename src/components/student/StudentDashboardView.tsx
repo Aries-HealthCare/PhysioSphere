@@ -15,9 +15,12 @@ import {
   FileWarning,
   FolderLock,
   GraduationCap,
+  Layers,
   Loader2,
   MessageSquare,
+  Package,
   Route,
+  SlidersHorizontal,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
@@ -28,6 +31,12 @@ import {
 import { COUNTRY_META } from "@/components/student/StudentPortalLayout";
 import { useAuth } from "@/context/AuthContext";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
+import {
+  STUDENT_GOALS,
+  STUDENT_GOAL_LABELS,
+  type PersonalisedStudentExperience,
+  type StudentGoal,
+} from "@/types/personalisation";
 
 export interface StudentDashboardSummaryPayload {
   student: {
@@ -168,6 +177,7 @@ export interface StudentDashboardSummaryPayload {
     unreadNotificationsCount: number;
     openSupportTicketsCount: number;
   };
+  personalisation?: PersonalisedStudentExperience;
   nextRecommendedAction: {
     type: string;
     title: string;
@@ -232,6 +242,16 @@ export function StudentDashboardView({
   const [usStateInput, setUsStateInput] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
 
+  // Career Goal customizer modal
+  const [goalModalOpen, setGoalModalOpen] = useState(false);
+  const [draftPrimaryGoal, setDraftPrimaryGoal] = useState<StudentGoal>(
+    initialSummary?.personalisation?.primaryGoal || "complete_licensing"
+  );
+  const [draftSecondaryGoals, setDraftSecondaryGoals] = useState<StudentGoal[]>(
+    initialSummary?.personalisation?.secondaryGoals || []
+  );
+  const [savingGoals, setSavingGoals] = useState(false);
+
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     try {
@@ -239,6 +259,12 @@ export function StudentDashboardView({
         "/students/me/dashboard-summary"
       );
       setSummary(sumRes.summary);
+      if (sumRes.summary.personalisation?.primaryGoal) {
+        setDraftPrimaryGoal(sumRes.summary.personalisation.primaryGoal);
+      }
+      if (sumRes.summary.personalisation?.secondaryGoals) {
+        setDraftSecondaryGoals(sumRes.summary.personalisation.secondaryGoals);
+      }
 
       const isUndecidedNow = sumRes.summary.student.destinationDecision === "not_decided";
       if (isUndecidedNow) {
@@ -283,12 +309,33 @@ export function StudentDashboardView({
       });
       await refreshProfile();
       await loadDashboard();
+      window.dispatchEvent(new Event("ps:personalisation-updated"));
     } catch (err) {
       setActionError(
         err instanceof ApiClientError ? err.message : "Failed to select destination."
       );
     } finally {
       setSelectingCode(null);
+    }
+  };
+
+  const handleSaveGoals = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingGoals(true);
+    setActionError(null);
+    try {
+      await apiClient.patch("/students/me/goals", {
+        primaryGoal: draftPrimaryGoal,
+        secondaryGoals: draftSecondaryGoals.filter((g) => g !== draftPrimaryGoal),
+      });
+      await refreshProfile();
+      await loadDashboard();
+      setGoalModalOpen(false);
+      window.dispatchEvent(new Event("ps:personalisation-updated"));
+    } catch (err) {
+      setActionError(err instanceof ApiClientError ? err.message : "Could not update goals.");
+    } finally {
+      setSavingGoals(false);
     }
   };
 
@@ -324,8 +371,8 @@ export function StudentDashboardView({
     return (
       <div className="space-y-6">
         <div className="h-36 animate-pulse rounded-3xl bg-white/5" />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[1, 2, 3].map((i) => (
             <div key={i} className="h-28 animate-pulse rounded-2xl bg-white/5" />
           ))}
         </div>
@@ -349,9 +396,32 @@ export function StudentDashboardView({
     );
   }
 
-  const { student, pathway, documents, commerce, examinations, studyAndCoaching, nextRecommendedAction } =
-    summary;
+  const {
+    student,
+    pathway,
+    documents,
+    commerce,
+    examinations,
+    studyAndCoaching,
+    personalisation,
+    nextRecommendedAction,
+  } = summary;
+
   const isUndecided = student.destinationDecision === "not_decided";
+  const variant =
+    personalisation?.dashboardVariant ||
+    (isUndecided ? "destination_undecided" : "complete_licensing");
+
+  const showExamStats = personalisation
+    ? personalisation.showExamStats
+    : examinations.completedAttemptsCount > 0 || commerce.remainingMockCredits > 0;
+  const showDocumentationChecklist = personalisation
+    ? personalisation.showDocumentationChecklist
+    : !isUndecided;
+  const showJourney = personalisation ? personalisation.showJourney : !isUndecided;
+  const activeServices = personalisation?.activeServices || [];
+  const activeFeatures = new Set(personalisation?.activeFeatures || []);
+
   const countryMeta = student.targetCountryCode
     ? COUNTRY_META[student.targetCountryCode]
     : null;
@@ -363,6 +433,28 @@ export function StudentDashboardView({
       ? "border-[#D4AF37]/60 bg-[#D4AF37]/10"
       : "border-[#38BDF8]/40 bg-[#102B50]/60";
 
+  const heroSubtitleByVariant: Record<string, string> = {
+    destination_undecided:
+      "Compare official licensing authorities, documentation scope, exam formats, and timelines before selecting your destination.",
+    mock_exam_prep:
+      "Focused server-timed CBT mock simulations, credit balance, and domain performance tailored to your exam track.",
+    documentation_assistance:
+      "Streamlined regulatory documentation checklist, internal review status, and authority filing steps.",
+    coaching_prep:
+      "Live clinical coaching cohorts, structured weekly study plan, and topic mastery workspace.",
+    topic_practice:
+      "Clinical subject drills, revision bookmarks, and targeted preparation roadmap.",
+    custom_package:
+      "Personalised workspace built directly from your selected standalone services and entitlements.",
+    complete_licensing: `${pathway?.name || "International Licensing Track"} · Manage documentation, preparation, and milestones from one streamlined workspace.`,
+  };
+
+  const activeGoalLabel = personalisation?.primaryGoal
+    ? STUDENT_GOAL_LABELS[personalisation.primaryGoal]?.title
+    : isUndecided
+    ? "Country Exploration"
+    : "Complete Licensing Assistance";
+
   return (
     <div className="space-y-6">
       {actionError && (
@@ -371,20 +463,16 @@ export function StudentDashboardView({
         </div>
       )}
 
-      {/* Hero Header */}
+      {/* Personalised Hero Header */}
       <div className="relative overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-gradient-to-br from-[#071426] via-[#102B50] to-[#0B1C35] p-6 shadow-xl sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-[#D4AF37] uppercase">
               <span>{student.studentId}</span>
               <span>·</span>
-              {student.emailVerified ? (
-                <span className="inline-flex items-center gap-1 text-emerald-300">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Email Verified
-                </span>
-              ) : (
-                <span className="text-amber-300">Verification Pending</span>
-              )}
+              <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-semibold tracking-normal text-[#FFE5A0] normal-case">
+                Goal: {activeGoalLabel}
+              </span>
               {!isUndecided && (
                 <>
                   <span>·</span>
@@ -402,14 +490,12 @@ export function StudentDashboardView({
                 : `Welcome, ${student.firstName}. Your Global Physiotherapy Journey Starts Here.`}
             </h1>
             <p className="mt-1.5 max-w-2xl text-xs text-slate-300 sm:text-sm">
-              {isUndecided
-                ? "Compare official licensing authorities, documentation scope, exam formats, and timelines side-by-side before selecting your destination."
-                : `${pathway?.name || "International Licensing Track"} · Track documentation, coaching, topic mastery, and server-timed mock examinations from one unified workspace.`}
+              {heroSubtitleByVariant[variant] || heroSubtitleByVariant.complete_licensing}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {student.daysToTargetExam !== null && (
+            {student.daysToTargetExam !== null && !isUndecided && (
               <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#071426]/80 px-4 py-2 text-center">
                 <p className="text-[10px] font-bold text-[#D4AF37] uppercase">Target Countdown</p>
                 <p className="font-mono text-lg font-bold text-white">
@@ -417,11 +503,31 @@ export function StudentDashboardView({
                 </p>
               </div>
             )}
+            <button
+              type="button"
+              onClick={() => setGoalModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-white/10"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <span>Personalise Goal</span>
+            </button>
             <Link
-              href={isUndecided ? "/student/countries/" : "/student/exams/"}
+              href={
+                isUndecided
+                  ? "/student/countries/"
+                  : variant === "mock_exam_prep" || activeFeatures.has("exam_centre")
+                  ? "/student/exams/"
+                  : "/student/packages/"
+              }
               className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
             >
-              <span>{isUndecided ? "Compare Countries" : "Open Exam Centre"}</span>
+              <span>
+                {isUndecided
+                  ? "Compare Countries"
+                  : variant === "mock_exam_prep" || activeFeatures.has("exam_centre")
+                  ? "Open Exam Centre"
+                  : "Explore Packages"}
+              </span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -455,6 +561,31 @@ export function StudentDashboardView({
         </div>
       </div>
 
+      {/* Onboarding state if no services purchased yet */}
+      {!isUndecided && activeServices.length === 0 && commerce.activeEntitlementsCount === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#38BDF8]/35 bg-[#102B50]/45 p-5 text-xs">
+          <div className="flex items-start gap-3">
+            <Package className="mt-0.5 h-5 w-5 shrink-0 text-[#D4AF37]" />
+            <div>
+              <p className="font-semibold text-white">
+                Ready to unlock standalone services or build your own package?
+              </p>
+              <p className="mt-0.5 text-slate-300">
+                Purchase only what you need — individual mock tests, CIF/SOP mapping, coaching, or mentorship — without buying an entire country bundle.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/student/packages/" className="btn-cerulean rounded-xl px-3.5 py-2 font-semibold">
+              Browse Services
+            </Link>
+            <Link href="/student/custom-package/" className="btn-gold rounded-xl px-3.5 py-2 font-semibold">
+              Build Custom Package
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Pending Payment Alert */}
       {commerce.pendingOrdersCount > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-950/25 px-5 py-3 text-xs text-amber-100">
@@ -462,16 +593,13 @@ export function StudentDashboardView({
             <CreditCard className="h-4 w-4 text-amber-300" />
             You have {commerce.pendingOrdersCount} order(s) awaiting payment confirmation.
           </span>
-          <Link
-            href="/student/payments/"
-            className="font-semibold text-[#FFE5A0] underline hover:text-white"
-          >
-            View Payments &amp; Orders →
+          <Link href="/student/payments/" className="font-semibold text-[#FFE5A0] underline hover:text-white">
+            View My Purchases →
           </Link>
         </div>
       )}
 
-      {/* UNDECIDED DASHBOARD */}
+      {/* VARIANT 1: UNDECIDED DASHBOARD */}
       {isUndecided ? (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -480,7 +608,7 @@ export function StudentDashboardView({
                 Explore International Destinations ({countries.length})
               </h2>
               <p className="text-xs text-slate-400">
-                Shortlisted: {student.shortlistedCountries.length} country(ies) · Official fees are always shown separately from PhysioSphere preparation charges.
+                Shortlisted: {student.shortlistedCountries.length} country(ies) · Official authority fees are strictly separate from PhysioSphere charges.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -563,25 +691,6 @@ export function StudentDashboardView({
                             {primaryAuth.estimatedTimeline}
                           </span>
                         </div>
-                        {primaryAuth.officialAuthorityFees && (
-                          <div className="border-t border-white/10 pt-2">
-                            <p className="text-[10px] font-semibold text-slate-400 uppercase">
-                              Official Fee Reference
-                            </p>
-                            <p className="text-slate-200">{primaryAuth.officialAuthorityFees}</p>
-                          </div>
-                        )}
-                        {primaryAuth.englishRequirements && (
-                          <div>
-                            <p className="text-[10px] font-semibold text-slate-400 uppercase">
-                              English Requirement
-                            </p>
-                            <p className="text-slate-300">{primaryAuth.englishRequirements}</p>
-                          </div>
-                        )}
-                        <p className="rounded-lg bg-white/5 px-2.5 py-1.5 text-[10px] text-[#FFE5A0]">
-                          {primaryAuth.serviceScopeNote}
-                        </p>
                         {primaryAuth.officialLinks && primaryAuth.officialLinks.length > 0 && (
                           <div className="flex flex-wrap gap-2 pt-1">
                             {primaryAuth.officialLinks.slice(0, 2).map((lnk) => (
@@ -653,9 +762,10 @@ export function StudentDashboardView({
           </p>
         </div>
       ) : (
-        /* DECIDED DASHBOARD */
+        /* PERSONALISED DECIDED DASHBOARDS (6 VARIANTS) */
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Digital Membership ID Card */}
             <div className="lg:col-span-5">
               {card ? (
                 <DigitalStudentIdCard card={card} />
@@ -680,291 +790,460 @@ export function StudentDashboardView({
               )}
             </div>
 
+            {/* Goal-Relevant KPI Grid */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-              <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                      Administrative Pathway
-                    </p>
-                    <p className="mt-1 font-serif text-3xl font-bold text-[#38BDF8]">
-                      {pathway ? `${pathway.completionPercent}%` : "0%"}
+              {showJourney && (
+                <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                        Administrative Pathway
+                      </p>
+                      <p className="mt-1 font-serif text-3xl font-bold text-[#38BDF8]">
+                        {pathway ? `${pathway.completionPercent}%` : "0%"}
+                      </p>
+                    </div>
+                    <Route className="h-5 w-5 text-[#38BDF8]" />
+                  </div>
+                  <div className="mt-3">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-emerald-400"
+                        style={{ width: `${pathway?.completionPercent ?? 0}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-xs text-slate-300">
+                      {pathway
+                        ? `${pathway.completedStagesCount}/${pathway.totalApplicableStages} milestones · Current: ${pathway.currentStage?.name || "Complete"}`
+                        : "Licensing roadmap ready"}
                     </p>
                   </div>
-                  <Route className="h-5 w-5 text-[#38BDF8]" />
                 </div>
-                <div className="mt-3">
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-emerald-400"
-                      style={{ width: `${pathway?.completionPercent ?? 0}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-xs text-slate-300">
-                    {pathway
-                      ? `${pathway.completedStagesCount}/${pathway.totalApplicableStages} milestones · Current: ${pathway.currentStage?.name || "All complete"}`
-                      : "Initialising your regulatory stage tracker"}
-                  </p>
-                </div>
-              </div>
+              )}
 
-              <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                      Document Vault
-                    </p>
-                    <p className="mt-1 font-serif text-3xl font-bold text-[#FFE5A0]">
-                      {documents.approvedCount}/{documents.totalUploaded}
-                    </p>
+              {showDocumentationChecklist && (
+                <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                        Document Vault
+                      </p>
+                      <p className="mt-1 font-serif text-3xl font-bold text-[#FFE5A0]">
+                        {documents.approvedCount}/{documents.totalUploaded}
+                      </p>
+                    </div>
+                    <FolderLock className="h-5 w-5 text-[#D4AF37]" />
                   </div>
-                  <FolderLock className="h-5 w-5 text-[#D4AF37]" />
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
-                  <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-slate-300">
-                    {documents.pendingReviewCount} Under Review
-                  </span>
-                  {documents.correctionRequiredCount > 0 && (
-                    <span className="rounded-full bg-rose-950/60 px-2.5 py-0.5 font-semibold text-rose-300">
-                      {documents.correctionRequiredCount} Correction Req
+                  <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+                    <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-slate-300">
+                      {documents.pendingReviewCount} Under Review
                     </span>
-                  )}
+                    {documents.correctionRequiredCount > 0 && (
+                      <span className="rounded-full bg-rose-950/60 px-2.5 py-0.5 font-semibold text-rose-300">
+                        {documents.correctionRequiredCount} Correction Req
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                      Mock Exam Credits
+                      Active Services &amp; Credits
                     </p>
                     <p className="mt-1 font-serif text-3xl font-bold text-emerald-300">
-                      {commerce.remainingMockCredits}
+                      {activeServices.length || commerce.activeEntitlementsCount}
                     </p>
                   </div>
-                  <GraduationCap className="h-5 w-5 text-emerald-400" />
+                  <Layers className="h-5 w-5 text-emerald-400" />
                 </div>
                 <div className="mt-3 flex items-center justify-between text-xs text-slate-300">
-                  <span>{commerce.activeEntitlementsCount} active entitlement(s)</span>
-                  <Link href="/student/packages/" className="text-[#38BDF8] hover:underline">
-                    Get Packs →
+                  <span>{commerce.remainingMockCredits} mock credit(s)</span>
+                  <Link href="/student/my-services/" className="text-[#38BDF8] hover:underline">
+                    Manage Services →
                   </Link>
                 </div>
               </div>
 
-              <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                      Preparation &amp; Readiness
+              {showExamStats && (
+                <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                        Preparation &amp; Readiness
+                      </p>
+                      <p className="mt-1 font-serif text-3xl font-bold text-white">
+                        {examinations.latestScorePercent !== null
+                          ? `${examinations.latestScorePercent}%`
+                          : "—"}
+                      </p>
+                    </div>
+                    <TrendingUp className="h-5 w-5 text-[#D4AF37]" />
+                  </div>
+                  <div className="mt-3 text-[11px]">
+                    <p className="font-semibold text-[#FFE5A0]">
+                      {examinations.readiness
+                        ? READINESS_LABELS[examinations.readiness.classification] ||
+                          examinations.readiness.classification
+                        : "Ready for your first mock simulation"}
                     </p>
-                    <p className="mt-1 font-serif text-3xl font-bold text-white">
-                      {examinations.latestScorePercent !== null
-                        ? `${examinations.latestScorePercent}%`
-                        : "—"}
+                    <p className="mt-0.5 text-[10px] text-slate-400">
+                      Internal preparation indicator only — not an official pass guarantee.
                     </p>
                   </div>
-                  <TrendingUp className="h-5 w-5 text-[#D4AF37]" />
                 </div>
-                <div className="mt-3 text-[11px]">
-                  <p className="font-semibold text-[#FFE5A0]">
-                    {examinations.readiness
-                      ? READINESS_LABELS[examinations.readiness.classification] ||
-                        examinations.readiness.classification
-                      : "Complete a diagnostic or mock test"}
-                  </p>
-                  <p className="mt-0.5 text-[10px] text-slate-400">
-                    Internal preparation indicator only — not an official pass guarantee.
-                  </p>
-                </div>
-              </div>
+              )}
             </div>
           </div>
 
+          {/* Goal-Focused Operational Modules */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="glass-obsidian rounded-3xl border border-white/10 p-6 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-serif text-lg font-semibold text-white">
-                    Licensing Pathway Milestones ({pathway?.authorityCode || student.targetAuthorityCode})
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Payment, service delivery, and official authority outcomes remain tracked separately.
-                  </p>
-                </div>
-                <Link
-                  href="/student/journey/"
-                  className="text-xs font-semibold text-[#38BDF8] hover:underline"
-                >
-                  Open Interactive Flowchart →
-                </Link>
-              </div>
-
-              {pathway && pathway.stages.length > 0 ? (
-                <div className="mt-4 space-y-2.5">
-                  {pathway.stages.slice(0, 6).map((stage) => (
-                    <div
-                      key={stage.stageKey}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#071426]/65 px-4 py-3 text-xs"
+            {/* Left Main Card: Active Purchased Services (custom/all) OR Licensing Pathway Milestones */}
+            <div className="space-y-6 lg:col-span-7">
+              {activeServices.length > 0 && (
+                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-serif text-lg font-semibold text-white">
+                      My Active Services ({activeServices.length})
+                    </h2>
+                    <Link
+                      href="/student/my-services/"
+                      className="text-xs font-semibold text-[#38BDF8] hover:underline"
                     >
-                      <div className="min-w-0">
-                        <p className="font-semibold text-white">
-                          {stage.order}. {stage.name}
-                        </p>
-                        <p className="text-[11px] text-slate-400 capitalize">
-                          Category: {stage.category.replace(/_/g, " ")} · Payment: {stage.paymentStatus}
-                        </p>
-                      </div>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                          stage.stageStatus === "Completed" || stage.stageStatus === "Verified"
-                            ? "bg-emerald-950/60 text-emerald-300"
-                            : stage.stageStatus === "Correction Required"
-                            ? "bg-rose-950/60 text-rose-300"
-                            : stage.stageStatus === "In Progress" || stage.stageStatus === "Available"
-                            ? "bg-[#163D73] text-[#7DD3FC]"
-                            : "bg-white/10 text-slate-300"
-                        }`}
-                      >
-                        {stage.stageStatus}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-4 text-xs text-slate-400">
-                  No stages configured yet for your authority. Visit My Career Journey for details.
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-6 lg:col-span-5">
-              <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-serif text-lg font-semibold text-white">
-                    Mentorship &amp; Appointments
-                  </h2>
-                  <Link
-                    href="/student/appointments/"
-                    className="text-xs font-semibold text-[#38BDF8] hover:underline"
-                  >
-                    Schedule →
-                  </Link>
-                </div>
-
-                {studyAndCoaching.assignedMentor && (
-                  <div className="mt-3 rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 p-3 text-xs">
-                    <p className="text-[10px] font-bold text-[#D4AF37] uppercase">
-                      Assigned Mentor
-                    </p>
-                    <p className="mt-0.5 font-semibold text-white">
-                      {studyAndCoaching.assignedMentor.fullName}
-                    </p>
-                    <p className="text-[11px] text-slate-300">
-                      {studyAndCoaching.assignedMentor.designation} ·{" "}
-                      {studyAndCoaching.assignedMentor.department}
-                    </p>
+                      View Delivery &amp; Validity →
+                    </Link>
                   </div>
-                )}
-
-                {studyAndCoaching.latestGuidance ? (
-                  <div className="mt-3 rounded-2xl border border-white/10 bg-[#071426]/65 p-3.5 text-xs">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#38BDF8] uppercase">
-                      <MessageSquare className="h-3 w-3" />
-                      <span>Latest Mentor Note · {studyAndCoaching.latestGuidance.authorName}</span>
-                    </div>
-                    <p className="mt-1 font-semibold text-white">
-                      {studyAndCoaching.latestGuidance.title}
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-[11px] text-slate-300">
-                      {studyAndCoaching.latestGuidance.body}
-                    </p>
-                  </div>
-                ) : (
-                  <p className="mt-3 text-xs text-slate-400">
-                    No mentor guidance notes posted yet.
-                  </p>
-                )}
-
-                {studyAndCoaching.upcomingAppointments.length > 0 && (
-                  <div className="mt-3 space-y-2">
-                    {studyAndCoaching.upcomingAppointments.slice(0, 2).map((appt) => (
+                  <div className="mt-4 space-y-2.5">
+                    {activeServices.slice(0, 4).map((svc) => (
                       <div
-                        key={appt._id}
-                        className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs"
+                        key={svc.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#071426]/65 px-4 py-3 text-xs"
                       >
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold text-white">{appt.topic}</p>
-                          <p className="text-[11px] text-slate-400">{appt.hostName}</p>
+                        <div>
+                          <p className="font-semibold text-white">{svc.serviceName}</p>
+                          <p className="text-[11px] text-slate-400">
+                            Valid until {new Date(svc.validUntil).toLocaleDateString()} ·{" "}
+                            Credits: {svc.remainingCredits}/{svc.totalCredits}
+                          </p>
                         </div>
-                        <span className="shrink-0 font-mono text-[11px] text-[#FFE5A0]">
-                          {new Date(appt.scheduledFor).toLocaleDateString()}
+                        <span className="rounded-full bg-[#163D73] px-2.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC] capitalize">
+                          {svc.deliveryStatus.replace(/_/g, " ")}
                         </span>
                       </div>
                     ))}
                   </div>
-                )}
-              </div>
-
-              <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-serif text-lg font-semibold text-white">
-                    Study Focus &amp; Topics
-                  </h2>
-                  <Link
-                    href="/student/topics/"
-                    className="text-xs font-semibold text-[#38BDF8] hover:underline"
-                  >
-                    Topic Practice →
-                  </Link>
                 </div>
+              )}
 
-                {studyAndCoaching.nextStudyTask ? (
-                  <div className="mt-3 rounded-2xl border border-white/10 bg-[#071426]/65 p-3.5 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D4AF37] uppercase">
-                        <Calendar className="h-3 w-3" /> Next Study Task ({studyAndCoaching.pendingStudyTasksCount} pending)
-                      </span>
-                      <span className="text-[10px] text-slate-400">
-                        Due {new Date(studyAndCoaching.nextStudyTask.dueDate).toLocaleDateString()}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-semibold text-white">
-                      {studyAndCoaching.nextStudyTask.title}
-                    </p>
-                  </div>
-                ) : (
-                  <p className="mt-3 text-xs text-slate-400">
-                    Open your{" "}
-                    <Link href="/student/study-planner/" className="text-[#38BDF8] underline">
-                      Study Planner
-                    </Link>{" "}
-                    to generate a personalised weekly schedule.
-                  </p>
-                )}
-
-                {examinations.readiness?.weakTopics &&
-                  examinations.readiness.weakTopics.length > 0 && (
-                    <div className="mt-3">
-                      <p className="text-[10px] font-bold text-amber-300 uppercase">
-                        Priority Revision Topics
+              {showJourney && (
+                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="font-serif text-lg font-semibold text-white">
+                        Licensing Pathway ({pathway?.authorityCode || student.targetAuthorityCode})
+                      </h2>
+                      <p className="text-xs text-slate-400">
+                        Payment, service delivery, and official regulator outcomes remain tracked separately.
                       </p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {examinations.readiness.weakTopics.slice(0, 4).map((wt) => (
+                    </div>
+                    <Link
+                      href="/student/journey/"
+                      className="text-xs font-semibold text-[#38BDF8] hover:underline"
+                    >
+                      Open Interactive Flowchart →
+                    </Link>
+                  </div>
+
+                  {pathway && pathway.stages.length > 0 ? (
+                    <div className="mt-4 space-y-2.5">
+                      {pathway.stages.slice(0, 5).map((stage) => (
+                        <div
+                          key={stage.stageKey}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#071426]/65 px-4 py-3 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-semibold text-white">
+                              {stage.order}. {stage.name}
+                            </p>
+                            <p className="text-[11px] text-slate-400 capitalize">
+                              {stage.category.replace(/_/g, " ")} · Payment: {stage.paymentStatus}
+                            </p>
+                          </div>
                           <span
-                            key={wt}
-                            className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-950/35 px-2.5 py-0.5 text-[11px] text-amber-200"
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                              stage.stageStatus === "Completed" || stage.stageStatus === "Verified"
+                                ? "bg-emerald-950/60 text-emerald-300"
+                                : stage.stageStatus === "Correction Required"
+                                ? "bg-rose-950/60 text-rose-300"
+                                : "bg-[#163D73] text-[#7DD3FC]"
+                            }`}
                           >
-                            <FileWarning className="h-3 w-3" />
-                            {wt}
+                            {stage.stageStatus}
                           </span>
-                        ))}
-                      </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-4 text-xs text-slate-400">
+                      Visit My Journey for your step-by-step regulatory checklist.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {variant === "mock_exam_prep" && (
+                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-white">
+                      <GraduationCap className="h-5 w-5 text-[#D4AF37]" />
+                      <span>{student.targetExamCode || "Licensing"} Mock Examinations</span>
+                    </h2>
+                    <Link
+                      href="/student/exams/"
+                      className="btn-cerulean rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+                    >
+                      Launch Simulation →
+                    </Link>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-300">
+                    Active Exam Credits: <strong className="text-[#FFE5A0]">{commerce.remainingMockCredits}</strong> ·
+                    Completed Mock Attempts: <strong className="text-white">{examinations.completedAttemptsCount}</strong>
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Right Sidebar Stack: Mentor/Appointments + Study Focus */}
+            <div className="space-y-6 lg:col-span-5">
+              {(studyAndCoaching.assignedMentor ||
+                studyAndCoaching.latestGuidance ||
+                activeFeatures.has("mentor_guidance") ||
+                activeFeatures.has("appointments")) && (
+                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-serif text-lg font-semibold text-white">
+                      Mentorship &amp; Appointments
+                    </h2>
+                    <Link
+                      href="/student/appointments/"
+                      className="text-xs font-semibold text-[#38BDF8] hover:underline"
+                    >
+                      Schedule →
+                    </Link>
+                  </div>
+
+                  {studyAndCoaching.assignedMentor && (
+                    <div className="mt-3 rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 p-3 text-xs">
+                      <p className="text-[10px] font-bold text-[#D4AF37] uppercase">
+                        Assigned Mentor
+                      </p>
+                      <p className="mt-0.5 font-semibold text-white">
+                        {studyAndCoaching.assignedMentor.fullName}
+                      </p>
+                      <p className="text-[11px] text-slate-300">
+                        {studyAndCoaching.assignedMentor.designation} ·{" "}
+                        {studyAndCoaching.assignedMentor.department}
+                      </p>
                     </div>
                   )}
+
+                  {studyAndCoaching.latestGuidance ? (
+                    <div className="mt-3 rounded-2xl border border-white/10 bg-[#071426]/65 p-3.5 text-xs">
+                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#38BDF8] uppercase">
+                        <MessageSquare className="h-3 w-3" />
+                        <span>Latest Mentor Note · {studyAndCoaching.latestGuidance.authorName}</span>
+                      </div>
+                      <p className="mt-1 font-semibold text-white">
+                        {studyAndCoaching.latestGuidance.title}
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-[11px] text-slate-300">
+                        {studyAndCoaching.latestGuidance.body}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-xs text-slate-400">
+                      No mentor guidance notes posted yet.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {(activeFeatures.has("study_planner") ||
+                activeFeatures.has("topic_practice") ||
+                showExamStats) && (
+                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-serif text-lg font-semibold text-white">
+                      Study Focus &amp; Topics
+                    </h2>
+                    <Link
+                      href="/student/topics/"
+                      className="text-xs font-semibold text-[#38BDF8] hover:underline"
+                    >
+                      Topic Practice →
+                    </Link>
+                  </div>
+
+                  {studyAndCoaching.nextStudyTask ? (
+                    <div className="mt-3 rounded-2xl border border-white/10 bg-[#071426]/65 p-3.5 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D4AF37] uppercase">
+                          <Calendar className="h-3 w-3" /> Next Study Task ({studyAndCoaching.pendingStudyTasksCount} pending)
+                        </span>
+                        <span className="text-[10px] text-slate-400">
+                          Due {new Date(studyAndCoaching.nextStudyTask.dueDate).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-semibold text-white">
+                        {studyAndCoaching.nextStudyTask.title}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-xs text-slate-400">
+                      Open{" "}
+                      <Link href="/student/study-planner/" className="text-[#38BDF8] underline">
+                        Study Planner
+                      </Link>{" "}
+                      to structure your weekly revision hours.
+                    </p>
+                  )}
+
+                  {showExamStats &&
+                    examinations.readiness?.weakTopics &&
+                    examinations.readiness.weakTopics.length > 0 && (
+                      <div className="mt-3">
+                        <p className="text-[10px] font-bold text-amber-300 uppercase">
+                          Priority Revision Topics
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {examinations.readiness.weakTopics.slice(0, 4).map((wt) => (
+                            <span
+                              key={wt}
+                              className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-950/35 px-2.5 py-0.5 text-[11px] text-amber-200"
+                            >
+                              <FileWarning className="h-3 w-3" />
+                              {wt}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                </div>
+              )}
+
+              {/* Customise Packages Shortcut */}
+              <div className="glass-obsidian rounded-3xl border border-[#D4AF37]/30 p-5 text-xs">
+                <p className="font-bold text-[#D4AF37] uppercase">Flexible Packages</p>
+                <p className="mt-1 font-serif text-base font-semibold text-white">
+                  Tailor Your Own Service Bundle
+                </p>
+                <p className="mt-1 text-slate-300">
+                  Combine standalone documentation, mock tests, or mentorship credits without paying for services you do not need.
+                </p>
+                <Link
+                  href="/student/custom-package/"
+                  className="btn-gold mt-3 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold"
+                >
+                  <span>Build Custom Package</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Personalise Career Goal Modal */}
+      {goalModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        >
+          <form
+            onSubmit={handleSaveGoals}
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#D4AF37]/40 bg-[#071426] p-6 text-xs text-white shadow-2xl"
+          >
+            <h2 className="font-serif text-xl font-semibold text-[#FFE5A0]">
+              Personalise Your Student Portal &amp; Career Goals
+            </h2>
+            <p className="mt-1 text-slate-300">
+              Choose your primary goal so your sidebar and dashboard show only the tools relevant to you. Compatible secondary goals are optional.
+            </p>
+
+            <div className="mt-4 space-y-2">
+              <p className="font-semibold text-[#38BDF8] uppercase">Primary Career Goal</p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {STUDENT_GOALS.map((goalKey) => {
+                  const meta = STUDENT_GOAL_LABELS[goalKey];
+                  const checked = draftPrimaryGoal === goalKey;
+                  return (
+                    <button
+                      key={goalKey}
+                      type="button"
+                      onClick={() => setDraftPrimaryGoal(goalKey)}
+                      className={`rounded-2xl border p-3 text-left transition-colors ${
+                        checked
+                          ? "border-[#D4AF37] bg-[#D4AF37]/15 text-white"
+                          : "border-white/10 bg-[#0B1C35] text-slate-300 hover:border-white/25"
+                      }`}
+                    >
+                      <p className="font-semibold">{meta.title}</p>
+                      <p className="mt-0.5 text-[11px] text-slate-400">{meta.subtitle}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-2">
+              <p className="font-semibold text-slate-300 uppercase">
+                Additional Compatible Goals (Optional)
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {STUDENT_GOALS.filter((g) => g !== draftPrimaryGoal).map((g) => {
+                  const selected = draftSecondaryGoals.includes(g);
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() =>
+                        setDraftSecondaryGoals((prev) =>
+                          prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]
+                        )
+                      }
+                      className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                        selected
+                          ? "border-[#38BDF8] bg-[#38BDF8]/20 text-[#7DD3FC]"
+                          : "border-white/15 bg-white/5 text-slate-300"
+                      }`}
+                    >
+                      {STUDENT_GOAL_LABELS[g].title}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3 border-t border-white/10 pt-4">
+              <button
+                type="button"
+                onClick={() => setGoalModalOpen(false)}
+                className="rounded-xl border border-white/15 px-4 py-2 text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingGoals}
+                className="btn-gold rounded-xl px-5 py-2 font-semibold disabled:opacity-50"
+              >
+                {savingGoals ? "Applying..." : "Save & Personalise Workspace"}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>
