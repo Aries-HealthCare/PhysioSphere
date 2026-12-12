@@ -3,7 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, KeyRound, Loader2, LogIn, ShieldCheck } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, KeyRound, Loader2, LogIn, ShieldCheck } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { useAuth, type AuthSessionPayload } from "@/context/AuthContext";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
@@ -25,6 +25,7 @@ function LoginClient() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -226,19 +227,36 @@ function LoginClient() {
               <label htmlFor="login-password" className="block text-xs font-semibold text-slate-200 uppercase">
                 Password
               </label>
-              <Link href="/forgot-password/" className="text-xs text-[#38BDF8] hover:underline">
+              <Link
+                href={
+                  email.trim()
+                    ? `/forgot-password/?email=${encodeURIComponent(email.trim().toLowerCase())}`
+                    : "/forgot-password/"
+                }
+                className="text-xs text-[#38BDF8] hover:underline"
+              >
                 Forgot password?
               </Link>
             </div>
-            <input
-              id="login-password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
-            />
+            <div className="relative mt-1.5">
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                className="w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 pr-11 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-white"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           <button

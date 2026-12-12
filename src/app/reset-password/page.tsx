@@ -3,7 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
 
@@ -14,6 +14,8 @@ function ResetPasswordClient() {
   const [token, setToken] = useState(searchParams.get("token") || "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -83,27 +85,50 @@ function ResetPasswordClient() {
             <label htmlFor="rp-pass" className="block text-xs font-semibold text-slate-200 uppercase">
               New Password
             </label>
-            <input
-              id="rp-pass"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2.5 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
-            />
+            <div className="relative mt-1.5">
+              <input
+                id="rp-pass"
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2.5 pr-11 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide new password" : "Show new password"}
+                className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-white"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <p className="mt-1 text-[11px] text-slate-400">
+              At least 10 characters with uppercase, lowercase, number, and symbol.
+            </p>
           </div>
           <div>
             <label htmlFor="rp-confirm" className="block text-xs font-semibold text-slate-200 uppercase">
               Confirm Password
             </label>
-            <input
-              id="rp-confirm"
-              type="password"
-              required
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2.5 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
-            />
+            <div className="relative mt-1.5">
+              <input
+                id="rp-confirm"
+                type={showConfirmPassword ? "text" : "password"}
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2.5 pr-11 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-white"
+              >
+                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
           <button
             type="submit"
