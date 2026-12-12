@@ -8,9 +8,9 @@ import { buildPageMetadata } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
 
 export const metadata = buildPageMetadata({
-  title: "Free Physiotherapy Licensing Checklists, Portals & Career Resources",
+  title: "Physiotherapy Licensing Checklists, Portals & Career Resources",
   description:
-    "Interactive country-specific documentation checklists, official regulatory authority links, free mock tests, and career guides for Indian physiotherapists targeting 9 countries.",
+    "Interactive country-specific documentation checklists, official regulatory authority links, practice mock tests, and career guides for Indian physiotherapists targeting 9 countries.",
   path: "/resources/",
   keywords: [
     "Documents required for physiotherapy registration abroad",
@@ -64,7 +64,7 @@ export default function ResourcesPage() {
         {/* Quick Tool Links */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <Link
-            href="/free-physiotherapy-career-evaluation/"
+            href="/physiotherapy-career-evaluation/"
             className="rounded-3xl border border-white/12 bg-[#07152B]/85 p-6 transition-colors hover:border-[#E2B765]/60"
           >
             <h2 className="font-serif text-xl font-bold text-white">
@@ -102,7 +102,7 @@ export default function ResourcesPage() {
             className="rounded-3xl border border-white/12 bg-[#07152B]/85 p-6 transition-colors hover:border-[#E2B765]/60"
           >
             <h2 className="font-serif text-xl font-bold text-white">
-              Free Clinical Mock Test
+              Clinical Mock Test Lab
             </h2>
             <p className="mt-2 text-sm text-slate-300">
               Practice 10 original timed clinical vignettes with explanations and domain score

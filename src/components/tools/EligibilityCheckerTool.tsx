@@ -211,7 +211,7 @@ export function EligibilityCheckerTool() {
   const topRec = results?.[0];
   const waSummaryUrl = topRec
     ? buildWhatsAppUrl(
-        `Hello PhysioSphere, I completed the Free Eligibility Checker on physiosphere.in.\nQualification: ${form.qualification.toUpperCase()} (${form.graduationYear})\nExperience: ${form.experience}\nTop Indicative Match: ${topRec.code} (${topRec.country})\nPlease help me with a detailed 1-on-1 profile evaluation.`
+        `Hello PhysioSphere, I completed the Eligibility Checker on physiosphere.in.\nQualification: ${form.qualification.toUpperCase()} (${form.graduationYear})\nExperience: ${form.experience}\nTop Indicative Match: ${topRec.code} (${topRec.country})\nPlease help me with a detailed 1-on-1 profile evaluation.`
       )
     : "";
 
@@ -507,7 +507,7 @@ export function EligibilityCheckerTool() {
                 Want Dr. Khyati M. Shah to Verify Your Exact Syllabus &amp; Eligibility?
               </h3>
               <p className="mt-1 text-sm text-slate-300">
-                Share your indicative match on WhatsApp or complete the free evaluation form below
+                Share your indicative match on WhatsApp or complete the profile evaluation form below
                 for a personalized 1-on-1 profile review.
               </p>
             </div>

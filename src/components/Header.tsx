@@ -118,7 +118,7 @@ export function Header({
     if (contactEl) {
       contactEl.scrollIntoView({ behavior: "smooth" });
     } else if (typeof window !== "undefined") {
-      window.location.href = "/free-physiotherapy-career-evaluation/";
+      window.location.href = "/physiotherapy-career-evaluation/";
     }
   };
 
@@ -303,16 +303,16 @@ export function Header({
               className="btn-gold inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold xl:px-5 xl:py-2.5"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
-              <span>Book Free Evaluation</span>
+              <span>Book Evaluation</span>
             </button>
           ) : (
             <Link
-              href="/free-physiotherapy-career-evaluation/"
+              href="/physiotherapy-career-evaluation/"
               onClick={() => trackEvent("evaluation_start", { label: "subpage_header_cta" })}
               className="btn-gold inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold xl:px-5 xl:py-2.5"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
-              <span>Book Free Evaluation</span>
+              <span>Book Evaluation</span>
             </Link>
           )}
         </div>
@@ -362,7 +362,7 @@ export function Header({
               </p>
               <div className="mt-1.5 grid grid-cols-2 gap-1">
                 <Link
-                  href="/free-physiotherapy-career-evaluation/"
+                  href="/physiotherapy-career-evaluation/"
                   onClick={() => setMenuOpen(false)}
                   className="rounded-lg px-3 py-1.5 text-sm text-sky-300 hover:bg-white/5"
                 >
@@ -425,7 +425,7 @@ export function Header({
               className="btn-gold mt-3 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
-              <span>Book Free Evaluation</span>
+              <span>Book Evaluation</span>
             </button>
           </nav>
         </div>

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s | PhysioSphere",
   },
   description:
-    "Prepare for DHA, DOH, MOH, NPTE, CPTE and APC pathways with PhysioSphere. Get HCPC, CORU and Germany registration guidance. Book a free evaluation.",
+    "Prepare for DHA, DOH, MOH, NPTE, CPTE and APC pathways with PhysioSphere. Get HCPC, CORU and Germany registration guidance. Book a profile evaluation.",
   alternates: {
     canonical: `${SITE_URL}/`,
   },

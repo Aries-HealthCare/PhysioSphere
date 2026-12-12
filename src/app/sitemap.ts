@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }> = [
     { path: "/", changeFrequency: "weekly", priority: 1.0 },
     { path: "/pathways/", changeFrequency: "weekly", priority: 0.95 },
-    { path: "/free-physiotherapy-career-evaluation/", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/physiotherapy-career-evaluation/", changeFrequency: "weekly", priority: 0.9 },
     { path: "/country-comparison/", changeFrequency: "weekly", priority: 0.9 },
     { path: "/mock-tests/", changeFrequency: "weekly", priority: 0.9 },
     { path: "/online-physiotherapy-exam-coaching-india/", changeFrequency: "weekly", priority: 0.9 },

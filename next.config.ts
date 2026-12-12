@@ -11,6 +11,20 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   ...(basePath ? { basePath, assetPrefix: basePath } : {}),
+  async redirects() {
+    return [
+      {
+        source: "/free-physiotherapy-career-evaluation",
+        destination: "/physiotherapy-career-evaluation/",
+        permanent: true,
+      },
+      {
+        source: "/free-physiotherapy-career-evaluation/",
+        destination: "/physiotherapy-career-evaluation/",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

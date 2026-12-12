@@ -524,7 +524,7 @@ function AllStudentsContent() {
                       <div>
                         <StatusBadge
                           status={s.isPaid ? "paid" : "unpaid"}
-                          customLabel={s.isPaid ? "Paid Customer" : "Free / Lead"}
+                          customLabel={s.isPaid ? "Paid Customer" : "Unpaid / Lead"}
                         />
                       </div>
                       <div className="text-[11px] text-slate-400">{s.readinessClassification}</div>

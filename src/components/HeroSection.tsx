@@ -202,7 +202,7 @@ export function HeroSection({
             {/* Subtle Crawlable SEO Tool Links */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-300 lg:justify-start">
               <Link
-                href="/free-physiotherapy-career-evaluation/"
+                href="/physiotherapy-career-evaluation/"
                 className="font-medium text-[#FFE5A0] underline-offset-4 hover:underline"
               >
                 Check Eligibility →

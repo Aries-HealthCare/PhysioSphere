@@ -147,10 +147,10 @@ export default function PhysiotherapyLicensingAbroadPage() {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <Link
-            href="/free-physiotherapy-career-evaluation/"
+            href="/physiotherapy-career-evaluation/"
             className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white hover:border-[#E2B765]"
           >
-            <span>Book Free Profile Evaluation</span>
+            <span>Book Profile Evaluation</span>
           </Link>
         </div>
       </section>

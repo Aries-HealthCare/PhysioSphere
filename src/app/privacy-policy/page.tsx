@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
 
         <h2 className="font-serif text-xl font-bold text-white">1. Information You Provide</h2>
         <p>
-          When you request a free profile evaluation or contact PhysioSphere, you voluntarily share
+          When you request a profile evaluation or contact PhysioSphere, you voluntarily share
           details such as your name, mobile/WhatsApp number, email address, city/state, academic
           qualification (BPT/MPT), preferred international licensing pathway, and preferred
           consultation slot.

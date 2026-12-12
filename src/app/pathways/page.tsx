@@ -63,7 +63,7 @@ export default function PathwaysHubPage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                href="/free-physiotherapy-career-evaluation/"
+                href="/physiotherapy-career-evaluation/"
                 className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
               >
                 <Calendar className="h-4 w-4" aria-hidden="true" />
@@ -81,7 +81,7 @@ export default function PathwaysHubPage() {
                 className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:border-[#E2B765]"
               >
                 <GraduationCap className="h-4 w-4 text-[#FFE5A0]" aria-hidden="true" />
-                <span>Try Free Mock Test</span>
+                <span>Explore Mock Tests</span>
               </Link>
             </div>
           </div>

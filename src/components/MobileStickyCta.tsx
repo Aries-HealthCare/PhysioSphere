@@ -13,11 +13,11 @@ interface MobileStickyCtaProps {
 
 /**
  * Responsive mobile sticky action bar (< md) with pathway-aware WhatsApp
- * and Free Evaluation actions. Keeps desktop floating WhatsApp pill unobstructed.
+ * and Evaluation actions. Keeps desktop floating WhatsApp pill unobstructed.
  */
 export function MobileStickyCta({
   pathwayLabel,
-  evaluationHref = "/free-physiotherapy-career-evaluation/",
+  evaluationHref = "/physiotherapy-career-evaluation/",
 }: MobileStickyCtaProps) {
   const whatsappUrl = pathwayLabel
     ? buildPathwayWhatsAppUrl(pathwayLabel)
@@ -58,7 +58,7 @@ export function MobileStickyCta({
           className="btn-gold inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold"
         >
           <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Free Evaluation</span>
+          <span>Book Evaluation</span>
         </Link>
       </div>
     </div>

@@ -121,14 +121,14 @@ export default function FaqPage() {
               Have a Specific Question About Your Syllabus or Eligibility?
             </h2>
             <p className="mt-1 text-sm text-slate-300">
-              Use our free eligibility checker or book a 1-on-1 profile evaluation.
+              Use our eligibility checker or book a 1-on-1 profile evaluation.
             </p>
           </div>
           <Link
-            href="/free-physiotherapy-career-evaluation/"
+            href="/physiotherapy-career-evaluation/"
             className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
           >
-            <span>Book Free Evaluation</span>
+            <span>Book Evaluation</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

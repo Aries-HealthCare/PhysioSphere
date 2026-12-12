@@ -127,7 +127,7 @@ export function WhyChooseSection({ onBookCounseling }: WhyChooseSectionProps) {
               className="btn-gold inline-flex cursor-pointer items-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-bold sm:text-base"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
-              <span>Book a Free Counseling Session</span>
+              <span>Book a Counseling Session</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           }

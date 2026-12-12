@@ -45,7 +45,7 @@ describe("SEO Canonicalization, Sitemap, Robots & Structured Data", () => {
     for (const p of ALL_PATHWAY_DETAILS) {
       expect(urls.has(canonicalUrl(p.slug))).toBe(true);
     }
-    expect(urls.has("https://www.physiosphere.in/free-physiotherapy-career-evaluation/")).toBe(true);
+    expect(urls.has("https://www.physiosphere.in/physiotherapy-career-evaluation/")).toBe(true);
     expect(urls.has("https://www.physiosphere.in/country-comparison/")).toBe(true);
     expect(urls.has("https://www.physiosphere.in/online-physiotherapy-exam-coaching-india/")).toBe(true);
   });

@@ -125,10 +125,10 @@ export default function BooksPage() {
             </p>
           </div>
           <Link
-            href="/free-physiotherapy-career-evaluation/"
+            href="/physiotherapy-career-evaluation/"
             className="btn-gold mt-4 inline-flex shrink-0 items-center rounded-xl px-5 py-3 text-sm font-semibold sm:mt-0"
           >
-            Book Free Study Plan Call
+            Book Study Plan Call
           </Link>
         </div>
       </section>

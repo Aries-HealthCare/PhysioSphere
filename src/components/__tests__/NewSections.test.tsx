@@ -15,7 +15,7 @@ describe("New cinematic sections & interactive features", () => {
     expect(screen.getByText(/Ethical & Transparent Guidance/i)).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Book a Free Counseling Session/i })
+      screen.getByRole("button", { name: /Book a Counseling Session/i })
     );
     expect(onBook).toHaveBeenCalledTimes(1);
   });

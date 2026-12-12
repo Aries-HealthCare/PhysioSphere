@@ -411,7 +411,7 @@ function AdminExamsContent() {
                 <p className="font-medium text-white">{ex.title}</p>
                 <p className="text-[11px] text-slate-400">
                   Category: {ex.examCategory} · Layout: {ex.layoutProfile} ·{" "}
-                  {ex.isFreeDiagnostic ? "Free Diagnostic" : ex.mode}
+                  {ex.isFreeDiagnostic ? "Diagnostic" : ex.mode}
                 </p>
               </div>
             ))}

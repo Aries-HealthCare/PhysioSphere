@@ -6,7 +6,6 @@ import {
   Briefcase,
   CheckCircle2,
   CreditCard,
-  Gift,
   Package,
   PackagePlus,
   Receipt,
@@ -88,26 +87,6 @@ function PackagesContent() {
     void loadData();
   }, []);
 
-  const handleClaimDiagnostic = async (packageCode: string) => {
-    setFeedback(null);
-    setError(null);
-    setCreatedOrder(null);
-    try {
-      const res = await apiClient.post<{ alreadyActive: boolean }>(
-        "/entitlements/claim-diagnostic",
-        { packageCode }
-      );
-      setFeedback(
-        res.alreadyActive
-          ? `Diagnostic '${packageCode}' is already active in your Examination Centre.`
-          : `Diagnostic '${packageCode}' activated! Open Examination Centre to begin.`
-      );
-      window.dispatchEvent(new Event("ps:personalisation-updated"));
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Could not activate diagnostic.");
-    }
-  };
-
   const handleCreateOrder = async (itemType: "package" | "service", code: string) => {
     setFeedback(null);
     setError(null);
@@ -133,8 +112,8 @@ function PackagesContent() {
       ? `₹${(minor / 100).toLocaleString("en-IN")}`
       : `$${(minor / 100).toFixed(2)}`;
 
-  const visiblePackages = packages.filter((p) =>
-    examFilter === "ALL" ? true : (p.examCategory || "MULTI") === examFilter
+  const visiblePackages = packages.filter(
+    (p) => !p.isFreeDiagnostic && (examFilter === "ALL" ? true : (p.examCategory || "MULTI") === examFilter)
   );
 
   return (
@@ -147,7 +126,7 @@ function PackagesContent() {
             <span>Flexible 3-Model Marketplace</span>
           </p>
           <h1 className="mt-1 font-serif text-2xl font-semibold text-white">
-            Services, Predefined Bundles &amp; Diagnostics
+            Services &amp; Predefined Bundles
           </h1>
           <p className="mt-1 text-xs text-slate-300">
             Buy standalone individual services, curated predefined bundles, or design your own custom bundle.
@@ -198,7 +177,7 @@ function PackagesContent() {
                 : "border border-white/15 bg-white/5 text-slate-300"
             }`}
           >
-            Predefined Packages &amp; Diagnostics ({packages.length})
+            Predefined Packages ({visiblePackages.length})
           </button>
           <button
             type="button"
@@ -280,9 +259,7 @@ function PackagesContent() {
                       {pkg.name}
                     </h2>
                     <p className="mt-2 font-mono text-2xl font-bold text-[#FFE5A0]">
-                      {pkg.isFreeDiagnostic
-                        ? "FREE"
-                        : priceObj
+                      {priceObj
                         ? formatMoney(priceObj.amountMinorUnits, priceObj.currency)
                         : "—"}
                     </p>
@@ -297,25 +274,14 @@ function PackagesContent() {
                   </div>
 
                   <div className="mt-5 border-t border-white/10 pt-4">
-                    {pkg.isFreeDiagnostic ? (
-                      <button
-                        type="button"
-                        onClick={() => void handleClaimDiagnostic(pkg.code)}
-                        className="btn-cerulean inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
-                      >
-                        <Gift className="h-4 w-4" />
-                        <span>Activate Free Diagnostic</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => void handleCreateOrder("package", pkg.code)}
-                        className="btn-gold inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
-                      >
-                        <CreditCard className="h-4 w-4" />
-                        <span>Purchase Bundle</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleCreateOrder("package", pkg.code)}
+                      className="btn-gold inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+                    >
+                      <CreditCard className="h-4 w-4" />
+                      <span>Purchase Bundle</span>
+                    </button>
                   </div>
                 </div>
               );
@@ -407,7 +373,7 @@ export default function StudentPackagesPage() {
     <ProtectedRoute requiredAccountType="student">
       <StudentPortalLayout
         title="Services & Packages"
-        subtitle="Individual services, predefined licensing & mock bundles, free diagnostics, and custom packs"
+        subtitle="Individual services, predefined licensing & mock bundles, and custom packs"
       >
         <PackagesContent />
       </StudentPortalLayout>

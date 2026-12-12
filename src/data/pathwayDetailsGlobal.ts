@@ -261,7 +261,7 @@ export const GLOBAL_PATHWAY_DETAILS: Record<string, PathwayDetail> = {
       "Study directly against the official CPTE Blueprint and the Competency Profile for Physiotherapists in Canada.",
       "Train simultaneously for Written vignette MCQs AND timed verbal articulation for the Oral clinical section.",
       "Practice Canadian client-centered communication, safety-first red flag escalation, and concise clinical justification.",
-      "Use CAPR's official free demo tutorial early so software navigation never slows you down on exam day.",
+      "Use CAPR's official demo tutorial early so software navigation never slows you down on exam day.",
     ],
     commonMistakes: [
       "Preparing solely with outdated legacy PCE materials without practicing the new CPTE Oral clinical reasoning structure.",
@@ -586,7 +586,7 @@ export const GLOBAL_PATHWAY_DETAILS: Record<string, PathwayDetail> = {
       "Led directly by Dr. Khyati M. Shah—a UK-trained physiotherapist (MSc Neurorehabilitation, Oxford Brookes University, UK) who founded PhysioSphere in 2012 specifically around HCPC and UK placement guidance.",
       "1-to-1 audit of your BPT/MPT syllabus, Course Information details, and clinical experience documentation.",
       "Clear roadmap covering HCPC dossier structuring, referee preparation, and UK NHS/private career readiness.",
-      "Independent guidance—we never guarantee HCPC approval (which rests solely with HCPC assessors) and focus on honest, error-free preparation.",
+      "Independent guidance—we never guarantee HCPC approval (which rests solely with HCPC assessors) and focus on honest, thorough preparation.",
     ],
     recommendedBookIds: ["licensure-essentials", "question-bank-licensure"],
     officialLinks: [

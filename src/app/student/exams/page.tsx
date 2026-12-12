@@ -56,7 +56,7 @@ interface ResultSummary {
   scoredAt: string;
 }
 
-type ExamTab = "explore" | "diagnostics" | "purchased" | "history";
+type ExamTab = "explore" | "purchased" | "history";
 
 function ExamsCentreContent() {
   const router = useRouter();
@@ -65,7 +65,7 @@ function ExamsCentreContent() {
 
   const initialTab = (searchParams.get("tab") as ExamTab) || "explore";
   const [tab, setTab] = useState<ExamTab>(
-    ["explore", "diagnostics", "purchased", "history"].includes(initialTab)
+    ["explore", "purchased", "history"].includes(initialTab)
       ? initialTab
       : "explore"
   );
@@ -79,7 +79,7 @@ function ExamsCentreContent() {
 
   useEffect(() => {
     const qTab = searchParams.get("tab") as ExamTab | null;
-    if (qTab && ["explore", "diagnostics", "purchased", "history"].includes(qTab)) {
+    if (qTab && ["explore", "purchased", "history"].includes(qTab)) {
       setTab(qTab);
     }
   }, [searchParams]);
@@ -182,7 +182,6 @@ function ExamsCentreContent() {
       <div className="flex flex-wrap gap-2">
         {[
           { key: "explore", label: "Explore All 6 Examinations" },
-          { key: "diagnostics", label: "Free Diagnostic Tests" },
           { key: "purchased", label: "My Purchased Mock Credits" },
           { key: "history", label: `Examination History (${results.length})` },
         ].map((item) => (
@@ -220,12 +219,9 @@ function ExamsCentreContent() {
             </div>
           ) : (
             filteredProfiles.map((prof) => {
-              const catExams = exams.filter((e) => {
-                if (e.examCategory !== prof.examCategory) return false;
-                if (tab === "diagnostics") return e.isFreeDiagnostic;
-                if (tab === "purchased") return !e.isFreeDiagnostic;
-                return true;
-              });
+              const catExams = exams.filter(
+                (e) => e.examCategory === prof.examCategory && !e.isFreeDiagnostic
+              );
               const credits = creditsByCategory(prof.examCategory);
               const expiry = expiryByCategory(prof.examCategory);
 
@@ -274,7 +270,7 @@ function ExamsCentreContent() {
                               <p className="font-semibold text-white">{ex.title}</p>
                               <p className="text-[11px] text-slate-400">
                                 {ex.totalQuestions} Qs · {Math.round(ex.totalDurationSeconds / 60)}{" "}
-                                mins · {ex.isFreeDiagnostic ? "Free Diagnostic" : "Paid Mock"}
+                                mins · Paid Mock
                               </p>
                             </div>
                             <button
@@ -359,9 +355,7 @@ function ExamsCentreContent() {
               </p>
               <p>
                 <strong className="text-white">Attempt Rule:</strong>{" "}
-                {confirmExam.isFreeDiagnostic
-                  ? "Free Diagnostic Practice Simulation (no paid credits consumed)."
-                  : "Starting this paid examination consumes 1 active credit. Refreshing or reconnecting resumes the active server timer."}
+                Starting this paid examination consumes 1 active credit. Refreshing or reconnecting resumes the active server timer.
               </p>
             </div>
 
@@ -395,7 +389,7 @@ export default function StudentExamsPage() {
     <ProtectedRoute requiredAccountType="student">
       <StudentPortalLayout
         title="Examination Centre"
-        subtitle="6 authentic licensure mock simulation environments, free diagnostics, and test history"
+        subtitle="6 authentic licensure mock simulation environments and test history"
       >
         <Suspense
           fallback={

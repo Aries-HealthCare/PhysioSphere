@@ -178,16 +178,16 @@ export default async function BlogArticlePage({
             Need Personalized 1-on-1 Guidance for Your Profile?
           </h2>
           <p className="mt-2 text-sm text-slate-300">
-            Explore our dedicated pathway page or book a free profile evaluation with Dr. Khyati M.
+            Explore our dedicated pathway page or book a profile evaluation with Dr. Khyati M.
             Shah&apos;s team.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
-              href="/free-physiotherapy-career-evaluation/"
+              href="/physiotherapy-career-evaluation/"
               className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
-              <span>Book Free Evaluation</span>
+              <span>Book Evaluation</span>
             </Link>
             <Link
               href={article.relatedPathwaySlug}

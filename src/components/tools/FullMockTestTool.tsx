@@ -271,10 +271,10 @@ export function FullMockTestTool() {
             <span>Review My Score with a Mentor on WhatsApp</span>
           </a>
           <Link
-            href="/free-physiotherapy-career-evaluation/"
+            href="/physiotherapy-career-evaluation/"
             className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
           >
-            <span>Book Free Profile Evaluation</span>
+            <span>Book Profile Evaluation</span>
           </Link>
           <button
             type="button"

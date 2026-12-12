@@ -428,7 +428,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     updatedAt: LAST_REGULATORY_REVIEW_ISO,
     relatedPathwayId: "dha",
     relatedPathwaySlug: "/mock-tests/",
-    relatedPathwayLabel: "Free Mock Tests",
+    relatedPathwayLabel: "Practice Mock Tests",
     quickAnswer:
       "Effective mock test preparation is not about memorizing hundreds of unverified recall questions. Top-scoring Indian physiotherapists follow a 3-phase cycle: (1) baseline diagnostic mock to expose domain gaps, (2) concept-first study across MSK, Neuro, Cardiopulmonary, and Red Flags, and (3) timed clinical vignette blocks paired with root-cause error logging.",
     sections: [

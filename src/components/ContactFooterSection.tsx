@@ -293,7 +293,7 @@ export function ContactFooterSection({
                 <div>
                   <h3 className="font-serif text-2xl font-bold text-white">
                     Book Your{" "}
-                    <span className="text-gold-gradient">Free 1-on-1</span>{" "}
+                    <span className="text-gold-gradient">1-on-1</span>{" "}
                     Profile Evaluation
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
@@ -532,9 +532,9 @@ export function ContactFooterSection({
               <ul className="mt-3 space-y-1.5 text-xs sm:text-sm">
                 {[
                   { href: "/pathways/", label: "All 9 Pathways" },
-                  { href: "/free-physiotherapy-career-evaluation/", label: "Eligibility Checker" },
+                  { href: "/physiotherapy-career-evaluation/", label: "Eligibility Checker" },
                   { href: "/country-comparison/", label: "Country Compare" },
-                  { href: "/mock-tests/", label: "Free Mock Tests" },
+                  { href: "/mock-tests/", label: "Practice Mock Tests" },
                   { href: "/books/", label: "Published Books" },
                   { href: "/blog/", label: "Guides & Blog" },
                   { href: "/resources/", label: "Checklists" },

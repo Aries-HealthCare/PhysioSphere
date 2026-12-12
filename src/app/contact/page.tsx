@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
 
 export const metadata = buildPageMetadata({
-  title: "Contact PhysioSphere — Book Free Physiotherapy Licensure Evaluation",
+  title: "Contact PhysioSphere — Book Physiotherapy Licensure Evaluation",
   description:
     "Contact PhysioSphere via WhatsApp (+91 97699 40263), phone, email (Physiosphereinc@gmail.com), or our online consultation form for DHA, DOH, MOH, NPTE, CPTE, APC, HCPC, CORU & Germany guidance.",
   path: "/contact/",
@@ -50,7 +50,7 @@ export default function ContactPage() {
           <div className="space-y-4 lg:col-span-5">
             <a
               href={buildWhatsAppUrl(
-                "Hello PhysioSphere, I would like to book a free international physiotherapy profile evaluation."
+                "Hello PhysioSphere, I would like to book an international physiotherapy profile evaluation."
               )}
               target="_blank"
               rel="noopener noreferrer"

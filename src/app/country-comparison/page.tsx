@@ -73,7 +73,7 @@ export default function CountryComparisonPage() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              href="/free-physiotherapy-career-evaluation/"
+              href="/physiotherapy-career-evaluation/"
               className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ export default function CountryComparisonPage() {
               className="inline-flex items-center gap-2 rounded-xl border border-sky-400/45 bg-sky-500/15 px-5 py-3 text-sm font-semibold text-sky-100 hover:bg-sky-500/25"
             >
               <GraduationCap className="h-4 w-4" aria-hidden="true" />
-              <span>Try Free Mock Test</span>
+              <span>Explore Mock Tests</span>
             </Link>
           </div>
         </div>

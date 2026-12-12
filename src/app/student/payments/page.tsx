@@ -171,7 +171,7 @@ function PaymentsContent() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {entitlements.length === 0 ? (
             <div className="glass-obsidian col-span-full rounded-3xl p-8 text-center text-xs text-slate-400">
-              No active service or examination entitlements yet. Visit Services &amp; Packages to claim your free diagnostic or purchase a preparation pack.
+              No active service or examination entitlements yet. Visit Services &amp; Packages to purchase a service or preparation pack.
             </div>
           ) : (
             entitlements.map((ent) => (

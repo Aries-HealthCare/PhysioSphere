@@ -349,7 +349,7 @@ export const GULF_PATHWAY_DETAILS: Record<string, PathwayDetail> = {
     routeBadge: "MOHAP Prometric + DataFlow PSV",
     seoTitle: "MOH Physiotherapy Exam Coaching in India — MOHAP UAE License",
     seoDescription:
-      "MOH (MOHAP) physiotherapy exam coaching in India for Sharjah, Ajman, RAK, Fujairah & UAQ. Verified eligibility, DataFlow PSV, Prometric exam prep & free evaluation.",
+      "MOH (MOHAP) physiotherapy exam coaching in India for Sharjah, Ajman, RAK, Fujairah & UAQ. Verified eligibility, DataFlow PSV, Prometric exam prep & profile evaluation.",
     keywords: [
       "MOH physiotherapy exam coaching",
       "MOHAP physiotherapy license",

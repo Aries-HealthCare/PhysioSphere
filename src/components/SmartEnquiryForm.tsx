@@ -52,7 +52,7 @@ const EXPERIENCE_BANDS = [
 export function SmartEnquiryForm({
   defaultPathwayId = "dha",
   sourcePage = "/",
-  heading = "Book Your Free International Profile Evaluation",
+  heading = "Book Your International Profile Evaluation",
   subheading = "Share your qualification and preferred country pathway. Get honest guidance on eligibility, exam vs. registration timelines, and preparation strategy.",
 }: SmartEnquiryFormProps) {
   const [fullName, setFullName] = useState("");
@@ -111,7 +111,7 @@ export function SmartEnquiryForm({
 
   const waHref = buildWhatsAppUrl(formattedMessage);
   const emailHref = buildMailtoUrl(
-    `Free Evaluation Request — ${selectedPathway.code} (${fullName || "Physiotherapist"})`,
+    `Profile Evaluation Request — ${selectedPathway.code} (${fullName || "Physiotherapist"})`,
     `${formattedMessage}\n\nPhone: ${phone}\nEmail: ${email}`
   );
 
@@ -545,7 +545,7 @@ export function SmartEnquiryForm({
                 <span>Submitting Evaluation Request…</span>
               </>
             ) : (
-              <span>Request Free Profile Evaluation</span>
+              <span>Request Profile Evaluation</span>
             )}
           </button>
 

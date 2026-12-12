@@ -96,7 +96,7 @@ export default function PanIndiaOnlineCoachingPage() {
               href="#pan-india-form"
               className="btn-gold inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold"
             >
-              <span>Book Free Online Evaluation</span>
+              <span>Book Online Evaluation</span>
             </a>
             <a
               href={buildWhatsAppUrl(

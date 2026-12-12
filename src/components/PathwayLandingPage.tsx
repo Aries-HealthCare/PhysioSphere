@@ -113,7 +113,7 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
                   className="btn-gold inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold"
                 >
                   <Calendar className="h-4 w-4" aria-hidden="true" />
-                  <span>Book Free {pathway.code} Evaluation</span>
+                  <span>Book {pathway.code} Evaluation</span>
                 </a>
                 <a
                   href={waHref}
@@ -129,7 +129,7 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
                   className="inline-flex items-center gap-2 rounded-xl border border-sky-400/45 bg-sky-500/15 px-5 py-3.5 text-sm font-semibold text-sky-100 transition-colors hover:bg-sky-500/25"
                 >
                   <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                  <span>Try Free Mock Test</span>
+                  <span>Explore Mock Tests</span>
                 </Link>
               </div>
             </div>
@@ -489,7 +489,7 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
                   className="inline-flex items-center gap-2 rounded-xl border border-sky-400/50 bg-sky-500/15 px-4 py-2.5 text-sm font-semibold text-sky-100 hover:bg-sky-500/25"
                 >
                   <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                  <span>Practice Free Clinical Mock Test</span>
+                  <span>Practice Clinical Mock Test</span>
                 </Link>
                 <Link
                   href="/country-comparison/"
@@ -601,7 +601,7 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
           <SmartEnquiryForm
             defaultPathwayId={pathway.id}
             sourcePage={pathway.slug}
-            heading={`Book Your Free ${pathway.code} (${pathway.country}) Profile Evaluation`}
+            heading={`Book Your ${pathway.code} (${pathway.country}) Profile Evaluation`}
             subheading={`Speak with Dr. Khyati M. Shah's team to review your BPT/MPT credentials, timeline, and personalized ${pathway.code} preparation plan across India.`}
           />
         </div>

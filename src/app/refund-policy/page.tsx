@@ -36,11 +36,12 @@ export default function RefundPolicyPage() {
           </h1>
         </header>
 
-        <h2 className="font-serif text-xl font-bold text-white">1. Free Initial Evaluation</h2>
+        <h2 className="font-serif text-xl font-bold text-white">1. Career Evaluations &amp; Consultations</h2>
         <p>
-          Initial career profile evaluations and website interactive tools (Eligibility Checker,
-          Country Comparison, Documentation Checklists, and Sample Mock Tests) are provided free of
-          charge with no obligation to enroll.
+          All 1-to-1 career profile evaluations, country selection consultations, coaching
+          programmes, mock examinations, and documentation services are paid services subject to the
+          published fee displayed prior to checkout. Fees paid for completed evaluation consultations
+          are non-refundable once the session or written evaluation has been delivered.
         </p>
 
         <h2 className="font-serif text-xl font-bold text-white">2. Paid Coaching &amp; Mentorship Programs</h2>

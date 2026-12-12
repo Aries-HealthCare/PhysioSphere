@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
 
 export const metadata = buildPageMetadata({
-  title: "Free International Physiotherapy Mock Tests (DHA, DOH, NPTE, CPTE, APC)",
+  title: "International Physiotherapy Mock Tests (DHA, DOH, NPTE, CPTE, APC)",
   description:
     "Practice original clinical vignette physiotherapy mock tests with timer, question navigator, instant explanations, and domain score breakdown for DHA, DOH, MOH, NPTE, CPTE & APC.",
   path: "/mock-tests/",
@@ -25,11 +25,11 @@ export const metadata = buildPageMetadata({
 export default function MockTestsPage() {
   const breadcrumbs = [
     { name: "Home", path: "/" },
-    { name: "Free Mock Tests", path: "/mock-tests/" },
+    { name: "Mock Tests", path: "/mock-tests/" },
   ];
 
   const jsonLd = buildGenericPageGraph({
-    name: "Free International Physiotherapy Mock Tests",
+    name: "International Physiotherapy Mock Tests",
     description:
       "Timed 10-question original clinical reasoning mock test for Indian physiotherapists preparing for DHA, DOH, MOH, NPTE, CPTE, and APC exams.",
     path: "/mock-tests/",
@@ -46,7 +46,7 @@ export default function MockTestsPage() {
             Interactive Clinical Assessment Lab
           </p>
           <h1 className="mt-3 font-serif text-3xl font-bold text-white sm:text-5xl">
-            Free Physiotherapy Licensure Practice Mock Tests
+            Physiotherapy Licensure Practice Mock Tests
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">
             Benchmark your clinical reasoning across Musculoskeletal, Neurology, Cardiopulmonary,

@@ -145,7 +145,7 @@ export function PageShell({
               </h2>
               <ul className="mt-3.5 space-y-2 text-sm text-slate-300">
                 <li>
-                  <Link href="/free-physiotherapy-career-evaluation/" className="hover:text-[#FFE5A0]">
+                  <Link href="/physiotherapy-career-evaluation/" className="hover:text-[#FFE5A0]">
                     Eligibility Checker
                   </Link>
                 </li>
@@ -156,7 +156,7 @@ export function PageShell({
                 </li>
                 <li>
                   <Link href="/mock-tests/" className="hover:text-[#FFE5A0]">
-                    Free Mock Tests
+                    Practice Mock Tests
                   </Link>
                 </li>
                 <li>
