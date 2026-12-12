@@ -26,20 +26,34 @@ interface RoleRecord {
   permissions: string[];
 }
 
+interface EmployeeProfileSummary {
+  fullName: string;
+  department: string;
+  designation: string;
+  assignedCountryCodes: string[];
+  isActive: boolean;
+}
+
 interface UserRecord {
   _id: string;
   email: string;
   accountType: string;
   roleKeys: string[];
   emailVerified: boolean;
+  mfaEnabled?: boolean;
   status: string;
+  employeeProfile?: EmployeeProfileSummary | null;
+  activeSessionCount?: number;
 }
 
 interface AuditRecord {
   _id: string;
+  actorUserId?: string | null;
+  actorAccountType?: string;
   action: string;
   resourceType: string;
   resourceId: string | null;
+  metadata?: Record<string, unknown>;
   createdAt: string;
 }
 
@@ -101,13 +115,26 @@ const PUBLIC_CMS_PAGES = [
   ["/mock-tests/", "Mock Tests Catalogue"],
 ] as const;
 
+const CORE_ROLE_KEYS = [
+  "super_admin",
+  "counselor",
+  "teacher",
+  "accountant",
+  "content_manager",
+] as const;
+
 function GovernanceContent() {
   const searchParams = useSearchParams();
   const [tab, setTab] = useState<string>(searchParams.get("tab") || "roles");
   const [roles, setRoles] = useState<RoleRecord[]>([]);
+  const [primaryRoleKeys, setPrimaryRoleKeys] = useState<string[]>([...CORE_ROLE_KEYS]);
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [logs, setLogs] = useState<AuditRecord[]>([]);
   const [health, setHealth] = useState<SystemHealthPayload | null>(null);
+
+  const [accountTypeFilter, setAccountTypeFilter] = useState<"all" | "admin" | "student">("all");
+  const [roleFilter, setRoleFilter] = useState<string>("");
+  const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
 
   const [auditActionFilter, setAuditActionFilter] = useState("");
   const [auditResourceFilter, setAuditResourceFilter] = useState("");
@@ -116,9 +143,9 @@ function GovernanceContent() {
   const [adminEmail, setAdminEmail] = useState("");
   const [adminFullName, setAdminFullName] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
-  const [adminDepartment, setAdminDepartment] = useState("Operations");
-  const [adminDesignation, setAdminDesignation] = useState("Operations Administrator");
-  const [adminRoleKey, setAdminRoleKey] = useState("operations_admin");
+  const [adminDepartment, setAdminDepartment] = useState("Admissions & Counselling");
+  const [adminDesignation, setAdminDesignation] = useState("Admissions Counselor");
+  const [adminRoleKey, setAdminRoleKey] = useState("counselor");
 
   const [msg, setMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
@@ -129,21 +156,39 @@ function GovernanceContent() {
   }, [searchParams]);
 
   const loadData = useCallback(async () => {
+    const userParams = new URLSearchParams({ limit: "60" });
+    if (accountTypeFilter !== "all") userParams.set("accountType", accountTypeFilter);
+    if (roleFilter) userParams.set("roleKey", roleFilter);
+
     const auditParams = new URLSearchParams({ limit: "50" });
     if (auditActionFilter.trim()) auditParams.set("action", auditActionFilter.trim());
     if (auditResourceFilter.trim()) auditParams.set("resourceType", auditResourceFilter.trim());
 
     const [rRes, uRes, aRes, hRes] = await Promise.allSettled([
-      apiClient.get<{ roles: RoleRecord[] }>("/admin/roles"),
-      apiClient.get<{ users: UserRecord[] }>("/admin/users?limit=40"),
+      apiClient.get<{ roles: RoleRecord[]; primaryRoleKeys?: string[] }>("/admin/roles"),
+      apiClient.get<{ users: UserRecord[] }>(`/admin/users?${userParams.toString()}`),
       apiClient.get<{ logs: AuditRecord[] }>(`/admin/audit-logs?${auditParams.toString()}`),
       apiClient.get<SystemHealthPayload>("/admin/system-health"),
     ]);
-    if (rRes.status === "fulfilled") setRoles(rRes.value.roles);
-    if (uRes.status === "fulfilled") setUsers(uRes.value.users);
+    if (rRes.status === "fulfilled") {
+      setRoles(rRes.value.roles);
+      if (rRes.value.primaryRoleKeys?.length) {
+        setPrimaryRoleKeys(rRes.value.primaryRoleKeys);
+      }
+    }
+    if (uRes.status === "fulfilled") {
+      setUsers(uRes.value.users);
+      setRoleDrafts(
+        Object.fromEntries(
+          uRes.value.users
+            .filter((u) => u.accountType === "admin" && u.roleKeys.length > 0)
+            .map((u) => [u._id, u.roleKeys[0]])
+        )
+      );
+    }
     if (aRes.status === "fulfilled") setLogs(aRes.value.logs);
     if (hRes.status === "fulfilled") setHealth(hRes.value);
-  }, [auditActionFilter, auditResourceFilter]);
+  }, [accountTypeFilter, roleFilter, auditActionFilter, auditResourceFilter]);
 
   useEffect(() => {
     void loadData();
@@ -163,6 +208,44 @@ function GovernanceContent() {
     } catch (err) {
       setErrMsg(
         err instanceof ApiClientError ? err.message : "Failed to update user status."
+      );
+    }
+  };
+
+  const handleUpdateUserRole = async (u: UserRecord) => {
+    const nextRoleKey = roleDrafts[u._id];
+    if (!nextRoleKey || (u.roleKeys.length === 1 && u.roleKeys[0] === nextRoleKey)) {
+      return;
+    }
+    setMsg(null);
+    setErrMsg(null);
+    try {
+      await apiClient.patch(`/admin/users/${u._id}/roles`, {
+        roleKeys: [nextRoleKey],
+        reason: `Updated employee role to ${nextRoleKey} from Admin Governance Console`,
+      });
+      setMsg(`Updated ${u.email} role to ${nextRoleKey} and recorded audit event.`);
+      await loadData();
+    } catch (err) {
+      setErrMsg(
+        err instanceof ApiClientError ? err.message : "Failed to update employee role."
+      );
+    }
+  };
+
+  const handleRevokeSessions = async (u: UserRecord) => {
+    setMsg(null);
+    setErrMsg(null);
+    try {
+      const res = await apiClient.post<{ revokedCount: number }>(
+        `/admin/users/${u._id}/revoke-sessions`,
+        { reason: "Manual session revocation from Admin Governance Console" }
+      );
+      setMsg(`Revoked ${res.revokedCount} active session(s) for ${u.email}.`);
+      await loadData();
+    } catch (err) {
+      setErrMsg(
+        err instanceof ApiClientError ? err.message : "Failed to revoke sessions."
       );
     }
   };
@@ -191,6 +274,10 @@ function GovernanceContent() {
       );
     }
   };
+
+  const primaryRoles = roles.filter((r) => primaryRoleKeys.includes(r.key));
+  const extendedRoles = roles.filter((r) => !primaryRoleKeys.includes(r.key));
+  const sortedRoles = [...primaryRoles, ...extendedRoles];
 
   return (
     <div className="space-y-6 text-xs">
@@ -229,28 +316,66 @@ function GovernanceContent() {
       )}
 
       {tab === "roles" && (
-        <div className="glass-obsidian rounded-3xl p-6 space-y-4">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-            <Lock className="h-5 w-5 text-[#D4AF37]" />
-            <span>Enterprise {roles.length}-Role RBAC Matrix</span>
-          </h2>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {roles.map((r) => (
-              <div
-                key={r.key}
-                className="rounded-2xl border border-white/10 bg-[#050E1D] p-4 space-y-1.5"
-              >
-                <div className="flex items-center justify-between">
-                  <strong className="text-sm text-white">{r.name}</strong>
-                  <code className="text-[#38BDF8]">{r.key}</code>
+        <div className="space-y-6">
+          <div className="glass-obsidian rounded-3xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                <Lock className="h-5 w-5 text-[#D4AF37]" />
+                <span>Core Employee Access Roles ({primaryRoles.length}) — Least Privilege</span>
+              </h2>
+              <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-semibold text-[#FFE5A0]">
+                MFA Mandatory · Audited
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {primaryRoles.map((r) => (
+                <div
+                  key={r.key}
+                  className="rounded-2xl border border-[#D4AF37]/30 bg-[#050E1D] p-4 space-y-2"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <strong className="text-sm text-white">{r.name}</strong>
+                      <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FFE5A0]">
+                        Core Role
+                      </span>
+                    </div>
+                    <code className="text-[#38BDF8]">{r.key}</code>
+                  </div>
+                  <p className="text-slate-300">{r.description}</p>
+                  <p className="text-[11px] text-slate-400">
+                    Permissions ({r.permissions.length}): {r.permissions.join(", ")}
+                  </p>
                 </div>
-                <p className="text-slate-300">{r.description}</p>
-                <p className="text-[11px] text-slate-400">
-                  Permissions: {r.permissions.join(", ")}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
+
+          {extendedRoles.length > 0 && (
+            <div className="glass-obsidian rounded-3xl p-6 space-y-4">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                <Lock className="h-5 w-5 text-[#38BDF8]" />
+                <span>Specialist &amp; Sub-Scoped Roles ({extendedRoles.length})</span>
+              </h2>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {extendedRoles.map((r) => (
+                  <div
+                    key={r.key}
+                    className="rounded-2xl border border-white/10 bg-[#050E1D] p-4 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <strong className="text-sm text-white">{r.name}</strong>
+                      <code className="text-[#38BDF8]">{r.key}</code>
+                    </div>
+                    <p className="text-slate-300">{r.description}</p>
+                    <p className="text-[11px] text-slate-400">
+                      Permissions: {r.permissions.join(", ")}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -309,9 +434,10 @@ function GovernanceContent() {
               <select
                 value={adminRoleKey}
                 onChange={(e) => setAdminRoleKey(e.target.value)}
+                aria-label="Employee Role"
                 className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2"
               >
-                {roles.map((r) => (
+                {sortedRoles.map((r) => (
                   <option key={r.key} value={r.key}>
                     {r.name} ({r.key})
                   </option>
@@ -324,23 +450,100 @@ function GovernanceContent() {
           </form>
 
           <div className="glass-obsidian rounded-3xl p-6 space-y-3">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-              <Users className="h-5 w-5 text-[#38BDF8]" />
-              <span>Account &amp; Suspension Management ({users.length})</span>
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                <Users className="h-5 w-5 text-[#38BDF8]" />
+                <span>Employee &amp; Account Access Directory ({users.length})</span>
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                <select
+                  aria-label="Filter account type"
+                  value={accountTypeFilter}
+                  onChange={(e) =>
+                    setAccountTypeFilter(e.target.value as "all" | "admin" | "student")
+                  }
+                  className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-1.5"
+                >
+                  <option value="all">All Accounts</option>
+                  <option value="admin">Employees / Admins</option>
+                  <option value="student">Students</option>
+                </select>
+                <select
+                  aria-label="Filter by role"
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-1.5"
+                >
+                  <option value="">All Roles</option>
+                  {sortedRoles.map((r) => (
+                    <option key={r.key} value={r.key}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
             {users.map((u) => (
               <div
                 key={u._id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#050E1D] px-4 py-2.5"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#050E1D] px-4 py-3"
               >
-                <div>
-                  <strong className="text-white">{u.email}</strong>
-                  <span className="ml-2 text-slate-400">
+                <div className="space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <strong className="text-white">
+                      {u.employeeProfile?.fullName || u.email}
+                    </strong>
+                    <span className="text-slate-400">{u.email}</span>
+                    {u.accountType === "admin" && (
+                      <span className="rounded-md border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2 py-0.5 text-[10px] text-[#38BDF8]">
+                        MFA: {u.mfaEnabled ? "Enabled" : "Setup Required"}
+                      </span>
+                    )}
+                    <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-slate-300">
+                      Sessions: {u.activeSessionCount ?? 0}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400">
+                    {u.employeeProfile
+                      ? `${u.employeeProfile.department} · ${u.employeeProfile.designation} · `
+                      : ""}
                     {u.accountType} · {u.roleKeys.join(", ") || "student"}
-                  </span>
+                  </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={u.status} />
+                  {u.accountType === "admin" && (
+                    <>
+                      <select
+                        aria-label={`Assign role for ${u.email}`}
+                        value={roleDrafts[u._id] ?? u.roleKeys[0] ?? "counselor"}
+                        onChange={(e) =>
+                          setRoleDrafts((prev) => ({ ...prev, [u._id]: e.target.value }))
+                        }
+                        className="rounded-lg border border-white/15 bg-[#071426] px-2.5 py-1 text-[11px] text-white"
+                      >
+                        {sortedRoles.map((r) => (
+                          <option key={r.key} value={r.key}>
+                            {r.name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => void handleUpdateUserRole(u)}
+                        className="rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-1 text-[11px] font-semibold text-[#FFE5A0] hover:bg-[#D4AF37]/20"
+                      >
+                        Save Role
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleRevokeSessions(u)}
+                    className="rounded-lg border border-amber-500/35 px-2.5 py-1 text-[11px] text-amber-200 hover:bg-amber-500/15"
+                  >
+                    Revoke Sessions
+                  </button>
                   <button
                     type="button"
                     onClick={() => void handleToggleStatus(u)}
@@ -360,21 +563,51 @@ function GovernanceContent() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-base font-semibold text-white">
               <Activity className="h-5 w-5 text-[#38BDF8]" />
-              <span>Security, Financial &amp; Administrative Audit Logs ({logs.length})</span>
+              <span>Security, RBAC &amp; Administrative Audit Logs ({logs.length})</span>
             </h2>
             <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuditActionFilter("");
+                  setAuditResourceFilter("");
+                }}
+                className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] text-slate-200 hover:bg-white/10"
+              >
+                All Events
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuditActionFilter("RBAC_ACCESS_DENIED");
+                  setAuditResourceFilter("");
+                }}
+                className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-[11px] text-rose-200 hover:bg-rose-500/20"
+              >
+                RBAC Denials
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuditActionFilter("USER_ROLES_UPDATED");
+                  setAuditResourceFilter("");
+                }}
+                className="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1.5 text-[11px] text-[#FFE5A0] hover:bg-[#D4AF37]/20"
+              >
+                Role Changes
+              </button>
               <input
                 type="text"
                 value={auditActionFilter}
                 onChange={(e) => setAuditActionFilter(e.target.value)}
-                placeholder="Filter action (e.g. ADMIN_STUDENT_CREATED)"
+                placeholder="Filter action (e.g. RBAC_ACCESS_DENIED)"
                 className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-1.5"
               />
               <input
                 type="text"
                 value={auditResourceFilter}
                 onChange={(e) => setAuditResourceFilter(e.target.value)}
-                placeholder="Filter resource (student, user, order)"
+                placeholder="Filter resource (rbac_guard, user, student)"
                 className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-1.5"
               />
             </div>
@@ -525,8 +758,8 @@ function GovernanceContent() {
 export default function AdminGovernancePage() {
   return (
     <AdminPortalShell
-      title="Governance, RBAC & System Health"
-      subtitle="14 Enterprise Roles, Admin Provisioning, Audit Logs & Live Service Diagnostics"
+      title="Governance, RBAC & Employee Access"
+      subtitle="5 Core Employee Roles, Specialist RBAC Matrix, Session Revocation & Security Audit Logs"
     >
       <Suspense fallback={<div className="text-xs text-slate-400">Loading governance...</div>}>
         <GovernanceContent />
