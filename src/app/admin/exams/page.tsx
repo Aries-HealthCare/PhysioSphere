@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Award, CheckCircle2, ClipboardList, FileSpreadsheet, Package, UploadCloud } from "lucide-react";
+import { Award, CheckCircle2, ClipboardList, Database, FileSpreadsheet, Package, UploadCloud } from "lucide-react";
 import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
 
@@ -45,10 +45,42 @@ interface ExamItem {
   examCode: string;
   title: string;
   examCategory: string;
+  countryCode?: string;
+  bucket?: number;
+  difficultyTier?: string;
+  validityDays?: number;
+  prices?: { currency: string; amountMinorUnits: number }[];
   layoutProfile: string;
   mode: string;
   status: string;
   isFreeDiagnostic: boolean;
+}
+
+interface ImportBatchItem {
+  batchCode: string;
+  importType: string;
+  status: string;
+  completedAt: string;
+  summary: {
+    filesProcessed: number;
+    questionsParsed: number;
+    questionsInserted: number;
+    questionsDeduplicated: number;
+    examsUpserted: number;
+    servicesUpserted: number;
+    warningCount: number;
+    errorCount: number;
+  };
+  fileLogs: {
+    fileName: string;
+    countryCode: string | null;
+    examCategory: string | null;
+    examCode: string | null;
+    questionsFound: number;
+    questionsInserted: number;
+    duplicatesSkipped: number;
+    status: string;
+  }[];
 }
 
 interface PackageAdminItem {
@@ -68,6 +100,8 @@ function AdminExamsContent() {
   const [cases, setCases] = useState<ClinicalCaseItem[]>([]);
   const [exams, setExams] = useState<ExamItem[]>([]);
   const [packages, setPackages] = useState<PackageAdminItem[]>([]);
+  const [importBatches, setImportBatches] = useState<ImportBatchItem[]>([]);
+  const [batchLoading, setBatchLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   // Moodle Migration state
@@ -87,16 +121,34 @@ function AdminExamsContent() {
   }, [searchParams]);
 
   const loadData = async () => {
-    const [qRes, cRes, eRes, pRes] = await Promise.all([
+    const [qRes, cRes, eRes, pRes, bRes] = await Promise.all([
       apiClient.get<{ questions: QuestionItem[] }>("/question-bank").catch(() => ({ questions: [] })),
       apiClient.get<{ clinicalCases: ClinicalCaseItem[] }>("/clinical-cases").catch(() => ({ clinicalCases: [] })),
-      apiClient.get<{ examinations: ExamItem[] }>("/examinations").catch(() => ({ examinations: [] })),
+      apiClient.get<{ examinations: ExamItem[] }>("/examinations?includeAll=true").catch(() => ({ examinations: [] })),
       apiClient.get<{ packages: PackageAdminItem[] }>("/packages/admin/all").catch(() => ({ packages: [] })),
+      apiClient.get<{ batches: ImportBatchItem[] }>("/imports/batches").catch(() => ({ batches: [] })),
     ]);
     setQuestions(qRes.questions);
     setCases(cRes.clinicalCases);
     setExams(eRes.examinations);
     setPackages(pRes.packages);
+    setImportBatches(bRes.batches);
+  };
+
+  const handleRunXmlBatchImport = async () => {
+    setBatchLoading(true);
+    setFeedback(null);
+    try {
+      const res = await apiClient.post<{ batch: ImportBatchItem }>("/imports/xml-batch", {});
+      setFeedback(
+        `Normalized XML Batch ${res.batch.batchCode} finished: ${res.batch.summary.filesProcessed} files, ${res.batch.summary.examsUpserted} paid exams upserted.`
+      );
+      await loadData();
+    } catch (err) {
+      setFeedback(err instanceof ApiClientError ? err.message : "XML batch import failed.");
+    } finally {
+      setBatchLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -172,6 +224,7 @@ function AdminExamsContent() {
           ["cases", `Clinical Cases (${cases.length})`],
           ["builder", `Exam Builder (${exams.length})`],
           ["packages", `Packages (${packages.length})`],
+          ["imports", `Import Validation Logs (${importBatches.length})`],
         ].map(([k, label]) => (
           <button
             key={k}
@@ -402,17 +455,32 @@ function AdminExamsContent() {
             {exams.map((ex) => (
               <div
                 key={ex._id}
-                className="rounded-xl border border-white/10 bg-[#050E1D] p-4 text-xs space-y-1"
+                className="rounded-xl border border-white/10 bg-[#050E1D] p-4 text-xs space-y-1.5"
               >
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <strong className="font-mono text-[#FFE5A0]">{ex.examCode}</strong>
-                  <span className="text-emerald-300 uppercase">{ex.status}</span>
+                  <div className="flex items-center gap-2">
+                    {ex.countryCode && (
+                      <span className="rounded bg-[#102B50] px-1.5 py-0.5 text-[10px] font-semibold text-[#38BDF8]">
+                        {ex.countryCode}
+                      </span>
+                    )}
+                    <span className="text-emerald-300 uppercase">{ex.status}</span>
+                  </div>
                 </div>
                 <p className="font-medium text-white">{ex.title}</p>
                 <p className="text-[11px] text-slate-400">
                   Category: {ex.examCategory} · Layout: {ex.layoutProfile} ·{" "}
-                  {ex.isFreeDiagnostic ? "Diagnostic" : ex.mode}
+                  {ex.difficultyTier ? `${ex.difficultyTier.toUpperCase()} · ` : ""}
+                  {ex.validityDays ?? 90}d validity
                 </p>
+                {ex.prices && ex.prices.length > 0 && (
+                  <p className="text-[11px] font-semibold text-[#FFE5A0]">
+                    {ex.prices
+                      .map((p) => `${p.currency} ${(p.amountMinorUnits / 100).toLocaleString()}`)
+                      .join(" / ")}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -452,6 +520,72 @@ function AdminExamsContent() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+      {tab === "imports" && (
+        <div className="glass-obsidian rounded-3xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                <Database className="h-5 w-5 text-[#38BDF8]" />
+                <span>Normalized Import Validation Logs ({importBatches.length})</span>
+              </h2>
+              <p className="mt-1 text-xs text-slate-400">
+                Tracks all 22 XML mock test files and Excel workbook imports with per-file pricing, validity, country tags, and deduplication metrics.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={batchLoading}
+              onClick={() => void handleRunXmlBatchImport()}
+              className="btn-gold rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50"
+            >
+              {batchLoading ? "Importing 22 XML Files…" : "Run 22-XML Paid Mock Batch Import"}
+            </button>
+          </div>
+
+          {importBatches.length === 0 ? (
+            <p className="text-xs text-slate-400">
+              No normalized import batches logged yet. Click &ldquo;Run 22-XML Paid Mock Batch Import&rdquo; above to import and validate all mock test files.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {importBatches.map((b) => (
+                <div
+                  key={b.batchCode}
+                  className="rounded-2xl border border-white/10 bg-[#050E1D] p-4 text-xs space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <strong className="font-mono text-[#FFE5A0]">{b.batchCode}</strong>
+                      <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">
+                        {b.importType}
+                      </span>
+                    </div>
+                    <span className="text-emerald-300 uppercase">{b.status}</span>
+                  </div>
+                  <p className="text-[11px] text-slate-300">
+                    Files: {b.summary.filesProcessed} · Parsed Qs: {b.summary.questionsParsed} · Inserted Qs:{" "}
+                    {b.summary.questionsInserted} · Deduplicated: {b.summary.questionsDeduplicated} · Paid Exams:{" "}
+                    {b.summary.examsUpserted} · Services: {b.summary.servicesUpserted} · Errors: {b.summary.errorCount}
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                    {b.fileLogs.slice(0, 8).map((fl) => (
+                      <div
+                        key={`${b.batchCode}-${fl.fileName}`}
+                        className="flex items-center justify-between rounded-lg border border-white/10 bg-[#071426] px-3 py-2 text-[11px]"
+                      >
+                        <span className="truncate pr-2 text-white">{fl.fileName}</span>
+                        <span className="shrink-0 font-mono text-[#38BDF8]">
+                          {fl.countryCode || "—"} · {fl.questionsFound} Qs · {fl.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
