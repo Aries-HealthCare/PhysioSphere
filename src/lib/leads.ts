@@ -19,6 +19,29 @@ export const LEAD_STATUSES: readonly LeadStatus[] = [
   "Unqualified",
 ] as const;
 
+export type LeadSource =
+  | "organic_search"
+  | "paid_ads"
+  | "social_media"
+  | "referral"
+  | "whatsapp"
+  | "direct_website"
+  | "partner_university"
+  | "offline_event"
+  | "other";
+
+export const LEAD_SOURCE_OPTIONS: ReadonlyArray<{ value: LeadSource; label: string }> = [
+  { value: "direct_website", label: "Direct Website Visit" },
+  { value: "organic_search", label: "Google / Search Engine" },
+  { value: "paid_ads", label: "Online Advertisement" },
+  { value: "social_media", label: "Instagram / Facebook / YouTube / LinkedIn" },
+  { value: "whatsapp", label: "WhatsApp / Broadcast" },
+  { value: "referral", label: "Colleague / Alumni Referral" },
+  { value: "partner_university", label: "College / University Placement Cell" },
+  { value: "offline_event", label: "Seminar / Conference / Workshop" },
+  { value: "other", label: "Other Source" },
+] as const;
+
 export interface LeadSubmissionPayload {
   fullName: string;
   phone: string;
@@ -34,17 +57,23 @@ export interface LeadSubmissionPayload {
   companyWebsite?: string;
   /** Form dwell time in ms for basic bot protection */
   elapsedMs?: number;
-  /** Attribution metadata */
+  /** Explicit attribution & source tracking metadata */
+  leadSource?: LeadSource;
   sourcePage?: string;
   landingPage?: string;
+  referrer?: string;
+  formId?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
+  utmTerm?: string;
+  utmContent?: string;
 }
 
 export interface LeadRecord {
   leadId: string;
   status: LeadStatus;
+  leadSource: LeadSource;
   fullName: string;
   normalizedPhone: string;
   email: string;
@@ -56,9 +85,13 @@ export interface LeadRecord {
   message: string;
   sourcePage: string;
   landingPage: string;
+  referrer: string;
+  formId: string;
   utmSource: string;
   utmMedium: string;
   utmCampaign: string;
+  utmTerm: string;
+  utmContent: string;
   submittedAt: string;
 }
 

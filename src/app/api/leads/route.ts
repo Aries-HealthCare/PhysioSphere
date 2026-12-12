@@ -134,6 +134,7 @@ export async function POST(request: NextRequest) {
   const record: LeadRecord = {
     leadId: `PS-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
     status: "New",
+    leadSource: body.leadSource || "direct_website",
     fullName: (body.fullName || "").trim().slice(0, 100),
     normalizedPhone: validation.normalizedPhone,
     email: emailClean.slice(0, 160),
@@ -145,14 +146,22 @@ export async function POST(request: NextRequest) {
     message: (body.message || "").trim().slice(0, 1000),
     sourcePage: (body.sourcePage || "/").trim().slice(0, 200),
     landingPage: (body.landingPage || "/").trim().slice(0, 200),
+    referrer: (body.referrer || "direct").trim().slice(0, 300),
+    formId: (body.formId || "smart_enquiry_form").trim().slice(0, 80),
     utmSource: (body.utmSource || "").trim().slice(0, 100),
     utmMedium: (body.utmMedium || "").trim().slice(0, 100),
     utmCampaign: (body.utmCampaign || "").trim().slice(0, 100),
+    utmTerm: (body.utmTerm || "").trim().slice(0, 100),
+    utmContent: (body.utmContent || "").trim().slice(0, 100),
     submittedAt: new Date(now).toISOString(),
   };
 
   // 0. Forward to independent PhysioSphere-Backend when configured
-  const backendApiUrl = process.env.BACKEND_API_URL?.trim().replace(/\/$/, "");
+  const backendApiUrl = (
+    process.env.BACKEND_API_URL?.trim() ||
+    process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||
+    ""
+  ).replace(/\/$/, "");
   if (backendApiUrl) {
     try {
       const controller = new AbortController();

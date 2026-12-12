@@ -9,7 +9,7 @@ import {
 } from "@/lib/structuredData";
 import FounderPage from "@/app/founder/page";
 import { normalizeAndValidatePhone, validateLeadInput } from "@/lib/leads";
-import { sanitizeAnalyticsParams } from "@/lib/analytics";
+import { deriveLeadSource, sanitizeAnalyticsParams } from "@/lib/analytics";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
 import { ALL_PATHWAY_DETAILS } from "@/data/pathwayDetails";
@@ -196,5 +196,58 @@ describe("Lead Validation & Analytics PII Protection", () => {
     expect(clean.email).toBeUndefined();
     expect(clean.phone).toBeUndefined();
     expect(clean.mobile).toBeUndefined();
+  });
+
+  it("derives explicit and UTM/referrer lead sources cleanly without losing explicit overrides", () => {
+    expect(
+      deriveLeadSource(
+        {
+          landingPage: "/npte-exam-preparation/",
+          referrer: "https://www.google.com/",
+          utmSource: "google",
+          utmMedium: "cpc",
+          utmCampaign: "npte_2026",
+          utmTerm: "",
+          utmContent: "",
+        },
+        "partner_university"
+      )
+    ).toBe("partner_university");
+
+    expect(
+      deriveLeadSource({
+        landingPage: "/dha-exam-coaching/",
+        referrer: "direct",
+        utmSource: "google",
+        utmMedium: "cpc",
+        utmCampaign: "dha_2026",
+        utmTerm: "",
+        utmContent: "",
+      })
+    ).toBe("paid_ads");
+
+    expect(
+      deriveLeadSource({
+        landingPage: "/hcpc-registration-physiotherapy/",
+        referrer: "https://www.google.com/search?q=hcpc+india",
+        utmSource: "",
+        utmMedium: "",
+        utmCampaign: "",
+        utmTerm: "",
+        utmContent: "",
+      })
+    ).toBe("organic_search");
+
+    expect(
+      deriveLeadSource({
+        landingPage: "/",
+        referrer: "direct",
+        utmSource: "",
+        utmMedium: "",
+        utmCampaign: "",
+        utmTerm: "",
+        utmContent: "",
+      })
+    ).toBe("direct_website");
   });
 });

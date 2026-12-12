@@ -16,12 +16,13 @@ import {
   buildWhatsAppUrl,
   formatConsultationMessage,
 } from "@/lib/contact";
-import { validateLeadInput } from "@/lib/leads";
-import { captureAttribution, trackEvent } from "@/lib/analytics";
+import { LEAD_SOURCE_OPTIONS, type LeadSource, validateLeadInput } from "@/lib/leads";
+import { captureAttribution, deriveLeadSource, trackEvent } from "@/lib/analytics";
 
 interface SmartEnquiryFormProps {
   defaultPathwayId?: string;
   sourcePage?: string;
+  formId?: string;
   heading?: string;
   subheading?: string;
 }
@@ -52,6 +53,7 @@ const EXPERIENCE_BANDS = [
 export function SmartEnquiryForm({
   defaultPathwayId = "dha",
   sourcePage = "/",
+  formId = "smart_enquiry_form",
   heading = "Book Your International Profile Evaluation",
   subheading = "Share your qualification and preferred country pathway. Get honest guidance on eligibility, exam vs. registration timelines, and preparation strategy.",
 }: SmartEnquiryFormProps) {
@@ -64,6 +66,7 @@ export function SmartEnquiryForm({
   const [consultationTime, setConsultationTime] = useState<string>(
     CONSULTATION_SLOTS[2]
   );
+  const [leadSource, setLeadSource] = useState<LeadSource | "">("");
   const [showOptional, setShowOptional] = useState(false);
   const [experienceYears, setExperienceYears] = useState<string>(
     EXPERIENCE_BANDS[2]
@@ -145,16 +148,22 @@ export function SmartEnquiryForm({
 
     try {
       const attr = captureAttribution();
+      const resolvedLeadSource = deriveLeadSource(attr, leadSource || undefined);
       const res = await fetch("/api/leads/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...payload,
+          leadSource: resolvedLeadSource,
           sourcePage,
+          formId,
           landingPage: attr.landingPage,
+          referrer: attr.referrer,
           utmSource: attr.utmSource,
           utmMedium: attr.utmMedium,
           utmCampaign: attr.utmCampaign,
+          utmTerm: attr.utmTerm,
+          utmContent: attr.utmContent,
         }),
       });
 
@@ -458,6 +467,29 @@ export function SmartEnquiryForm({
               </div>
             </div>
           ) : null}
+        </div>
+
+        {/* Explicit Lead Source Selector */}
+        <div>
+          <label
+            htmlFor="lead-source"
+            className="block text-xs font-semibold tracking-wider text-slate-300 uppercase"
+          >
+            How did you hear about PhysioSphere? (Optional)
+          </label>
+          <select
+            id="lead-source"
+            value={leadSource}
+            onChange={(e) => setLeadSource(e.target.value as LeadSource | "")}
+            className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#040E1E] px-3 py-2 text-sm text-white focus:border-[#E2B765] focus:outline-none"
+          >
+            <option value="">Auto-detect from visit source</option>
+            {LEAD_SOURCE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Consent checkbox */}

@@ -1,5 +1,7 @@
 "use client";
 
+import type { LeadSource } from "@/lib/leads";
+
 export type AnalyticsEventName =
   | "pathway_view"
   | "pathway_card_click"
@@ -120,6 +122,53 @@ export function sanitizeAnalyticsParams(
     clean[key] = value;
   }
   return clean;
+}
+
+export function deriveLeadSource(
+  attr: AttributionContext,
+  explicitSource?: LeadSource
+): LeadSource {
+  if (explicitSource) return explicitSource;
+
+  const medium = (attr.utmMedium || "").trim().toLowerCase();
+  const source = (attr.utmSource || "").trim().toLowerCase();
+  const referrer = (attr.referrer || "").trim().toLowerCase();
+
+  if (
+    ["cpc", "ppc", "paid", "paid_search", "paid_social", "meta_ads", "google_ads"].includes(
+      medium
+    ) ||
+    ["meta_ads", "google_ads", "ppc"].includes(source)
+  ) {
+    return "paid_ads";
+  }
+
+  if (source.includes("whatsapp") || source === "wa" || medium === "whatsapp") {
+    return "whatsapp";
+  }
+
+  if (
+    medium === "social" ||
+    ["instagram", "facebook", "fb", "linkedin", "youtube", "twitter", "x"].some((s) =>
+      source.includes(s)
+    )
+  ) {
+    return "social_media";
+  }
+
+  if (medium === "referral" || source === "referral") {
+    return "referral";
+  }
+
+  if (
+    ["google.", "bing.", "duckduckgo.", "yahoo."].some((engine) =>
+      referrer.includes(engine)
+    )
+  ) {
+    return "organic_search";
+  }
+
+  return "direct_website";
 }
 
 export function trackEvent(
