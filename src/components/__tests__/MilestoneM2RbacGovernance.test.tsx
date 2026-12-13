@@ -259,9 +259,11 @@ describe("Milestone M2 RBAC & Employee Governance", () => {
       </AdminShellFrame>
     );
 
-    expect(await screen.findByText("Revenue Command Centre")).toBeInTheDocument();
+    expect(await screen.findByText("Payments & Pricing")).toBeInTheDocument();
+    expect(screen.getByText("Invoices")).toBeInTheDocument();
+    expect(screen.getByText("Refunds & Reconciliation")).toBeInTheDocument();
     expect(screen.getByText("Audit Logs")).toBeInTheDocument();
-    expect(screen.queryByText("Add New Student")).not.toBeInTheDocument();
-    expect(screen.queryByText("Question Bank")).not.toBeInTheDocument();
+    expect(screen.queryByText("Student Management")).not.toBeInTheDocument();
+    expect(screen.queryByText("Mock Tests")).not.toBeInTheDocument();
   });
 });

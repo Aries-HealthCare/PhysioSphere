@@ -28,7 +28,7 @@ export class ApiClientError extends Error {
 }
 
 let inMemoryAccessToken: string | null = null;
-let refreshPromise: Promise<string | null> | null = null;
+let refreshPromise: Promise<{ accessToken: string | null; data: unknown } | null> | null = null;
 let onSessionExpiredCallback: (() => void) | null = null;
 
 export function setAccessToken(token: string | null): void {
@@ -43,9 +43,10 @@ export function setOnSessionExpired(cb: (() => void) | null): void {
   onSessionExpiredCallback = cb;
 }
 
-async function performSingleFlightRefresh(): Promise<string | null> {
+export async function refreshSessionSingleFlight<T = unknown>(): Promise<T | null> {
   if (refreshPromise) {
-    return refreshPromise;
+    const existing = await refreshPromise;
+    return (existing?.data as T) ?? null;
   }
 
   refreshPromise = (async () => {
@@ -63,12 +64,12 @@ async function performSingleFlightRefresh(): Promise<string | null> {
 
       const payload = (await response.json()) as {
         success?: boolean;
-        data?: { accessToken?: string };
+        data?: { accessToken?: string } & Record<string, unknown>;
       };
 
       const nextToken = payload?.data?.accessToken ?? null;
       inMemoryAccessToken = nextToken;
-      return nextToken;
+      return { accessToken: nextToken, data: payload?.data ?? null };
     } catch {
       inMemoryAccessToken = null;
       return null;
@@ -77,7 +78,17 @@ async function performSingleFlightRefresh(): Promise<string | null> {
     }
   })();
 
-  return refreshPromise;
+  const result = await refreshPromise;
+  return (result?.data as T) ?? null;
+}
+
+async function performSingleFlightRefresh(): Promise<string | null> {
+  if (refreshPromise) {
+    const existing = await refreshPromise;
+    return existing?.accessToken ?? null;
+  }
+  const data = await refreshSessionSingleFlight<{ accessToken?: string }>();
+  return data?.accessToken ?? inMemoryAccessToken ?? null;
 }
 
 export interface ApiRequestOptions {

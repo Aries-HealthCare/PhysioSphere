@@ -495,116 +495,316 @@ body {
 }
 
 /* =========================================================
-   ENTERPRISE SUPER ADMIN CRM DESIGN SYSTEM (PLATINUM / OBSIDIAN)
+   PHYSIO-SPHERE ENTERPRISE PORTAL DESIGN SYSTEM (LIGHT / DARK)
+   Scoped to .ps-portal so public SEO marketing pages stay intact.
    ========================================================= */
 
-.admin-dark-banner {
-  background: linear-gradient(135deg, #071426 0%, #0b1c35 60%, #163d73 100%);
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  color: #fafafc;
-  box-shadow: 0 18px 40px -18px rgba(7, 20, 38, 0.55);
+.ps-portal[data-theme="light"] {
+  --ps-bg: #F4F6FA;
+  --ps-surface: #FFFFFF;
+  --ps-surface-elevated: #FFFFFF;
+  --ps-surface-muted: #EEF2F7;
+  --ps-surface-hover: #F8FAFC;
+  --ps-sidebar-bg: #142D4C;
+  --ps-sidebar-border: rgba(255, 255, 255, 0.08);
+  --ps-sidebar-elevated: #1D3B60;
+  --ps-sidebar-text: #CBD5E1;
+  --ps-sidebar-text-muted: #8FA3BC;
+  --ps-header-bg: #FFFFFF;
+  --ps-primary: #142D4C;
+  --ps-accent: #B89A58;
+  --ps-accent-hover: #A68846;
+  --ps-accent-soft: rgba(184, 154, 88, 0.14);
+  --ps-blue: #2563EB;
+  --ps-blue-soft: rgba(37, 99, 235, 0.10);
+  --ps-emerald: #059669;
+  --ps-emerald-soft: rgba(5, 150, 105, 0.10);
+  --ps-amber: #D97706;
+  --ps-amber-soft: rgba(217, 119, 6, 0.11);
+  --ps-rose: #DC2626;
+  --ps-rose-soft: rgba(220, 38, 38, 0.10);
+  --ps-indigo: #4F46E5;
+  --ps-indigo-soft: rgba(79, 70, 229, 0.10);
+  --ps-text-primary: #182638;
+  --ps-text-secondary: #66758A;
+  --ps-text-muted: #8B9BB0;
+  --ps-border: #E2E8F0;
+  --ps-border-strong: #CBD5E1;
+  --ps-input-bg: #FFFFFF;
+  --ps-shadow-card: 0 1px 3px rgba(20, 45, 76, 0.05), 0 8px 24px -14px rgba(20, 45, 76, 0.09);
+  --ps-badge-emerald-bg: rgba(5, 150, 105, 0.11);
+  --ps-badge-emerald-border: rgba(5, 150, 105, 0.28);
+  --ps-badge-emerald-text: #047857;
+  --ps-badge-amber-bg: rgba(217, 119, 6, 0.11);
+  --ps-badge-amber-border: rgba(217, 119, 6, 0.30);
+  --ps-badge-amber-text: #B45309;
+  --ps-badge-rose-bg: rgba(220, 38, 38, 0.10);
+  --ps-badge-rose-border: rgba(220, 38, 38, 0.28);
+  --ps-badge-rose-text: #BE123C;
+  --ps-badge-blue-bg: rgba(37, 99, 235, 0.10);
+  --ps-badge-blue-border: rgba(37, 99, 235, 0.26);
+  --ps-badge-blue-text: #1D4ED8;
+  --ps-badge-gold-bg: rgba(184, 154, 88, 0.15);
+  --ps-badge-gold-border: rgba(184, 154, 88, 0.36);
+  --ps-badge-gold-text: #8B5E10;
+  --ps-badge-slate-bg: rgba(100, 116, 139, 0.10);
+  --ps-badge-slate-border: rgba(100, 116, 139, 0.24);
+  --ps-badge-slate-text: #475569;
 }
 
-.admin-theme-platinum {
-  background-color: #f4f6fa;
-  color: #0f172a;
+.ps-portal[data-theme="dark"] {
+  --ps-bg: #0D1421;
+  --ps-surface: #172334;
+  --ps-surface-elevated: #1E2C40;
+  --ps-surface-muted: #131E2E;
+  --ps-surface-hover: #213249;
+  --ps-sidebar-bg: #101B2B;
+  --ps-sidebar-border: #223146;
+  --ps-sidebar-elevated: #1A2A40;
+  --ps-sidebar-text: #A3B2C5;
+  --ps-sidebar-text-muted: #7688A0;
+  --ps-header-bg: #101B2B;
+  --ps-primary: #6C9BCB;
+  --ps-accent: #C7AA68;
+  --ps-accent-hover: #D4B97B;
+  --ps-accent-soft: rgba(199, 170, 104, 0.16);
+  --ps-blue: #6C9BCB;
+  --ps-blue-soft: rgba(108, 155, 203, 0.16);
+  --ps-emerald: #34D399;
+  --ps-emerald-soft: rgba(52, 211, 153, 0.14);
+  --ps-amber: #FBBF24;
+  --ps-amber-soft: rgba(251, 191, 36, 0.14);
+  --ps-rose: #FB7185;
+  --ps-rose-soft: rgba(251, 113, 133, 0.14);
+  --ps-indigo: #818CF8;
+  --ps-indigo-soft: rgba(129, 140, 248, 0.16);
+  --ps-text-primary: #E6EDF5;
+  --ps-text-secondary: #A3B2C5;
+  --ps-text-muted: #7C8FA6;
+  --ps-border: #2A394D;
+  --ps-border-strong: #384B63;
+  --ps-input-bg: #131E2E;
+  --ps-shadow-card: 0 2px 6px rgba(0, 0, 0, 0.28), 0 12px 28px -14px rgba(0, 0, 0, 0.48);
+  --ps-badge-emerald-bg: rgba(52, 211, 153, 0.14);
+  --ps-badge-emerald-border: rgba(52, 211, 153, 0.30);
+  --ps-badge-emerald-text: #6EE7B7;
+  --ps-badge-amber-bg: rgba(251, 191, 36, 0.14);
+  --ps-badge-amber-border: rgba(251, 191, 36, 0.30);
+  --ps-badge-amber-text: #FDE68A;
+  --ps-badge-rose-bg: rgba(251, 113, 133, 0.14);
+  --ps-badge-rose-border: rgba(251, 113, 133, 0.32);
+  --ps-badge-rose-text: #FDA4AF;
+  --ps-badge-blue-bg: rgba(108, 155, 203, 0.16);
+  --ps-badge-blue-border: rgba(108, 155, 203, 0.32);
+  --ps-badge-blue-text: #93C5FD;
+  --ps-badge-gold-bg: rgba(199, 170, 104, 0.16);
+  --ps-badge-gold-border: rgba(199, 170, 104, 0.36);
+  --ps-badge-gold-text: #E9CF8E;
+  --ps-badge-slate-bg: rgba(148, 163, 184, 0.14);
+  --ps-badge-slate-border: rgba(148, 163, 184, 0.28);
+  --ps-badge-slate-text: #CBD5E1;
 }
 
-.admin-theme-platinum .glass-obsidian {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow:
-    0 1px 3px rgba(7, 20, 38, 0.05),
-    0 8px 24px -12px rgba(7, 20, 38, 0.08) !important;
-  backdrop-filter: none !important;
-  color: #0f172a;
+.ps-portal {
+  background-color: var(--ps-bg);
+  color: var(--ps-text-primary);
 }
 
-.admin-theme-platinum
-  :not(.admin-dark-banner)
-  > :where([class*="bg-[#050E1D]"], [class*="bg-[#071426]"]),
-.admin-theme-platinum
-  .glass-obsidian
-  :where([class*="bg-[#050E1D]"], [class*="bg-[#071426]"]) {
-  background-color: #f8fafc !important;
-  border-color: #e2e8f0 !important;
-  color: #0f172a !important;
+.ps-card {
+  background-color: var(--ps-surface);
+  border: 1px solid var(--ps-border);
+  box-shadow: var(--ps-shadow-card);
+  color: var(--ps-text-primary);
 }
 
-.admin-theme-platinum :not(.admin-dark-banner) .text-white,
-.admin-theme-platinum .glass-obsidian .text-white {
-  color: #071426 !important;
+.ps-card-muted {
+  background-color: var(--ps-surface-muted);
+  border: 1px solid var(--ps-border);
+  color: var(--ps-text-primary);
 }
 
-.admin-theme-platinum .admin-dark-banner .text-white {
-  color: #ffffff !important;
+.ps-input {
+  background-color: var(--ps-input-bg);
+  border: 1px solid var(--ps-border);
+  color: var(--ps-text-primary);
 }
 
-.admin-theme-platinum .text-slate-200,
-.admin-theme-platinum .text-slate-300 {
-  color: #334155 !important;
+.ps-input::placeholder {
+  color: var(--ps-text-muted);
 }
 
-.admin-theme-platinum .admin-dark-banner .text-slate-200,
-.admin-theme-platinum .admin-dark-banner .text-slate-300 {
-  color: #cbd5e1 !important;
+.ps-input:focus {
+  border-color: var(--ps-blue);
+  outline: none;
 }
 
-.admin-theme-platinum .text-slate-400 {
-  color: #64748b !important;
+.ps-btn-accent {
+  background: linear-gradient(135deg, #C7A75E 0%, #B89A58 55%, #A58542 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(184, 154, 88, 0.65);
+  box-shadow: 0 4px 14px -4px rgba(184, 154, 88, 0.45);
+  transition: filter 0.18s ease, transform 0.18s ease;
 }
 
-.admin-theme-platinum .admin-dark-banner .text-slate-400 {
-  color: #94a3b8 !important;
+.ps-btn-accent:hover {
+  filter: brightness(1.06);
 }
 
-.admin-theme-platinum [class*="border-white/"] {
-  border-color: #e2e8f0 !important;
+.ps-btn-primary {
+  background-color: #142D4C;
+  color: #FFFFFF;
+  border: 1px solid #1E3E66;
+  transition: background-color 0.18s ease;
 }
 
-.admin-theme-platinum .text-\[\#FFE5A0\] {
-  color: #8b5e10 !important;
+.ps-btn-primary:hover {
+  background-color: #1B3A61;
 }
 
-.admin-theme-platinum .admin-dark-banner .text-\[\#FFE5A0\] {
-  color: #ffe5a0 !important;
+.ps-portal[data-theme="dark"] .ps-btn-primary {
+  background-color: #244063;
+  border-color: #355780;
 }
 
-.admin-theme-platinum .text-\[\#38BDF8\] {
-  color: #0369a1 !important;
+.ps-btn-secondary {
+  background-color: var(--ps-surface);
+  color: var(--ps-text-primary);
+  border: 1px solid var(--ps-border);
+  transition: background-color 0.18s ease;
 }
 
-.admin-theme-platinum .admin-dark-banner .text-\[\#38BDF8\] {
-  color: #38bdf8 !important;
+.ps-btn-secondary:hover {
+  background-color: var(--ps-surface-hover);
 }
 
-.admin-theme-platinum .text-emerald-300,
-.admin-theme-platinum .text-emerald-200 {
-  color: #047857 !important;
+/* Bridge legacy portal subpages seamlessly onto the semantic Light/Dark tokens */
+.ps-portal .glass-obsidian {
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-border);
+  box-shadow: var(--ps-shadow-card);
+  backdrop-filter: none;
+  color: var(--ps-text-primary);
 }
 
-.admin-theme-platinum .text-amber-200,
-.admin-theme-platinum .text-amber-300 {
-  color: #b45309 !important;
+.ps-portal .glass-sapphire-card {
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-border);
+  box-shadow: var(--ps-shadow-card);
+  backdrop-filter: none;
+  color: var(--ps-text-primary);
 }
 
-.admin-theme-platinum .text-rose-200,
-.admin-theme-platinum .text-rose-300 {
-  color: #be123c !important;
+.ps-portal .glass-sapphire-card::before {
+  display: none;
 }
 
-.admin-theme-platinum input:not([type="checkbox"]):not([type="radio"]),
-.admin-theme-platinum select,
-.admin-theme-platinum textarea {
-  background-color: #ffffff !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+.ps-portal[data-theme="light"] :where(.text-white) {
+  color: var(--ps-text-primary);
 }
 
-.admin-theme-platinum .btn-cerulean {
-  color: #ffffff !important;
+.ps-portal[data-theme="light"] :where(.bg-\[\#142D4C\], .bg-\[\#071426\], .btn-cerulean, .btn-emerald, .ps-btn-primary, .ps-btn-accent) .text-white,
+.ps-portal[data-theme="light"] .ps-preserve-white,
+.ps-portal[data-theme="light"] .ps-preserve-white .text-white {
+  color: #FFFFFF;
 }
 
-.admin-theme-platinum .btn-gold {
-  color: #071426 !important;
+.ps-portal[data-theme="light"] :where(.text-slate-200, .text-slate-300) {
+  color: #334155;
+}
+
+.ps-portal[data-theme="light"] .ps-preserve-white :where(.text-slate-200, .text-slate-300) {
+  color: #CBD5E1;
+}
+
+.ps-portal[data-theme="light"] :where(.text-slate-400) {
+  color: var(--ps-text-secondary);
+}
+
+.ps-portal[data-theme="light"] .ps-preserve-white :where(.text-slate-400) {
+  color: #94A3B8;
+}
+
+.ps-portal[data-theme="light"] :where([class*="bg-[#050E1D]"], [class*="bg-[#071426]"], [class*="bg-[#06101F]"], [class*="bg-[#0A192F]"], [class*="bg-[#0B1C35]"], [class*="bg-[#102B50]"]) {
+  background-color: var(--ps-surface-muted);
+  border-color: var(--ps-border);
+  color: var(--ps-text-primary);
+}
+
+.ps-portal[data-theme="dark"] :where([class*="bg-[#050E1D]"], [class*="bg-[#071426]"], [class*="bg-[#06101F]"], [class*="bg-[#0A192F]"], [class*="bg-[#0B1C35]"], [class*="bg-[#102B50]"]) {
+  background-color: var(--ps-surface-muted);
+  border-color: var(--ps-border);
+  color: var(--ps-text-primary);
+}
+
+.ps-portal .ps-preserve-white,
+.ps-portal[data-theme="light"] .ps-preserve-white {
+  background-color: var(--ps-sidebar-bg);
+  color: #FFFFFF;
+}
+
+.ps-portal[data-theme="light"] .ps-dark-surface,
+.ps-portal[data-theme="light"] .ps-dark-surface .text-white,
+.ps-portal[data-theme="light"] .ps-dark-surface .text-\[\#FAFAFC\] {
+  color: #FFFFFF;
+}
+
+.ps-portal[data-theme="light"] .ps-dark-surface .text-slate-200,
+.ps-portal[data-theme="light"] .ps-dark-surface .text-slate-300 {
+  color: #CBD5E1;
+}
+
+.ps-portal[data-theme="light"] .ps-dark-surface .text-slate-400 {
+  color: #94A3B8;
+}
+
+.ps-portal[data-theme="light"] .ps-dark-surface .text-\[\#FFE5A0\] {
+  color: #FFE5A0;
+}
+
+.ps-portal[data-theme="light"] .ps-dark-surface .text-\[\#38BDF8\] {
+  color: #38BDF8;
+}
+
+.ps-portal[data-theme="light"] .ps-dark-surface [class*="bg-[#071426]"] {
+  background-color: rgba(7, 20, 38, 0.78);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+.ps-portal[data-theme="light"] :where([class*="border-white/"]) {
+  border-color: var(--ps-border);
+}
+
+.ps-portal[data-theme="dark"] :where([class*="border-white/"]) {
+  border-color: var(--ps-border);
+}
+
+.ps-portal[data-theme="light"] :where(.text-\[\#FFE5A0\]) {
+  color: #8B5E10;
+}
+
+.ps-portal[data-theme="dark"] :where(.text-\[\#FFE5A0\]) {
+  color: #E9CF8E;
+}
+
+.ps-portal[data-theme="light"] :where(.text-\[\#38BDF8\]) {
+  color: #1D4ED8;
+}
+
+.ps-portal[data-theme="dark"] :where(.text-\[\#38BDF8\]) {
+  color: #6C9BCB;
+}
+
+.ps-portal input:not([type="checkbox"]):not([type="radio"]),
+.ps-portal select,
+.ps-portal textarea {
+  background-color: var(--ps-input-bg);
+  border-color: var(--ps-border);
+  color: var(--ps-text-primary);
+}
+
+.ps-portal .ps-preserve-white input:not([type="checkbox"]):not([type="radio"]) {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
 }

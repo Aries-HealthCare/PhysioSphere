@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import {
   apiClient,
   getAccessToken,
+  refreshSessionSingleFlight,
   setAccessToken,
   setOnSessionExpired,
 } from "@/lib/apiClient";
@@ -140,11 +141,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshProfile = useCallback(async () => {
     try {
       if (!getAccessToken()) {
-        const refreshed = await apiClient.post<AuthSessionPayload>(
-          "/auth/refresh",
-          undefined,
-          { skipAuth: true, retryOnUnauthorized: false }
-        );
+        const refreshed = await refreshSessionSingleFlight<AuthSessionPayload>();
+        if (!refreshed) {
+          clearAuth();
+          return;
+        }
         setSessionFromAuth(refreshed);
         return;
       }

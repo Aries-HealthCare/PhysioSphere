@@ -19,16 +19,21 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Monitor,
+  Moon,
   Package,
   Route,
   Search,
   Settings,
+  Sun,
   TrendingUp,
   User,
   X,
 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
+import { ThemeSwitcherPill } from "@/components/admin/ui/PortalPrimitives";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { apiClient } from "@/lib/apiClient";
 import type {
   DynamicNavItem,
@@ -228,6 +233,9 @@ export function StudentPortalLayout({
   const pathname = usePathname() || "/student/";
   const router = useRouter();
   const { studentProfile, user, logout } = useAuth();
+  const { themePreference, resolvedTheme, cycleTheme } = useTheme();
+  const ThemeIcon =
+    themePreference === "dark" ? Moon : themePreference === "light" ? Sun : Monitor;
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -474,12 +482,20 @@ export function StudentPortalLayout({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#06101F] text-[#FAFAFC]">
+    <div
+      className="ps-portal flex min-h-screen"
+      data-theme={resolvedTheme}
+      style={{ backgroundColor: "var(--ps-bg)", color: "var(--ps-text-primary)" }}
+    >
       {/* Desktop Collapsible Dynamic Sidebar */}
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-white/10 bg-gradient-to-b from-[#071426] via-[#09182E] to-[#071426] transition-all duration-200 lg:flex ${
+        className={`ps-preserve-white sticky top-0 hidden h-screen shrink-0 flex-col border-r transition-all duration-200 lg:flex ${
           collapsed ? "w-[76px]" : "w-[276px]"
         }`}
+        style={{
+          backgroundColor: "var(--ps-sidebar-bg)",
+          borderColor: "var(--ps-sidebar-border)",
+        }}
       >
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-3.5">
           <Link href="/student/" className="flex items-center gap-2 overflow-hidden">
@@ -582,20 +598,28 @@ export function StudentPortalLayout({
           {renderNav(undefined, collapsed)}
         </div>
 
-        <div className="space-y-1.5 border-t border-white/10 p-3">
+        <div
+          className="space-y-2 border-t p-3"
+          style={{ borderColor: "var(--ps-sidebar-border)" }}
+        >
+          {!collapsed && (
+            <div className="flex justify-center">
+              <ThemeSwitcherPill />
+            </div>
+          )}
           <Link
             href="/"
             title="Public Website"
-            className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+            className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/10 hover:text-white"
           >
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#C7A75E]" />
             {!collapsed && <span>Public Website</span>}
           </Link>
           <button
             type="button"
             onClick={() => void logout()}
             title="Sign Out"
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-950/20 px-3 py-2 text-xs font-medium text-rose-200 hover:bg-rose-950/40"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/25 bg-rose-950/25 px-3 py-2 text-xs font-medium text-rose-200 hover:bg-rose-950/40"
           >
             <LogOut className="h-3.5 w-3.5 shrink-0" />
             {!collapsed && <span>Sign Out</span>}
@@ -605,27 +629,45 @@ export function StudentPortalLayout({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-white/10 bg-[#071426]/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header
+          className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b px-4 sm:px-6 lg:px-8"
+          style={{
+            backgroundColor: "var(--ps-header-bg)",
+            borderColor: "var(--ps-border)",
+          }}
+        >
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileNavOpen((v) => !v)}
               aria-label="Toggle student menu"
-              className="inline-flex items-center justify-center rounded-xl border border-[#D4AF37]/40 p-2 text-[#FFE5A0] lg:hidden"
+              className="ps-btn-secondary inline-flex items-center justify-center rounded-xl p-2 lg:hidden"
             >
               {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                <Link href="/student/" className="text-[#D4AF37] hover:underline">
+              <div
+                className="flex items-center gap-1.5 text-[11px] font-medium"
+                style={{ color: "var(--ps-text-secondary)" }}
+              >
+                <Link
+                  href="/student/"
+                  className="font-semibold hover:underline"
+                  style={{ color: "var(--ps-accent)" }}
+                >
                   Student Portal
                 </Link>
                 <span>/</span>
-                <span className="truncate text-slate-200">{pageTitle}</span>
+                <span className="truncate font-semibold" style={{ color: "var(--ps-text-primary)" }}>
+                  {pageTitle}
+                </span>
               </div>
               {subtitle && (
-                <p className="hidden truncate text-[11px] text-slate-400 sm:block">
+                <p
+                  className="hidden truncate text-[11px] sm:block"
+                  style={{ color: "var(--ps-text-secondary)" }}
+                >
                   {subtitle}
                 </p>
               )}
@@ -633,14 +675,18 @@ export function StudentPortalLayout({
           </div>
 
           <form onSubmit={handleQuickJump} className="relative hidden max-w-xs flex-1 md:block">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-slate-400" />
+            <Search
+              className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5"
+              style={{ color: "var(--ps-text-muted)" }}
+            />
             <input
               type="search"
+              name="student-quick-jump"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Jump to workspace..."
               aria-label="Quick portal navigation search"
-              className="w-full rounded-xl border border-white/15 bg-[#0B1C35] py-1.5 pr-3 pl-9 text-xs text-white placeholder:text-slate-400 focus:border-[#38BDF8] focus:outline-none"
+              className="ps-input w-full rounded-xl py-1.5 pr-3 pl-9 text-xs"
             />
           </form>
 
@@ -648,23 +694,38 @@ export function StudentPortalLayout({
             {daysToExam !== null && !isUndecided && (
               <Link
                 href="/student/study-planner/"
-                className="hidden items-center gap-1.5 rounded-full border border-[#D4AF37]/45 bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-semibold text-[#FFE5A0] sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold sm:inline-flex"
+                style={{
+                  backgroundColor: "var(--ps-accent-soft)",
+                  borderColor: "var(--ps-badge-gold-border)",
+                  color: "var(--ps-badge-gold-text)",
+                }}
               >
-                <Clock className="h-3.5 w-3.5 text-[#D4AF37]" />
+                <Clock className="h-3.5 w-3.5" />
                 <span>
                   {daysToExam}d to {effectiveExam || "Exam"}
                 </span>
               </Link>
             )}
 
+            <button
+              type="button"
+              onClick={cycleTheme}
+              aria-label="Toggle student portal theme"
+              title={`Theme: ${themePreference} (resolved: ${resolvedTheme})`}
+              className="ps-btn-secondary inline-flex items-center gap-1 rounded-xl p-2 text-xs font-semibold"
+            >
+              <ThemeIcon className="h-4 w-4" style={{ color: "var(--ps-accent)" }} />
+            </button>
+
             <Link
               href="/student/notifications/"
               aria-label="Notifications"
-              className="relative rounded-xl border border-white/15 bg-[#0B1C35] p-2 text-slate-300 hover:border-[#38BDF8]/50 hover:text-white"
+              className="ps-btn-secondary relative rounded-xl p-2"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#D4AF37] px-1 text-[10px] font-bold text-[#071426]">
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">
                   {unreadCount}
                 </span>
               )}
@@ -673,19 +734,22 @@ export function StudentPortalLayout({
             <Link
               href="/student/support/"
               aria-label="Help Centre"
-              className="hidden rounded-xl border border-white/15 bg-[#0B1C35] p-2 text-slate-300 hover:border-[#38BDF8]/50 hover:text-white sm:inline-flex"
+              className="ps-btn-secondary hidden rounded-xl p-2 sm:inline-flex"
             >
               <HelpCircle className="h-4 w-4" />
             </Link>
 
             <Link
               href="/student/profile/"
-              className="flex items-center gap-2 rounded-xl border border-white/15 bg-[#0B1C35] px-2.5 py-1.5 text-xs hover:border-[#D4AF37]/50"
+              className="ps-btn-secondary flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs"
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#163D73] text-[10px] font-bold text-[#FFE5A0]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#142D4C] text-[10px] font-bold text-[#F4DDA1]">
                 {initials}
               </span>
-              <span className="hidden max-w-[110px] truncate font-medium text-white sm:inline">
+              <span
+                className="hidden max-w-[110px] truncate font-semibold sm:inline"
+                style={{ color: "var(--ps-text-primary)" }}
+              >
                 {studentProfile?.fullName?.split(" ")[0] || "Account"}
               </span>
             </Link>
@@ -693,7 +757,13 @@ export function StudentPortalLayout({
         </header>
 
         {mobileNavOpen && (
-          <div className="border-b border-[#D4AF37]/30 bg-[#071426] p-4 lg:hidden">
+          <div
+            className="ps-preserve-white border-b p-4 lg:hidden"
+            style={{
+              backgroundColor: "var(--ps-sidebar-bg)",
+              borderColor: "var(--ps-sidebar-border)",
+            }}
+          >
             <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <p className="text-xs font-semibold text-white">

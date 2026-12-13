@@ -1,16 +1,22 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Activity,
   AlertTriangle,
-  BarChart3,
+  Award,
   BookOpen,
-  CreditCard,
+  CheckCircle2,
+  ClipboardCheck,
   FileCheck2,
+  FileSpreadsheet,
+  Globe2,
+  HelpCircle,
   IndianRupee,
+  MessageSquare,
+  Package,
   RefreshCcw,
+  Settings,
   ShieldCheck,
   TrendingUp,
   UserPlus,
@@ -18,11 +24,20 @@ import {
 } from "lucide-react";
 import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
 import {
-  AreaTrendChart,
-  BarDistributionChart,
+  ComboRevenueChart,
+  DonutDistributionChart,
+  GlobalCountryDistribution,
   HorizontalFunnelChart,
+  PathwayProgressBars,
 } from "@/components/admin/ui/EnterpriseCharts";
 import { KpiCard } from "@/components/admin/ui/KpiCard";
+import {
+  DateRangeSelector,
+  EmptyState,
+  PortalCard,
+  SectionHeader,
+  TableSkeleton,
+} from "@/components/admin/ui/PortalPrimitives";
 import { StatusBadge } from "@/components/admin/ui/StatusBadge";
 import { useAuth } from "@/context/AuthContext";
 import { apiClient } from "@/lib/apiClient";
@@ -72,17 +87,9 @@ interface OverviewResponse {
     averageOrderValueMinorUnits?: number;
     registrationToPurchaseConversionPercent?: number;
   } | null;
-  recentPayments?: {
-    _id: string;
-    studentId: string;
-    amountMinorUnits: number;
-    currency: string;
-    status: string;
-    createdAt: string;
-  }[];
   charts?: {
     registrationTrend: { date: string; count: number }[];
-    revenueTrend: { month: string; grossInrMinorUnits: number }[];
+    revenueTrend: { month: string; grossInrMinorUnits: number; ordersCount?: number }[];
     conversionFunnel: { stage: string; count: number }[];
     pathwayProgressDistribution: { status: string; count: number }[];
     servicePerformance: { itemCode: string; inrMinorUnits: number }[];
@@ -102,20 +109,18 @@ interface CrmStudentRow {
   createdAt: string;
 }
 
-interface AuditItem {
-  _id: string;
-  action: string;
-  resourceType: string;
-  resourceId: string | null;
-  createdAt: string;
-}
-
 function formatInr(minor: number): string {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(Math.round(minor / 100));
+}
+
+function getInitials(name: string): string {
+  const parts = (name || "PS").trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return (parts[0] || "PS").slice(0, 2).toUpperCase();
 }
 
 const DATE_RANGES = [
@@ -130,15 +135,25 @@ const DATE_RANGES = [
   ["all", "All Time"],
 ] as const;
 
+const COUNTRY_NAMES: Record<string, string> = {
+  US: "United States",
+  CA: "Canada",
+  AU: "Australia",
+  UK: "United Kingdom",
+  IE: "Ireland",
+  AE: "UAE",
+  UNDECIDED: "Undecided",
+};
+
 export default function AdminDashboardPage() {
   const { user, adminProfile } = useAuth();
   const [range, setRange] = useState<string>("30d");
   const [countryFilter, setCountryFilter] = useState<string>("");
   const [examFilter, setExamFilter] = useState<string>("");
+  const [geoView, setGeoView] = useState<"map" | "donut">("donut");
 
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [recentStudents, setRecentStudents] = useState<CrmStudentRow[]>([]);
-  const [auditLogs, setAuditLogs] = useState<AuditItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [scanningInterventions, setScanningInterventions] = useState(false);
   const [scanFeedback, setScanFeedback] = useState<string | null>(null);
@@ -149,15 +164,13 @@ export default function AdminDashboardPage() {
     if (countryFilter) params.set("countryCode", countryFilter);
     if (examFilter) params.set("examCategory", examFilter);
 
-    const [ovRes, stRes, auRes] = await Promise.allSettled([
+    const [ovRes, stRes] = await Promise.allSettled([
       apiClient.get<OverviewResponse>(`/dashboard/overview?${params.toString()}`),
       apiClient.get<{ students: CrmStudentRow[] }>("/dashboard/crm/students?limit=6"),
-      apiClient.get<{ logs: AuditItem[] }>("/admin/audit-logs?limit=7"),
     ]);
 
     if (ovRes.status === "fulfilled") setOverview(ovRes.value);
-    if (stRes.status === "fulfilled") setRecentStudents(stRes.value.students);
-    if (auRes.status === "fulfilled") setAuditLogs(auRes.value.logs);
+    if (stRes.status === "fulfilled") setRecentStudents(stRes.value.students || []);
     setLoading(false);
   }, [range, countryFilter, examFilter]);
 
@@ -174,7 +187,7 @@ export default function AdminDashboardPage() {
         {}
       );
       setScanFeedback(
-        `Scanned ${res.scannedCandidates} risk signals · created ${res.createdCount} new intervention task(s).`
+        `Scanned ${res.scannedCandidates} risk signal(s) · created ${res.createdCount} new intervention task(s).`
       );
       await loadData();
     } catch {
@@ -187,38 +200,182 @@ export default function AdminDashboardPage() {
   const targetMinor = overview?.financial?.monthlyTargetInrMinorUnits ?? 100_000_000;
   const collectedMinor = overview?.financial?.combinedInrEquivalentGrossMinorUnits ?? 0;
   const achievementPct = overview?.financial?.targetAchievementPercent ?? 0;
+  const remainingMinor = Math.max(0, targetMinor - collectedMinor);
+
+  const registrationSpark = useMemo(() => {
+    const pts = (overview?.charts?.registrationTrend ?? []).slice(-7).map((r) => r.count);
+    return pts.length >= 2 ? pts : undefined;
+  }, [overview]);
+
+  const revenueSpark = useMemo(() => {
+    const pts = (overview?.charts?.revenueTrend ?? [])
+      .slice(-6)
+      .map((r) => Math.round(r.grossInrMinorUnits / 100));
+    return pts.length >= 2 ? pts : undefined;
+  }, [overview]);
+
+  const revenueComboData = useMemo(
+    () =>
+      (overview?.charts?.revenueTrend ?? []).map((r) => ({
+        label: r.month,
+        barValue: Math.round(r.grossInrMinorUnits / 100),
+        lineValue: r.ordersCount ?? (r.grossInrMinorUnits > 0 ? 1 : 0),
+      })),
+    [overview]
+  );
+
+  const countryDonutItems = useMemo(
+    () =>
+      (overview?.students?.countryDistribution ?? []).map((c) => ({
+        label: COUNTRY_NAMES[c.countryCode] || c.countryCode,
+        value: c.count,
+        secondaryText: `${c.count}`,
+      })),
+    [overview]
+  );
+
+  const totalRegs = overview?.students?.totalRegistrations ?? 0;
+  const pathwaySteps = useMemo(
+    () => [
+      { label: "Registration Completed", count: totalRegs, total: Math.max(1, totalRegs) },
+      {
+        label: "Email Verified",
+        count: overview?.students?.verifiedStudents ?? 0,
+        total: Math.max(1, totalRegs),
+      },
+      {
+        label: "Destination Selected",
+        count: overview?.students?.decidedStudents ?? 0,
+        total: Math.max(1, totalRegs),
+      },
+      {
+        label: "Active Licensing Pathways",
+        count: overview?.students?.activePathways ?? 0,
+        total: Math.max(1, totalRegs),
+      },
+      {
+        label: "Paid Enrolments",
+        count: overview?.students?.payingStudents ?? 0,
+        total: Math.max(1, totalRegs),
+      },
+    ],
+    [overview, totalRegs]
+  );
+
+  const quickActions = [
+    {
+      label: "Add Student",
+      href: "/admin/students/new/",
+      icon: UserPlus,
+      bg: "var(--ps-blue-soft)",
+      color: "var(--ps-blue)",
+    },
+    {
+      label: "Add Lead",
+      href: "/admin/leads/",
+      icon: MessageSquare,
+      bg: "var(--ps-emerald-soft)",
+      color: "var(--ps-emerald)",
+    },
+    {
+      label: "Build Package",
+      href: "/admin/commerce/?tab=predefined_packages",
+      icon: Package,
+      bg: "var(--ps-accent-soft)",
+      color: "var(--ps-accent)",
+    },
+    {
+      label: "Import XML",
+      href: "/admin/exams/?tab=imports",
+      icon: FileSpreadsheet,
+      bg: "var(--ps-indigo-soft)",
+      color: "var(--ps-indigo)",
+    },
+    {
+      label: "Create Mock Test",
+      href: "/admin/exams/?tab=builder",
+      icon: Award,
+      bg: "var(--ps-amber-soft)",
+      color: "var(--ps-amber)",
+    },
+    {
+      label: "System Settings",
+      href: "/admin/settings/",
+      icon: Settings,
+      bg: "var(--ps-surface-muted)",
+      color: "var(--ps-text-primary)",
+    },
+  ];
+
+  const operationalPriorities = [
+    {
+      label: "Pending email verifications",
+      count: overview?.students?.unverifiedStudents ?? 0,
+      href: "/admin/students/verification/",
+      tone: "amber" as const,
+      icon: ShieldCheck,
+    },
+    {
+      label: "Pending document reviews",
+      count: overview?.operations?.pendingDocumentReviews ?? 0,
+      href: "/admin/compliance/?tab=documents",
+      tone: "blue" as const,
+      icon: FileCheck2,
+    },
+    {
+      label: "Active consultations",
+      count: overview?.operations?.activeConsultationRequests ?? 0,
+      href: "/admin/leads/?tab=consultations",
+      tone: "gold" as const,
+      icon: Globe2,
+    },
+    {
+      label: "Open support tickets",
+      count: overview?.operations?.openSupportTickets ?? 0,
+      href: "/admin/support/",
+      tone: "rose" as const,
+      icon: HelpCircle,
+    },
+    {
+      label: "Active student interventions",
+      count: overview?.operations?.activeInterventions ?? 0,
+      href: "/admin/analytics/?tab=interventions",
+      tone: "amber" as const,
+      icon: AlertTriangle,
+    },
+  ];
+
+  const greetingName = adminProfile?.fullName || user?.email || "Administrator";
 
   return (
     <AdminPortalShell
-      title="Executive Command Dashboard"
-      subtitle="Live Student Admissions, Licensing Pathways, Examinations & Revenue Telemetry"
+      title="Dashboard"
+      subtitle="Executive overview of platform performance, students, revenue and global operations"
     >
       <div className="space-y-6">
-        {/* Filter Bar */}
-        <div className="glass-obsidian flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {DATE_RANGES.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setRange(key)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                  range === key
-                    ? "bg-[#071426] text-[#FFE5A0]"
-                    : "border border-slate-200/30 text-slate-400 hover:bg-slate-500/10"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+        {/* Executive Welcome & Global Filters Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1
+              className="text-xl sm:text-2xl font-bold tracking-tight"
+              style={{ color: "var(--ps-text-primary)" }}
+            >
+              Super Admin Dashboard
+            </h1>
+            <p className="mt-0.5 text-xs" style={{ color: "var(--ps-text-secondary)" }}>
+              Welcome back, <strong style={{ color: "var(--ps-text-primary)" }}>{greetingName}</strong> — live international physiotherapy platform telemetry.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
+            <DateRangeSelector value={range} onChange={setRange} options={DATE_RANGES} />
+
             <select
+              name="dashboard-country-filter"
               aria-label="Filter by destination country"
               value={countryFilter}
               onChange={(e) => setCountryFilter(e.target.value)}
-              className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-1.5"
+              className="ps-input rounded-xl px-3 py-2 text-xs font-medium"
             >
               <option value="">All Destinations</option>
               <option value="US">USA (NPTE)</option>
@@ -231,10 +388,11 @@ export default function AdminDashboardPage() {
             </select>
 
             <select
+              name="dashboard-exam-filter"
               aria-label="Filter by examination"
               value={examFilter}
               onChange={(e) => setExamFilter(e.target.value)}
-              className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-1.5"
+              className="ps-input rounded-xl px-3 py-2 text-xs font-medium"
             >
               <option value="">All Examinations</option>
               <option value="NPTE">NPTE</option>
@@ -249,7 +407,7 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={() => void loadData()}
               aria-label="Refresh dashboard data"
-              className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-1.5 font-medium hover:bg-slate-500/10"
+              className="ps-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
             >
               <RefreshCcw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               <span>Refresh</span>
@@ -257,334 +415,498 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Executive Navy Command Banner */}
-        <section className="admin-dark-banner rounded-3xl p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-3 py-1 text-[11px] font-semibold text-[#FFE5A0]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>MFA-Protected Super Admin Command Centre</span>
-              </div>
-              <h1 className="font-serif text-2xl font-bold text-white">
-                {adminProfile?.fullName || user?.email || "Administrator"}
-              </h1>
-              <p className="text-xs text-slate-300">
-                {adminProfile?.designation || "Administrator"} ·{" "}
-                {adminProfile?.department || "Operations"} · Roles:{" "}
-                <span className="font-mono text-[#38BDF8]">
-                  {user?.roleKeys.join(", ") || "admin"}
-                </span>
-              </p>
+        {/* 4 Hero Executive KPI Cards */}
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <KpiCard
+            label="Total Students"
+            value={(overview?.students?.totalRegistrations ?? 0).toLocaleString("en-IN")}
+            delta={`${overview?.students?.newRegistrationsLast7Days ?? 0} in window`}
+            deltaDirection="up"
+            subtitle={`${overview?.students?.verifiedStudents ?? 0} email verified`}
+            icon={<Users className="h-4 w-4" />}
+            tone="blue"
+            sparkline={registrationSpark}
+            href="/admin/students/"
+          />
+          <KpiCard
+            label="Active Enrolments"
+            value={(overview?.students?.activePathways ?? 0).toLocaleString("en-IN")}
+            delta={`${overview?.students?.decidedStudents ?? 0} decided`}
+            deltaDirection="up"
+            subtitle={`${overview?.students?.undecidedStudents ?? 0} undecided scholars`}
+            icon={<TrendingUp className="h-4 w-4" />}
+            tone="emerald"
+            sparkline={registrationSpark}
+            href="/admin/pathways/"
+          />
+          <KpiCard
+            label="Total Revenue (INR Eq.)"
+            value={overview?.financial ? formatInr(collectedMinor) : "Restricted"}
+            delta={
+              overview?.financial
+                ? `${achievementPct}% of target`
+                : "Finance role required"
+            }
+            deltaDirection={achievementPct > 0 ? "up" : "neutral"}
+            subtitle={
+              overview?.financial
+                ? `${overview.students?.payingStudents ?? 0} paying · Net ${formatInr(overview.financial.netCollectionsInrMinorUnits)}`
+                : "Permission restricted"
+            }
+            icon={<IndianRupee className="h-4 w-4" />}
+            tone="gold"
+            sparkline={revenueSpark}
+            href="/admin/revenue/"
+          />
+          <KpiCard
+            label="Mock Tests & Attempts"
+            value={(overview?.examinations?.attemptsCompleted ?? 0).toLocaleString("en-IN")}
+            delta={`Avg ${overview?.examinations?.averageScorePercent ?? 0}%`}
+            deltaDirection={(overview?.examinations?.averageScorePercent ?? 0) >= 60 ? "up" : "neutral"}
+            subtitle={`${overview?.examinations?.attemptsStarted ?? 0} started · ${overview?.examinations?.expiredAttempts ?? 0} timed out`}
+            icon={<BookOpen className="h-4 w-4" />}
+            tone="indigo"
+            href="/admin/analytics/?tab=attempts"
+          />
+        </section>
+
+        {/* Main 12-Column Executive Analytics + Right Operational Rail */}
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          {/* Left 9 Columns: Analytics & Enrolments */}
+          <div className="space-y-6 xl:col-span-9">
+            {/* Monthly Revenue Target Strip */}
+            {overview?.financial && (
+              <PortalCard className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold"
+                      style={{ backgroundColor: "var(--ps-accent-soft)", color: "var(--ps-accent)" }}
+                    >
+                      ₹
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold" style={{ color: "var(--ps-text-primary)" }}>
+                        Monthly Business Revenue Target ({formatInr(targetMinor)})
+                      </p>
+                      <p className="text-[11px]" style={{ color: "var(--ps-text-secondary)" }}>
+                        Collected {formatInr(collectedMinor)} · Remaining {formatInr(remainingMinor)} · Conversion{" "}
+                        {overview.financial.registrationToPurchaseConversionPercent ?? 0}%
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs">
+                    <span className="font-bold tabular-nums" style={{ color: "var(--ps-accent)" }}>
+                      {achievementPct}% Achieved
+                    </span>
+                    <Link
+                      href="/admin/revenue/"
+                      className="font-semibold hover:underline"
+                      style={{ color: "var(--ps-blue)" }}
+                    >
+                      Edit Target →
+                    </Link>
+                  </div>
+                </div>
+                <div
+                  className="h-2.5 overflow-hidden rounded-full"
+                  style={{ backgroundColor: "var(--ps-surface-muted)" }}
+                >
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{
+                      width: `${Math.min(100, Math.max(collectedMinor > 0 ? 3 : 0, achievementPct))}%`,
+                      background: "linear-gradient(90deg, #2563EB 0%, #B89A58 100%)",
+                    }}
+                  />
+                </div>
+              </PortalCard>
+            )}
+
+            {/* Row A: Revenue Trend (Combo Bar+Line) + Students by Destination (Donut / World Map) */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <PortalCard className="space-y-4">
+                <SectionHeader
+                  title="Revenue Trend"
+                  subtitle="6-month gross collections & order activity"
+                  action={
+                    <Link
+                      href="/admin/revenue/"
+                      className="text-xs font-semibold hover:underline"
+                      style={{ color: "var(--ps-blue)" }}
+                    >
+                      Details →
+                    </Link>
+                  }
+                />
+                <ComboRevenueChart
+                  data={revenueComboData}
+                  barLabel="Revenue (INR)"
+                  lineLabel="Order Activity"
+                  emptyText="No captured payment transactions recorded in the last 6 months."
+                />
+              </PortalCard>
+
+              <PortalCard className="space-y-4">
+                <SectionHeader
+                  title="Students by Destination"
+                  subtitle="Target licensing countries & undecided pipeline"
+                  action={
+                    <div
+                      className="inline-flex rounded-lg border p-0.5 text-[11px]"
+                      style={{
+                        backgroundColor: "var(--ps-surface-muted)",
+                        borderColor: "var(--ps-border)",
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setGeoView("donut")}
+                        className="rounded-md px-2 py-1 font-semibold"
+                        style={
+                          geoView === "donut"
+                            ? { backgroundColor: "var(--ps-surface)", color: "var(--ps-text-primary)" }
+                            : { color: "var(--ps-text-secondary)" }
+                        }
+                      >
+                        Donut
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setGeoView("map")}
+                        className="rounded-md px-2 py-1 font-semibold"
+                        style={
+                          geoView === "map"
+                            ? { backgroundColor: "var(--ps-surface)", color: "var(--ps-text-primary)" }
+                            : { color: "var(--ps-text-secondary)" }
+                        }
+                      >
+                        World Map
+                      </button>
+                    </div>
+                  }
+                />
+                {geoView === "donut" ? (
+                  <DonutDistributionChart
+                    items={countryDonutItems}
+                    centerValue={totalRegs}
+                    centerLabel="Students"
+                    emptyText="No students registered in selected filter."
+                  />
+                ) : (
+                  <GlobalCountryDistribution items={overview?.students?.countryDistribution ?? []} />
+                )}
+              </PortalCard>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-xs">
-              <Link
-                href="/admin/students/new/"
-                className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold"
-              >
-                <UserPlus className="h-4 w-4" />
-                <span>+ Onboard Student</span>
-              </Link>
-              <Link
-                href="/admin/revenue/"
-                className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold"
-              >
-                <IndianRupee className="h-4 w-4" />
-                <span>Revenue Command</span>
-              </Link>
+            {/* Row B: Student Pathway Progress + Examination Performance */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <PortalCard className="space-y-4">
+                <SectionHeader
+                  title="Student Pathway Progress"
+                  subtitle="Journey completion across verified milestones"
+                  action={
+                    <Link
+                      href="/admin/pathways/"
+                      className="text-xs font-semibold hover:underline"
+                      style={{ color: "var(--ps-blue)" }}
+                    >
+                      View Pathways →
+                    </Link>
+                  }
+                />
+                <PathwayProgressBars steps={pathwaySteps} />
+              </PortalCard>
+
+              <PortalCard className="space-y-4">
+                <SectionHeader
+                  title="Examination Performance"
+                  subtitle="Authentic mock examination telemetry"
+                  action={
+                    <Link
+                      href="/admin/analytics/?tab=results"
+                      className="text-xs font-semibold hover:underline"
+                      style={{ color: "var(--ps-blue)" }}
+                    >
+                      View Reports →
+                    </Link>
+                  }
+                />
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div
+                    className="rounded-xl border p-3.5 text-center"
+                    style={{
+                      backgroundColor: "var(--ps-surface-muted)",
+                      borderColor: "var(--ps-border)",
+                    }}
+                  >
+                    <Award className="mx-auto h-4 w-4" style={{ color: "var(--ps-accent)" }} />
+                    <p className="mt-2 text-lg font-bold tabular-nums">
+                      {overview?.examinations?.averageScorePercent ?? 0}%
+                    </p>
+                    <p className="text-[11px]" style={{ color: "var(--ps-text-secondary)" }}>
+                      Avg. Score
+                    </p>
+                  </div>
+                  <div
+                    className="rounded-xl border p-3.5 text-center"
+                    style={{
+                      backgroundColor: "var(--ps-surface-muted)",
+                      borderColor: "var(--ps-border)",
+                    }}
+                  >
+                    <ClipboardCheck className="mx-auto h-4 w-4" style={{ color: "var(--ps-blue)" }} />
+                    <p className="mt-2 text-lg font-bold tabular-nums">
+                      {overview?.examinations?.attemptsStarted ?? 0}
+                    </p>
+                    <p className="text-[11px]" style={{ color: "var(--ps-text-secondary)" }}>
+                      Attempts
+                    </p>
+                  </div>
+                  <div
+                    className="rounded-xl border p-3.5 text-center"
+                    style={{
+                      backgroundColor: "var(--ps-surface-muted)",
+                      borderColor: "var(--ps-border)",
+                    }}
+                  >
+                    <CheckCircle2 className="mx-auto h-4 w-4" style={{ color: "var(--ps-emerald)" }} />
+                    <p className="mt-2 text-lg font-bold tabular-nums">
+                      {overview?.examinations?.attemptsCompleted ?? 0}
+                    </p>
+                    <p className="text-[11px]" style={{ color: "var(--ps-text-secondary)" }}>
+                      Completed
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  className="rounded-xl border p-3 text-xs"
+                  style={{ borderColor: "var(--ps-border)", color: "var(--ps-text-secondary)" }}
+                >
+                  {(overview?.examinations?.readinessDistribution ?? []).length > 0 ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span>Readiness Breakdown:</span>
+                      <div className="flex flex-wrap gap-2">
+                        {overview!.examinations.readinessDistribution.map((r) => (
+                          <span key={r.classification} className="font-semibold capitalize" style={{ color: "var(--ps-text-primary)" }}>
+                            {r.classification.replace(/_/g, " ")}: {r.count}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <span>
+                      Avg. attempt duration:{" "}
+                      <strong style={{ color: "var(--ps-text-primary)" }}>
+                        {Math.round((overview?.examinations?.averageDurationSeconds ?? 0) / 60)} min
+                      </strong>{" "}
+                      · Incomplete: {overview?.examinations?.incompleteAttempts ?? 0}
+                    </span>
+                  )}
+                </div>
+              </PortalCard>
+            </div>
+
+            {/* Row C: Recent Student Enrolments */}
+            <PortalCard className="space-y-4">
+              <SectionHeader
+                title="Recent Student Enrolments"
+                subtitle="Latest registrations and destination assignments"
+                action={
+                  <Link
+                    href="/admin/students/"
+                    className="text-xs font-semibold hover:underline"
+                    style={{ color: "var(--ps-blue)" }}
+                  >
+                    View All Students →
+                  </Link>
+                }
+              />
+
+              {loading && recentStudents.length === 0 ? (
+                <TableSkeleton rows={5} />
+              ) : recentStudents.length === 0 ? (
+                <EmptyState
+                  title="No students registered yet"
+                  description="Newly registered students appear here automatically."
+                />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[600px] text-left text-xs">
+                    <thead>
+                      <tr
+                        className="border-b text-[11px] uppercase"
+                        style={{
+                          borderColor: "var(--ps-border)",
+                          color: "var(--ps-text-secondary)",
+                        }}
+                      >
+                        <th className="py-2.5 pr-3">Student ID</th>
+                        <th className="py-2.5 pr-3">Candidate</th>
+                        <th className="py-2.5 pr-3">Destination</th>
+                        <th className="py-2.5 pr-3">Verification</th>
+                        <th className="py-2.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentStudents.map((s) => (
+                        <tr
+                          key={s.studentUserId}
+                          className="border-b last:border-b-0"
+                          style={{ borderColor: "var(--ps-border)" }}
+                        >
+                          <td
+                            className="py-3 pr-3 font-mono font-semibold whitespace-nowrap"
+                            style={{ color: "var(--ps-blue)" }}
+                          >
+                            {s.studentId}
+                          </td>
+                          <td className="py-3 pr-3">
+                            <div className="flex items-center gap-2.5">
+                              <div
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                                style={{
+                                  backgroundColor: "var(--ps-accent-soft)",
+                                  color: "var(--ps-accent)",
+                                }}
+                              >
+                                {getInitials(s.fullName)}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="truncate font-semibold">{s.fullName}</p>
+                                <p
+                                  className="truncate text-[11px]"
+                                  style={{ color: "var(--ps-text-secondary)" }}
+                                >
+                                  {s.email}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3 pr-3 whitespace-nowrap" style={{ color: "var(--ps-text-secondary)" }}>
+                            {s.targetCountryCode
+                              ? `${COUNTRY_NAMES[s.targetCountryCode] || s.targetCountryCode}${
+                                  s.targetAuthorityCode ? ` · ${s.targetAuthorityCode}` : ""
+                                }`
+                              : "Undecided"}
+                          </td>
+                          <td className="py-3 pr-3">
+                            <StatusBadge status={s.emailVerified ? "verified" : "pending"} />
+                          </td>
+                          <td className="py-3 text-right whitespace-nowrap">
+                            <Link
+                              href={`/admin/crm/?search=${encodeURIComponent(s.studentId)}`}
+                              className="font-semibold hover:underline"
+                              style={{ color: "var(--ps-accent)" }}
+                            >
+                              360° Profile
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </PortalCard>
+          </div>
+
+          {/* Right 3 Columns: Quick Actions, Operational Priorities & Conversion Funnel */}
+          <div className="space-y-6 xl:col-span-3">
+            {/* Quick Actions Grid */}
+            <PortalCard className="space-y-3.5">
+              <SectionHeader title="Quick Actions" subtitle="Direct workspace shortcuts" />
+              <div className="grid grid-cols-2 gap-2.5">
+                {quickActions.map((act) => {
+                  const Icon = act.icon;
+                  return (
+                    <Link
+                      key={act.label}
+                      href={act.href}
+                      className="flex flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition-transform hover:-translate-y-0.5"
+                      style={{
+                        backgroundColor: "var(--ps-surface-muted)",
+                        borderColor: "var(--ps-border)",
+                      }}
+                    >
+                      <span
+                        className="flex h-8 w-8 items-center justify-center rounded-lg"
+                        style={{ backgroundColor: act.bg, color: act.color }}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="text-[11px] font-semibold leading-tight">{act.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </PortalCard>
+
+            {/* Operational Priorities (Replaces Raw Security/Audit Logs!) */}
+            <PortalCard className="space-y-3.5">
+              <SectionHeader
+                title="Operational Priorities"
+                subtitle="Live queues requiring team attention"
+              />
+
+              <div className="space-y-2 text-xs">
+                {operationalPriorities.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition-colors hover:bg-slate-500/5"
+                      style={{
+                        backgroundColor: "var(--ps-surface-muted)",
+                        borderColor: "var(--ps-border)",
+                      }}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--ps-accent)" }} />
+                        <span className="truncate font-medium">{item.label}</span>
+                      </span>
+                      <StatusBadge
+                        status={item.count > 0 ? "open" : "operational"}
+                        customLabel={String(item.count)}
+                      />
+                    </Link>
+                  );
+                })}
+              </div>
+
               <button
                 type="button"
                 disabled={scanningInterventions}
                 onClick={() => void handleRunInterventionScan()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 font-semibold text-white hover:bg-white/15 disabled:opacity-60"
+                className="ps-btn-primary w-full rounded-xl px-3 py-2 text-xs font-semibold disabled:opacity-50"
               >
-                <AlertTriangle className="h-4 w-4 text-[#FFE5A0]" />
-                <span>{scanningInterventions ? "Scanning..." : "Scan Interventions"}</span>
+                {scanningInterventions ? "Scanning Risk Signals..." : "Scan Intervention Signals"}
               </button>
-            </div>
+
+              {scanFeedback && (
+                <p
+                  className="rounded-xl border px-3 py-2 text-[11px]"
+                  style={{
+                    backgroundColor: "var(--ps-blue-soft)",
+                    borderColor: "var(--ps-badge-blue-border)",
+                    color: "var(--ps-badge-blue-text)",
+                  }}
+                >
+                  {scanFeedback}
+                </p>
+              )}
+            </PortalCard>
+
+            {/* Lead & Registration Funnel */}
+            <PortalCard className="space-y-3.5">
+              <SectionHeader title="Conversion Funnel" subtitle="Registration to paid journey" />
+              <HorizontalFunnelChart steps={overview?.charts?.conversionFunnel ?? []} />
+            </PortalCard>
           </div>
-
-          {scanFeedback && (
-            <p className="rounded-xl border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-4 py-2 text-xs text-[#7DD3FC]">
-              {scanFeedback}
-            </p>
-          )}
-
-          {/* Live Revenue Progress Bar */}
-          {overview?.financial && (
-            <div className="rounded-2xl border border-white/10 bg-[#050E1D]/75 p-4 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-slate-200">
-                  Monthly Gross Collection Target ({formatInr(targetMinor)})
-                </span>
-                <span className="font-semibold text-[#FFE5A0]">
-                  {formatInr(collectedMinor)} collected ({achievementPct}%)
-                </span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#D4AF37] via-[#FFE5A0] to-[#38BDF8] transition-all duration-500"
-                  style={{ width: `${Math.min(100, achievementPct)}%` }}
-                />
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* 4-Pillar Enterprise KPI Grid */}
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard
-            label="Total Registered Students"
-            value={overview?.students.totalRegistrations ?? 0}
-            subtitle={`${overview?.students.newRegistrationsLast7Days ?? 0} in selected window · ${overview?.students.verifiedStudents ?? 0} verified`}
-            icon={<Users className="h-4 w-4 text-[#38BDF8]" />}
-            tone="navy"
-            href="/admin/students/"
-          />
-          <KpiCard
-            label="Destination Funnel"
-            value={`${overview?.students.decidedStudents ?? 0} Decided`}
-            subtitle={`${overview?.students.undecidedStudents ?? 0} Undecided · ${overview?.students.activePathways ?? 0} Active Pathways`}
-            icon={<TrendingUp className="h-4 w-4 text-[#163D73]" />}
-            tone="blue"
-            href="/admin/students/?tab=not_decided"
-          />
-          <KpiCard
-            label="Gross Collections (INR Eq.)"
-            value={overview?.financial ? formatInr(collectedMinor) : "Restricted"}
-            subtitle={
-              overview?.financial
-                ? `${overview.students.payingStudents} paying students · Net ${formatInr(overview.financial.netCollectionsInrMinorUnits)}`
-                : "Finance role required"
-            }
-            icon={<IndianRupee className="h-4 w-4 text-[#D4AF37]" />}
-            tone="gold"
-            href="/admin/revenue/"
-          />
-          <KpiCard
-            label="AOV & Conversion"
-            value={
-              overview?.financial?.averageOrderValueMinorUnits
-                ? formatInr(overview.financial.averageOrderValueMinorUnits)
-                : "₹0"
-            }
-            subtitle={`${overview?.financial?.registrationToPurchaseConversionPercent ?? 0}% registration-to-purchase`}
-            icon={<CreditCard className="h-4 w-4 text-emerald-500" />}
-            tone="emerald"
-            href="/admin/commerce/?tab=payments"
-          />
-          <KpiCard
-            label="Exam Attempts"
-            value={`${overview?.examinations.attemptsCompleted ?? 0}/${overview?.examinations.attemptsStarted ?? 0}`}
-            subtitle={`Avg Score: ${overview?.examinations.averageScorePercent ?? 0}% · Timed out: ${overview?.examinations.expiredAttempts ?? 0}`}
-            icon={<BookOpen className="h-4 w-4 text-[#38BDF8]" />}
-            tone="blue"
-            href="/admin/analytics/?tab=attempts"
-          />
-          <KpiCard
-            label="Document & Profile Reviews"
-            value={overview?.operations.pendingDocumentReviews ?? 0}
-            subtitle={`${overview?.operations.pendingProfileVerifications ?? 0} pending profile · ${overview?.operations.correctionRequests ?? 0} corrections`}
-            icon={<FileCheck2 className="h-4 w-4 text-amber-500" />}
-            tone="amber"
-            href="/admin/students/verification/"
-          />
-          <KpiCard
-            label="Interventions & Support"
-            value={overview?.operations.activeInterventions ?? 0}
-            subtitle={`${overview?.operations.openSupportTickets ?? 0} open tickets · ${overview?.operations.activeConsultationRequests ?? 0} consultations`}
-            icon={<AlertTriangle className="h-4 w-4 text-rose-500" />}
-            tone="rose"
-            href="/admin/analytics/?tab=interventions"
-          />
-          <KpiCard
-            label="Pending Email Verifications"
-            value={overview?.students.unverifiedStudents ?? 0}
-            subtitle="Students awaiting inbox link activation"
-            icon={<ShieldCheck className="h-4 w-4 text-[#D4AF37]" />}
-            tone="amber"
-            href="/admin/students/verification/"
-          />
-        </section>
-
-        {/* BI Charts Row 1 */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="glass-obsidian rounded-2xl p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <TrendingUp className="h-4 w-4 text-[#38BDF8]" />
-                <span>30-Day Student Registration Growth</span>
-              </h2>
-              <span className="text-[11px] text-slate-400">Live MongoDB counts</span>
-            </div>
-            <AreaTrendChart
-              data={(overview?.charts?.registrationTrend ?? []).map((r) => ({
-                label: r.date,
-                value: r.count,
-              }))}
-              color="#0284C7"
-              fillColor="rgba(56, 189, 248, 0.18)"
-              valueFormatter={(v) => `${v} registration(s)`}
-            />
-          </div>
-
-          <div className="glass-obsidian rounded-2xl p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <IndianRupee className="h-4 w-4 text-[#D4AF37]" />
-                <span>6-Month Gross Collection Trend (INR Equivalent)</span>
-              </h2>
-              <Link href="/admin/revenue/" className="text-[11px] font-semibold text-[#38BDF8] hover:underline">
-                Open Revenue Command →
-              </Link>
-            </div>
-            <AreaTrendChart
-              data={(overview?.charts?.revenueTrend ?? []).map((r) => ({
-                label: r.month,
-                value: Math.round(r.grossInrMinorUnits / 100),
-              }))}
-              color="#D4AF37"
-              fillColor="rgba(212, 175, 55, 0.18)"
-              valueFormatter={(v) => `₹${v.toLocaleString("en-IN")}`}
-              emptyText="No captured payment transactions recorded in the last 6 months."
-            />
-          </div>
-        </section>
-
-        {/* BI Charts Row 2 */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="glass-obsidian rounded-2xl p-5 space-y-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <BarChart3 className="h-4 w-4 text-[#38BDF8]" />
-              <span>Registration → Paid Funnel</span>
-            </h2>
-            <HorizontalFunnelChart steps={overview?.charts?.conversionFunnel ?? []} />
-          </div>
-
-          <div className="glass-obsidian rounded-2xl p-5 space-y-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Users className="h-4 w-4 text-[#D4AF37]" />
-              <span>Students by Target Destination</span>
-            </h2>
-            <BarDistributionChart
-              items={(overview?.students.countryDistribution ?? []).map((c) => ({
-                label: c.countryCode,
-                value: c.count,
-              }))}
-              barColor="#163D73"
-            />
-          </div>
-
-          <div className="glass-obsidian rounded-2xl p-5 space-y-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Activity className="h-4 w-4 text-emerald-500" />
-              <span>Exam Readiness Classification</span>
-            </h2>
-            <BarDistributionChart
-              items={(overview?.examinations.readinessDistribution ?? []).map((r) => ({
-                label: r.classification.replace(/_/g, " "),
-                value: r.count,
-              }))}
-              barColor="#059669"
-              emptyText="No completed authentic mock readiness assessments yet."
-            />
-          </div>
-        </section>
-
-        {/* Live Student Registrations, Recent Payments & Audit Trail */}
-        <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <div className="glass-obsidian rounded-2xl p-5 space-y-3 xl:col-span-2">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">Recent Student Registrations</h2>
-              <Link href="/admin/students/" className="text-xs font-semibold text-[#38BDF8] hover:underline">
-                View All Students →
-              </Link>
-            </div>
-            {recentStudents.length === 0 ? (
-              <p className="text-xs text-slate-400">No students registered yet.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-white/10 text-[11px] text-slate-400 uppercase">
-                      <th className="py-2 pr-3">Student ID</th>
-                      <th className="py-2 pr-3">Candidate</th>
-                      <th className="py-2 pr-3">Target</th>
-                      <th className="py-2 pr-3">Email Status</th>
-                      <th className="py-2">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {recentStudents.map((s) => (
-                      <tr key={s.studentUserId} className="border-b border-white/10">
-                        <td className="py-2.5 pr-3 font-mono font-semibold text-[#38BDF8]">
-                          {s.studentId}
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          <div className="font-semibold text-white">{s.fullName}</div>
-                          <div className="text-[11px] text-slate-400">{s.email}</div>
-                        </td>
-                        <td className="py-2.5 pr-3 text-slate-300">
-                          {s.targetCountryCode
-                            ? `${s.targetCountryCode}${s.targetAuthorityCode ? ` · ${s.targetAuthorityCode}` : ""}`
-                            : "Undecided"}
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          <StatusBadge status={s.emailVerified ? "verified" : "pending"} />
-                        </td>
-                        <td className="py-2.5">
-                          <Link
-                            href={`/admin/crm/?search=${encodeURIComponent(s.studentId)}`}
-                            className="font-semibold text-[#D4AF37] hover:underline"
-                          >
-                            360° Profile
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
-          <div className="glass-obsidian rounded-2xl p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">Recent Security &amp; Audit Events</h2>
-              <Link
-                href="/admin/governance/?tab=audit"
-                className="text-xs font-semibold text-[#38BDF8] hover:underline"
-              >
-                Full Logs →
-              </Link>
-            </div>
-            {auditLogs.length === 0 ? (
-              <p className="text-xs text-slate-400">No audit events captured.</p>
-            ) : (
-              <div className="space-y-2 text-xs">
-                {auditLogs.map((log) => (
-                  <div
-                    key={log._id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#050E1D] px-3 py-2"
-                  >
-                    <div className="min-w-0">
-                      <code className="block truncate font-semibold text-[#38BDF8]">
-                        {log.action}
-                      </code>
-                      <span className="text-[11px] text-slate-400">
-                        {log.resourceType}
-                        {log.resourceId ? ` · ${log.resourceId}` : ""}
-                      </span>
-                    </div>
-                    <span className="shrink-0 text-[10px] text-slate-400">
-                      {new Date(log.createdAt).toLocaleTimeString()}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+        </div>
       </div>
     </AdminPortalShell>
   );

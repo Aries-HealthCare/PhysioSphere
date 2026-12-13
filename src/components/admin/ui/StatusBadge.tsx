@@ -52,13 +52,37 @@ const STATUS_STYLE_MAP: Record<
   unpaid: { label: "Unpaid", tone: "slate", Icon: Clock },
 };
 
-const TONE_CLASSES: Record<BadgeTone, string> = {
-  emerald: "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-  amber: "border-amber-500/40 bg-amber-500/12 text-amber-800 dark:text-amber-200",
-  rose: "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-200",
-  blue: "border-sky-500/35 bg-sky-500/12 text-sky-800 dark:text-sky-200",
-  gold: "border-[#D4AF37]/45 bg-[#D4AF37]/15 text-[#8B5E10] dark:text-[#FFE5A0]",
-  slate: "border-slate-400/35 bg-slate-500/12 text-slate-600 dark:text-slate-300",
+const TONE_VARS: Record<BadgeTone, React.CSSProperties> = {
+  emerald: {
+    backgroundColor: "var(--ps-badge-emerald-bg, rgba(5, 150, 105, 0.12))",
+    borderColor: "var(--ps-badge-emerald-border, rgba(5, 150, 105, 0.28))",
+    color: "var(--ps-badge-emerald-text, #047857)",
+  },
+  amber: {
+    backgroundColor: "var(--ps-badge-amber-bg, rgba(217, 119, 6, 0.12))",
+    borderColor: "var(--ps-badge-amber-border, rgba(217, 119, 6, 0.30))",
+    color: "var(--ps-badge-amber-text, #B45309)",
+  },
+  rose: {
+    backgroundColor: "var(--ps-badge-rose-bg, rgba(220, 38, 38, 0.10))",
+    borderColor: "var(--ps-badge-rose-border, rgba(220, 38, 38, 0.28))",
+    color: "var(--ps-badge-rose-text, #BE123C)",
+  },
+  blue: {
+    backgroundColor: "var(--ps-badge-blue-bg, rgba(37, 99, 235, 0.10))",
+    borderColor: "var(--ps-badge-blue-border, rgba(37, 99, 235, 0.26))",
+    color: "var(--ps-badge-blue-text, #1D4ED8)",
+  },
+  gold: {
+    backgroundColor: "var(--ps-badge-gold-bg, rgba(184, 154, 88, 0.15))",
+    borderColor: "var(--ps-badge-gold-border, rgba(184, 154, 88, 0.36))",
+    color: "var(--ps-badge-gold-text, #8B5E10)",
+  },
+  slate: {
+    backgroundColor: "var(--ps-badge-slate-bg, rgba(100, 116, 139, 0.10))",
+    borderColor: "var(--ps-badge-slate-border, rgba(100, 116, 139, 0.24))",
+    color: "var(--ps-badge-slate-text, #475569)",
+  },
 };
 
 export function StatusBadge({
@@ -80,7 +104,8 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize whitespace-nowrap ${TONE_CLASSES[cfg.tone]} ${className}`}
+      style={TONE_VARS[cfg.tone]}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize whitespace-nowrap ${className}`}
     >
       <Icon className="h-3 w-3 shrink-0" />
       <span>{customLabel ?? cfg.label}</span>

@@ -464,7 +464,7 @@ export function StudentDashboardView({
       )}
 
       {/* Personalised Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-gradient-to-br from-[#071426] via-[#102B50] to-[#0B1C35] p-6 shadow-xl sm:p-8">
+      <div className="ps-dark-surface relative overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-gradient-to-br from-[#071426] via-[#102B50] to-[#0B1C35] p-6 text-white shadow-xl sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-[#D4AF37] uppercase">

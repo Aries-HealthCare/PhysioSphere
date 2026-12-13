@@ -34,19 +34,28 @@ interface SearchResultPayload {
 }
 
 const QUICK_ROUTES = [
-  { label: "Executive Overview Dashboard", href: "/admin/", group: "Executive" },
-  { label: "Revenue Command Centre (₹10L+)", href: "/admin/revenue/", group: "Finance" },
-  { label: "All Students CRM", href: "/admin/students/", group: "Students" },
-  { label: "Add New Student Wizard", href: "/admin/students/new/", group: "Students" },
-  { label: "Student Verification Desk", href: "/admin/students/verification/", group: "Students" },
-  { label: "Bulk Student Actions", href: "/admin/students/bulk-actions/", group: "Students" },
-  { label: "Student Tags & Segments", href: "/admin/students/segments/", group: "Students" },
-  { label: "Student 360° Intelligence", href: "/admin/crm/", group: "Students" },
-  { label: "Intervention Centre", href: "/admin/analytics/?tab=interventions", group: "BI" },
-  { label: "Visual Pathway Builder", href: "/admin/pathways/", group: "Pathways" },
-  { label: "HCPC SOP & CORU Compliance", href: "/admin/compliance/", group: "Compliance" },
-  { label: "Question Bank & Mock Builder", href: "/admin/exams/", group: "Exams" },
-  { label: "System Health & Hostinger SMTP", href: "/admin/governance/?tab=health", group: "System" },
+  { label: "Executive Dashboard", href: "/admin/", group: "Executive Workspace" },
+  { label: "Lead Management & CRM", href: "/admin/leads/", group: "Executive Workspace" },
+  { label: "Student Management", href: "/admin/students/", group: "Executive Workspace" },
+  { label: "Add New Student", href: "/admin/students/new/", group: "Executive Workspace" },
+  { label: "Student 360° CRM", href: "/admin/crm/", group: "Executive Workspace" },
+  { label: "Paths & Steps Builder", href: "/admin/pathways/", group: "Executive Workspace" },
+  { label: "Packages & Services", href: "/admin/commerce/?tab=services", group: "Commerce" },
+  { label: "Mock Tests & XML Import", href: "/admin/exams/", group: "Examinations" },
+  { label: "Exam Configurations", href: "/admin/exam-configurations/", group: "Examinations" },
+  { label: "Payments & Pricing", href: "/admin/revenue/", group: "Commerce" },
+  { label: "Invoices", href: "/admin/invoices/", group: "Commerce" },
+  { label: "Refunds & Reconciliation", href: "/admin/refunds/", group: "Commerce" },
+  { label: "Professors & Mentorship", href: "/admin/mentorship/", group: "Operations" },
+  { label: "Reports & Analytics", href: "/admin/analytics/", group: "Operations" },
+  { label: "Communications", href: "/admin/communications/", group: "Operations" },
+  { label: "Support Tickets", href: "/admin/support/", group: "Operations" },
+  { label: "Admin Management", href: "/admin/admin-management/", group: "Administration" },
+  { label: "Role Management", href: "/admin/roles/", group: "Administration" },
+  { label: "Website Content", href: "/admin/content/", group: "Administration" },
+  { label: "System Health", href: "/admin/system-health/", group: "Administration" },
+  { label: "System Settings", href: "/admin/settings/", group: "Administration" },
+  { label: "Audit Logs", href: "/admin/audit-logs/", group: "Administration" },
 ];
 
 export function CommandPalette({
@@ -110,38 +119,58 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="Global CRM Command Palette"
     >
-      <div className="fixed inset-0 bg-[#071426]/75 backdrop-blur-xs" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#071426] text-slate-100 shadow-2xl">
-        <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-          <Search className="h-4 w-4 text-[#38BDF8]" />
+      <div className="fixed inset-0 bg-slate-950/65 backdrop-blur-xs" onClick={onClose} />
+      <div
+        className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border shadow-2xl"
+        style={{
+          backgroundColor: "var(--ps-surface, #FFFFFF)",
+          borderColor: "var(--ps-border, #E2E8F0)",
+          color: "var(--ps-text-primary, #182638)",
+        }}
+      >
+        <div
+          className="flex items-center gap-3 border-b px-4 py-3"
+          style={{ borderColor: "var(--ps-border, #E2E8F0)" }}
+        >
+          <Search className="h-4 w-4" style={{ color: "var(--ps-blue, #2563EB)" }} />
           <input
             type="text"
+            name="command-palette-search"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search students, PS IDs, leads, orders, exams, or jump to module..."
-            className="flex-1 bg-transparent text-sm text-white placeholder:text-slate-400 focus:outline-none"
+            className="flex-1 bg-transparent text-sm focus:outline-none"
+            style={{ color: "var(--ps-text-primary, #182638)" }}
           />
-          {loading && <span className="text-[11px] text-[#38BDF8]">Searching...</span>}
+          {loading && (
+            <span className="text-[11px]" style={{ color: "var(--ps-blue, #2563EB)" }}>
+              Searching...
+            </span>
+          )}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1 hover:opacity-80"
+            style={{ color: "var(--ps-text-secondary, #66758A)" }}
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto p-3 space-y-4 text-xs">
+        <div className="max-h-[60vh] space-y-4 overflow-y-auto p-3 text-xs">
           {results && results.students.length > 0 && (
             <div className="space-y-1">
-              <p className="px-2 text-[10px] font-bold tracking-wider text-[#D4AF37] uppercase">
+              <p
+                className="px-2 text-[10px] font-bold tracking-wider uppercase"
+                style={{ color: "var(--ps-accent, #B89A58)" }}
+              >
                 Students
               </p>
               {results.students.map((s) => (
@@ -149,14 +178,14 @@ export function CommandPalette({
                   key={s.studentUserId}
                   type="button"
                   onClick={() => go(`/admin/crm/?search=${encodeURIComponent(s.studentId)}`)}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-slate-500/10"
                 >
                   <span className="flex items-center gap-2">
-                    <Users className="h-3.5 w-3.5 text-[#38BDF8]" />
-                    <strong className="text-white">{s.fullName}</strong>
-                    <code className="text-[#FFE5A0]">{s.studentId}</code>
+                    <Users className="h-3.5 w-3.5" style={{ color: "var(--ps-blue)" }} />
+                    <strong>{s.fullName}</strong>
+                    <code style={{ color: "var(--ps-accent)" }}>{s.studentId}</code>
                   </span>
-                  <span className="text-slate-400">
+                  <span style={{ color: "var(--ps-text-secondary)" }}>
                     {s.targetCountryCode || "UNDECIDED"}{" "}
                     {s.targetAuthorityCode ? `(${s.targetAuthorityCode})` : ""}
                   </span>
@@ -167,7 +196,10 @@ export function CommandPalette({
 
           {results && results.leads.length > 0 && (
             <div className="space-y-1">
-              <p className="px-2 text-[10px] font-bold tracking-wider text-[#D4AF37] uppercase">
+              <p
+                className="px-2 text-[10px] font-bold tracking-wider uppercase"
+                style={{ color: "var(--ps-accent, #B89A58)" }}
+              >
                 Leads
               </p>
               {results.leads.map((l) => (
@@ -175,13 +207,13 @@ export function CommandPalette({
                   key={l.leadId}
                   type="button"
                   onClick={() => go("/admin/leads/")}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-slate-500/10"
                 >
                   <span>
-                    <strong className="text-white">{l.fullName}</strong> ·{" "}
-                    <span className="text-slate-400">{l.email}</span>
+                    <strong>{l.fullName}</strong> ·{" "}
+                    <span style={{ color: "var(--ps-text-secondary)" }}>{l.email}</span>
                   </span>
-                  <span className="text-[#38BDF8]">{l.status}</span>
+                  <span style={{ color: "var(--ps-blue)" }}>{l.status}</span>
                 </button>
               ))}
             </div>
@@ -189,7 +221,10 @@ export function CommandPalette({
 
           {results && results.orders.length > 0 && (
             <div className="space-y-1">
-              <p className="px-2 text-[10px] font-bold tracking-wider text-[#D4AF37] uppercase">
+              <p
+                className="px-2 text-[10px] font-bold tracking-wider uppercase"
+                style={{ color: "var(--ps-accent, #B89A58)" }}
+              >
                 Orders
               </p>
               {results.orders.map((o) => (
@@ -197,14 +232,14 @@ export function CommandPalette({
                   key={o.orderNumber}
                   type="button"
                   onClick={() => go("/admin/commerce/?tab=orders")}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-slate-500/10"
                 >
                   <span className="flex items-center gap-2">
-                    <FileText className="h-3.5 w-3.5 text-[#D4AF37]" />
-                    <code className="text-white">{o.orderNumber}</code>
-                    <span className="text-slate-400">({o.studentId})</span>
+                    <FileText className="h-3.5 w-3.5" style={{ color: "var(--ps-accent)" }} />
+                    <code>{o.orderNumber}</code>
+                    <span style={{ color: "var(--ps-text-secondary)" }}>({o.studentId})</span>
                   </span>
-                  <span className="text-emerald-300">{o.status}</span>
+                  <span style={{ color: "var(--ps-emerald)" }}>{o.status}</span>
                 </button>
               ))}
             </div>
@@ -212,7 +247,10 @@ export function CommandPalette({
 
           {results && results.examinations.length > 0 && (
             <div className="space-y-1">
-              <p className="px-2 text-[10px] font-bold tracking-wider text-[#D4AF37] uppercase">
+              <p
+                className="px-2 text-[10px] font-bold tracking-wider uppercase"
+                style={{ color: "var(--ps-accent, #B89A58)" }}
+              >
                 Examinations
               </p>
               {results.examinations.map((ex) => (
@@ -220,20 +258,23 @@ export function CommandPalette({
                   key={ex.examCode}
                   type="button"
                   onClick={() => go("/admin/exams/")}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-slate-500/10"
                 >
                   <span className="flex items-center gap-2">
-                    <GraduationCap className="h-3.5 w-3.5 text-[#38BDF8]" />
-                    <strong className="text-white">{ex.title}</strong>
+                    <GraduationCap className="h-3.5 w-3.5" style={{ color: "var(--ps-blue)" }} />
+                    <strong>{ex.title}</strong>
                   </span>
-                  <span className="text-slate-400">{ex.examCategory}</span>
+                  <span style={{ color: "var(--ps-text-secondary)" }}>{ex.examCategory}</span>
                 </button>
               ))}
             </div>
           )}
 
           <div className="space-y-1">
-            <p className="px-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <p
+              className="px-2 text-[10px] font-bold tracking-wider uppercase"
+              style={{ color: "var(--ps-text-muted, #8B9BB0)" }}
+            >
               Quick Navigation
             </p>
             {filteredRoutes.map((route) => (
@@ -241,13 +282,16 @@ export function CommandPalette({
                 key={route.href}
                 type="button"
                 onClick={() => go(route.href)}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-slate-500/10"
               >
-                <span className="flex items-center gap-2 text-slate-200">
-                  <Command className="h-3.5 w-3.5 text-[#D4AF37]" />
-                  <span>{route.label}</span>
+                <span className="flex items-center gap-2">
+                  <Command className="h-3.5 w-3.5" style={{ color: "var(--ps-accent)" }} />
+                  <span className="font-medium">{route.label}</span>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
+                <span
+                  className="inline-flex items-center gap-1 text-[10px]"
+                  style={{ color: "var(--ps-text-secondary)" }}
+                >
                   <span>{route.group}</span>
                   <ArrowRight className="h-3 w-3" />
                 </span>
