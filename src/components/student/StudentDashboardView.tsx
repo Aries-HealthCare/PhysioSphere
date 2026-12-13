@@ -535,25 +535,25 @@ export function StudentDashboardView({
       </div>
 
       {/* Prominent Next Recommended Action */}
-      <div className={`rounded-2xl border p-5 ${actionBorder}`}>
+      <div className="ps-card rounded-2xl border border-[var(--ps-accent)]/40 p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/20 text-[#FFE5A0]">
+            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--ps-accent-soft)] text-[var(--ps-accent)]">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[10px] font-bold tracking-[0.18em] text-[#D4AF37] uppercase">
+              <p className="text-[10px] font-bold tracking-[0.18em] text-[var(--ps-accent)] uppercase">
                 Your Next Recommended Action
               </p>
-              <h2 className="mt-0.5 text-base font-semibold text-white">
+              <h2 className="mt-0.5 text-base font-bold text-[var(--ps-text-primary)]">
                 {nextRecommendedAction.title}
               </h2>
-              <p className="mt-1 text-xs text-slate-300">{nextRecommendedAction.description}</p>
+              <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">{nextRecommendedAction.description}</p>
             </div>
           </div>
           <Link
             href={nextRecommendedAction.ctaHref}
-            className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap"
+            className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap"
           >
             <span>{nextRecommendedAction.ctaLabel}</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -563,23 +563,23 @@ export function StudentDashboardView({
 
       {/* Onboarding state if no services purchased yet */}
       {!isUndecided && activeServices.length === 0 && commerce.activeEntitlementsCount === 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#38BDF8]/35 bg-[#102B50]/45 p-5 text-xs">
+        <div className="ps-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--ps-blue)]/30 p-5 text-xs">
           <div className="flex items-start gap-3">
-            <Package className="mt-0.5 h-5 w-5 shrink-0 text-[#D4AF37]" />
+            <Package className="mt-0.5 h-5 w-5 shrink-0 text-[var(--ps-accent)]" />
             <div>
-              <p className="font-semibold text-white">
+              <p className="font-semibold text-[var(--ps-text-primary)]">
                 Ready to unlock standalone services or build your own package?
               </p>
-              <p className="mt-0.5 text-slate-300">
+              <p className="mt-0.5 text-[var(--ps-text-secondary)]">
                 Purchase only what you need — individual mock tests, CIF/SOP mapping, coaching, or mentorship — without buying an entire country bundle.
               </p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/student/packages/" className="btn-cerulean rounded-xl px-3.5 py-2 font-semibold">
+            <Link href="/student/packages/" className="ps-btn-secondary px-3.5 py-2 font-semibold">
               Browse Services
             </Link>
-            <Link href="/student/custom-package/" className="btn-gold rounded-xl px-3.5 py-2 font-semibold">
+            <Link href="/student/custom-package/" className="ps-btn-primary px-3.5 py-2 font-semibold">
               Build Custom Package
             </Link>
           </div>
@@ -588,39 +588,121 @@ export function StudentDashboardView({
 
       {/* Pending Payment Alert */}
       {commerce.pendingOrdersCount > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-950/25 px-5 py-3 text-xs text-amber-100">
-          <span className="flex items-center gap-2">
-            <CreditCard className="h-4 w-4 text-amber-300" />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-3 text-xs text-amber-600">
+          <span className="flex items-center gap-2 font-medium">
+            <CreditCard className="h-4 w-4" />
             You have {commerce.pendingOrdersCount} order(s) awaiting payment confirmation.
           </span>
-          <Link href="/student/payments/" className="font-semibold text-[#FFE5A0] underline hover:text-white">
+          <Link href="/student/payments/" className="font-semibold text-[var(--ps-accent)] underline">
             View My Purchases →
           </Link>
         </div>
       )}
 
-      {/* VARIANT 1: UNDECIDED DASHBOARD */}
+      {/* VARIANT 1: UNDECIDED / PRE-ACTIVATION WELCOME WORKSPACE */}
       {isUndecided ? (
         <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              {card ? (
+                <DigitalStudentIdCard card={card} />
+              ) : (
+                <div className="ps-card flex h-full min-h-[220px] flex-col justify-between rounded-2xl p-6">
+                  <div>
+                    <p className="text-[11px] font-bold tracking-widest text-[var(--ps-accent)] uppercase">
+                      Digital Academic Membership
+                    </p>
+                    <h2 className="mt-2 font-serif text-xl font-bold text-[var(--ps-text-primary)]">
+                      {student.fullName}
+                    </h2>
+                    <p className="font-mono text-sm text-[var(--ps-blue)]">{student.studentId}</p>
+                  </div>
+                  <Link
+                    href="/student/id-card/"
+                    className="ps-btn-primary inline-flex w-fit items-center gap-2 px-4 py-2 text-xs font-semibold"
+                  >
+                    Open Interactive 3D ID Card →
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 lg:col-span-7">
+              <div className="ps-card rounded-2xl border border-[var(--ps-accent)]/40 p-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1 max-w-md">
+                  <span className="inline-block rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 uppercase">
+                    Introductory Student Offer
+                  </span>
+                  <h3 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+                    One-on-One Country Selection Consultation
+                  </h3>
+                  <p className="text-xs text-[var(--ps-text-secondary)]">
+                    Unsure between UK, Canada, Australia, USA, or UAE? Speak directly with a senior advisor before choosing your pathway.
+                  </p>
+                </div>
+                <div className="text-right space-y-2">
+                  <div>
+                    <span className="text-xs text-[var(--ps-text-muted)] line-through mr-2">₹1,599</span>
+                    <span className="font-serif text-2xl font-bold text-[var(--ps-accent)]">₹999</span>
+                  </div>
+                  <Link
+                    href="/student/consultation/"
+                    className="ps-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
+                  >
+                    <Compass className="h-3.5 w-3.5" />
+                    <span>Book Consultation</span>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="ps-card rounded-2xl p-4 flex flex-col justify-between space-y-3 text-xs">
+                  <div>
+                    <p className="text-[11px] font-bold text-[var(--ps-blue)] uppercase">Featured Bundles</p>
+                    <h4 className="mt-1 font-bold text-[var(--ps-text-primary)]">3 Curated Destination Packages</h4>
+                    <p className="mt-1 text-[var(--ps-text-secondary)]">
+                      Essential, Advanced &amp; Premium plans unlock once you confirm a country.
+                    </p>
+                  </div>
+                  <Link href="/student/packages/" className="ps-btn-secondary w-fit px-3.5 py-1.5 font-semibold">
+                    Preview Packages →
+                  </Link>
+                </div>
+                <div className="ps-card rounded-2xl p-4 flex flex-col justify-between space-y-3 text-xs">
+                  <div>
+                    <p className="text-[11px] font-bold text-[var(--ps-accent)] uppercase">Flexible Commerce</p>
+                    <h4 className="mt-1 font-bold text-[var(--ps-text-primary)]">Build Your Own Package</h4>
+                    <p className="mt-1 text-[var(--ps-text-secondary)]">
+                      Combine individual services &amp; mock credits with automatic discount rules.
+                    </p>
+                  </div>
+                  <Link href="/student/custom-package/" className="ps-btn-secondary w-fit px-3.5 py-1.5 font-semibold">
+                    Custom Builder →
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-xl font-semibold text-white">
+              <h2 className="font-serif text-xl font-bold text-[var(--ps-text-primary)]">
                 Explore International Destinations ({countries.length})
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--ps-text-secondary)]">
                 Shortlisted: {student.shortlistedCountries.length} country(ies) · Official authority fees are strictly separate from PhysioSphere charges.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/student/countries/"
-                className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
+                className="ps-btn-secondary px-4 py-2 text-xs font-semibold"
               >
                 Side-by-Side Comparison Tool
               </Link>
               <Link
                 href="/student/consultation/"
-                className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+                className="ps-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
               >
                 <Compass className="h-3.5 w-3.5" />
                 Request Country Consultation
@@ -637,15 +719,15 @@ export function StudentDashboardView({
               return (
                 <div
                   key={country.code}
-                  className="glass-obsidian flex flex-col justify-between rounded-3xl border border-white/10 p-6 transition-all hover:border-[#D4AF37]/40"
+                  className="ps-card flex flex-col justify-between rounded-2xl p-6 transition-all hover:border-[var(--ps-accent)]/50"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-bold tracking-wider text-[#38BDF8] uppercase">
+                        <p className="text-xs font-bold tracking-wider text-[var(--ps-blue)] uppercase">
                           {meta?.flag || "🌍"} {country.region}
                         </p>
-                        <h3 className="mt-1 font-serif text-xl font-semibold text-white">
+                        <h3 className="mt-1 font-serif text-xl font-bold text-[var(--ps-text-primary)]">
                           {country.name}
                         </h3>
                       </div>
@@ -656,8 +738,8 @@ export function StudentDashboardView({
                         aria-label={`Shortlist ${country.name}`}
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                           isShortlisted
-                            ? "border-[#D4AF37]/60 bg-[#D4AF37]/20 text-[#FFE5A0]"
-                            : "border-white/15 bg-white/5 text-slate-300 hover:text-white"
+                            ? "border-[var(--ps-accent)] bg-[var(--ps-accent-soft)] text-[var(--ps-accent)]"
+                            : "border-[var(--ps-border)] bg-[var(--ps-surface-muted)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)]"
                         }`}
                       >
                         {isShortlisted ? (
@@ -669,25 +751,25 @@ export function StudentDashboardView({
                       </button>
                     </div>
 
-                    <p className="mt-2 text-xs leading-relaxed text-slate-300">{country.summary}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-[var(--ps-text-secondary)]">{country.summary}</p>
 
                     {primaryAuth && (
-                      <div className="mt-4 space-y-2 rounded-2xl border border-white/10 bg-[#071426]/65 p-3.5 text-[11px]">
+                      <div className="ps-card-muted mt-4 space-y-2 rounded-xl p-3.5 text-[11px]">
                         <div className="flex justify-between gap-2">
-                          <span className="text-slate-400">Authority</span>
-                          <span className="text-right font-semibold text-white">
+                          <span className="text-[var(--ps-text-secondary)]">Authority</span>
+                          <span className="text-right font-semibold text-[var(--ps-text-primary)]">
                             {primaryAuth.code} — {primaryAuth.name}
                           </span>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <span className="text-slate-400">Exam</span>
-                          <span className="text-right text-[#7DD3FC]">
+                          <span className="text-[var(--ps-text-secondary)]">Exam</span>
+                          <span className="text-right font-semibold text-[var(--ps-blue)]">
                             {primaryAuth.examName || "No Written Exam"}
                           </span>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <span className="text-slate-400">Timeline</span>
-                          <span className="text-right text-slate-200">
+                          <span className="text-[var(--ps-text-secondary)]">Timeline</span>
+                          <span className="text-right text-[var(--ps-text-primary)]">
                             {primaryAuth.estimatedTimeline}
                           </span>
                         </div>
@@ -699,7 +781,7 @@ export function StudentDashboardView({
                                 href={lnk.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-[10px] text-[#38BDF8] hover:underline"
+                                className="inline-flex items-center gap-1 text-[10px] text-[var(--ps-blue)] hover:underline"
                               >
                                 <span>{lnk.label}</span>
                                 <ExternalLink className="h-2.5 w-2.5" />
@@ -717,13 +799,13 @@ export function StudentDashboardView({
                           value={usStateInput}
                           onChange={(e) => setUsStateInput(e.target.value)}
                           placeholder="Optional target US State (e.g. New York)"
-                          className="w-full rounded-xl border border-white/15 bg-[#071426] px-3 py-1.5 text-xs text-white placeholder:text-slate-500"
+                          className="ps-input w-full px-3 py-1.5 text-xs"
                         />
                       </div>
                     )}
                   </div>
 
-                  <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
+                  <div className="mt-4 space-y-2 border-t border-[var(--ps-border)] pt-4">
                     {country.code === "AE" ? (
                       <div className="grid grid-cols-3 gap-2">
                         {["DHA", "DOH", "MOHAP"].map((auth) => (
@@ -732,7 +814,7 @@ export function StudentDashboardView({
                             type="button"
                             disabled={selectingCode !== null}
                             onClick={() => void handleSelectDestination("AE", auth)}
-                            className="btn-cerulean rounded-xl px-2 py-2 text-[11px] font-semibold disabled:opacity-50"
+                            className="ps-btn-primary px-2 py-2 text-[11px] font-semibold disabled:opacity-50"
                           >
                             {selectingCode === `AE-${auth}` ? "..." : `Select ${auth}`}
                           </button>
@@ -743,7 +825,7 @@ export function StudentDashboardView({
                         type="button"
                         disabled={selectingCode !== null}
                         onClick={() => void handleSelectDestination(country.code)}
-                        className="btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold disabled:opacity-50"
+                        className="ps-btn-primary flex w-full items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold disabled:opacity-50"
                       >
                         {selectingCode === `${country.code}-` && (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -757,7 +839,7 @@ export function StudentDashboardView({
             })}
           </div>
 
-          <p className="rounded-2xl border border-white/10 bg-[#071426]/60 px-4 py-3 text-[11px] text-slate-400">
+          <p className="ps-card-muted rounded-xl px-4 py-3 text-[11px] text-[var(--ps-text-secondary)]">
             Regulatory Disclaimer: PhysioSphere provides structured education, documentation preparation, and exam training. Final eligibility, credential equivalency, visas, employment, and licensure remain under the authority of the respective national regulators.
           </p>
         </div>
@@ -770,19 +852,19 @@ export function StudentDashboardView({
               {card ? (
                 <DigitalStudentIdCard card={card} />
               ) : (
-                <div className="glass-obsidian flex h-full min-h-[240px] flex-col justify-between rounded-3xl p-6">
+                <div className="ps-card flex h-full min-h-[240px] flex-col justify-between rounded-2xl p-6">
                   <div>
-                    <p className="text-[11px] font-bold tracking-widest text-[#D4AF37] uppercase">
+                    <p className="text-[11px] font-bold tracking-widest text-[var(--ps-accent)] uppercase">
                       Digital Academic Membership
                     </p>
-                    <h2 className="mt-2 font-serif text-xl font-semibold text-white">
+                    <h2 className="mt-2 font-serif text-xl font-bold text-[var(--ps-text-primary)]">
                       {student.fullName}
                     </h2>
-                    <p className="font-mono text-sm text-[#38BDF8]">{student.studentId}</p>
+                    <p className="font-mono text-sm text-[var(--ps-blue)]">{student.studentId}</p>
                   </div>
                   <Link
                     href="/student/id-card/"
-                    className="btn-cerulean inline-flex w-fit items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+                    className="ps-btn-primary inline-flex w-fit items-center gap-2 px-4 py-2 text-xs font-semibold"
                   >
                     Open Interactive 3D ID Card →
                   </Link>
@@ -793,26 +875,26 @@ export function StudentDashboardView({
             {/* Goal-Relevant KPI Grid */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
               {showJourney && (
-                <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
+                <div className="ps-card flex flex-col justify-between rounded-2xl p-5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                      <p className="text-[11px] font-semibold tracking-wider text-[var(--ps-text-secondary)] uppercase">
                         Administrative Pathway
                       </p>
-                      <p className="mt-1 font-serif text-3xl font-bold text-[#38BDF8]">
+                      <p className="mt-1 font-serif text-3xl font-bold text-[var(--ps-blue)]">
                         {pathway ? `${pathway.completionPercent}%` : "0%"}
                       </p>
                     </div>
-                    <Route className="h-5 w-5 text-[#38BDF8]" />
+                    <Route className="h-5 w-5 text-[var(--ps-blue)]" />
                   </div>
                   <div className="mt-3">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="h-2 w-full overflow-hidden rounded-full border border-[var(--ps-border)] bg-[var(--ps-surface-muted)]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-emerald-400"
+                        className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#059669]"
                         style={{ width: `${pathway?.completionPercent ?? 0}%` }}
                       />
                     </div>
-                    <p className="mt-2 text-xs text-slate-300">
+                    <p className="mt-2 text-xs text-[var(--ps-text-secondary)]">
                       {pathway
                         ? `${pathway.completedStagesCount}/${pathway.totalApplicableStages} milestones · Current: ${pathway.currentStage?.name || "Complete"}`
                         : "Licensing roadmap ready"}
@@ -822,24 +904,24 @@ export function StudentDashboardView({
               )}
 
               {showDocumentationChecklist && (
-                <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
+                <div className="ps-card flex flex-col justify-between rounded-2xl p-5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                      <p className="text-[11px] font-semibold tracking-wider text-[var(--ps-text-secondary)] uppercase">
                         Document Vault
                       </p>
-                      <p className="mt-1 font-serif text-3xl font-bold text-[#FFE5A0]">
+                      <p className="mt-1 font-serif text-3xl font-bold text-[var(--ps-accent)]">
                         {documents.approvedCount}/{documents.totalUploaded}
                       </p>
                     </div>
-                    <FolderLock className="h-5 w-5 text-[#D4AF37]" />
+                    <FolderLock className="h-5 w-5 text-[var(--ps-accent)]" />
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
-                    <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-slate-300">
+                    <span className="ps-card-muted rounded-full px-2.5 py-0.5 text-[var(--ps-text-secondary)]">
                       {documents.pendingReviewCount} Under Review
                     </span>
                     {documents.correctionRequiredCount > 0 && (
-                      <span className="rounded-full bg-rose-950/60 px-2.5 py-0.5 font-semibold text-rose-300">
+                      <span className="rounded-full bg-rose-500/15 px-2.5 py-0.5 font-semibold text-rose-600">
                         {documents.correctionRequiredCount} Correction Req
                       </span>
                     )}
@@ -847,49 +929,49 @@ export function StudentDashboardView({
                 </div>
               )}
 
-              <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
+              <div className="ps-card flex flex-col justify-between rounded-2xl p-5">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                    <p className="text-[11px] font-semibold tracking-wider text-[var(--ps-text-secondary)] uppercase">
                       Active Services &amp; Credits
                     </p>
-                    <p className="mt-1 font-serif text-3xl font-bold text-emerald-300">
+                    <p className="mt-1 font-serif text-3xl font-bold text-emerald-600">
                       {activeServices.length || commerce.activeEntitlementsCount}
                     </p>
                   </div>
-                  <Layers className="h-5 w-5 text-emerald-400" />
+                  <Layers className="h-5 w-5 text-emerald-600" />
                 </div>
-                <div className="mt-3 flex items-center justify-between text-xs text-slate-300">
+                <div className="mt-3 flex items-center justify-between text-xs text-[var(--ps-text-secondary)]">
                   <span>{commerce.remainingMockCredits} mock credit(s)</span>
-                  <Link href="/student/my-services/" className="text-[#38BDF8] hover:underline">
+                  <Link href="/student/my-services/" className="font-semibold text-[var(--ps-blue)] hover:underline">
                     Manage Services →
                   </Link>
                 </div>
               </div>
 
               {showExamStats && (
-                <div className="glass-obsidian flex flex-col justify-between rounded-2xl border border-white/10 p-5">
+                <div className="ps-card flex flex-col justify-between rounded-2xl p-5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                      <p className="text-[11px] font-semibold tracking-wider text-[var(--ps-text-secondary)] uppercase">
                         Preparation &amp; Readiness
                       </p>
-                      <p className="mt-1 font-serif text-3xl font-bold text-white">
+                      <p className="mt-1 font-serif text-3xl font-bold text-[var(--ps-text-primary)]">
                         {examinations.latestScorePercent !== null
                           ? `${examinations.latestScorePercent}%`
                           : "—"}
                       </p>
                     </div>
-                    <TrendingUp className="h-5 w-5 text-[#D4AF37]" />
+                    <TrendingUp className="h-5 w-5 text-[var(--ps-accent)]" />
                   </div>
                   <div className="mt-3 text-[11px]">
-                    <p className="font-semibold text-[#FFE5A0]">
+                    <p className="font-semibold text-[var(--ps-accent)]">
                       {examinations.readiness
                         ? READINESS_LABELS[examinations.readiness.classification] ||
                           examinations.readiness.classification
                         : "Ready for your first mock simulation"}
                     </p>
-                    <p className="mt-0.5 text-[10px] text-slate-400">
+                    <p className="mt-0.5 text-[10px] text-[var(--ps-text-secondary)]">
                       Internal preparation indicator only — not an official pass guarantee.
                     </p>
                   </div>
@@ -903,14 +985,14 @@ export function StudentDashboardView({
             {/* Left Main Card: Active Purchased Services (custom/all) OR Licensing Pathway Milestones */}
             <div className="space-y-6 lg:col-span-7">
               {activeServices.length > 0 && (
-                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                <div className="ps-card rounded-2xl p-6">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-serif text-lg font-semibold text-white">
+                    <h2 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
                       My Active Services ({activeServices.length})
                     </h2>
                     <Link
                       href="/student/my-services/"
-                      className="text-xs font-semibold text-[#38BDF8] hover:underline"
+                      className="text-xs font-semibold text-[var(--ps-blue)] hover:underline"
                     >
                       View Delivery &amp; Validity →
                     </Link>
@@ -919,16 +1001,16 @@ export function StudentDashboardView({
                     {activeServices.slice(0, 4).map((svc) => (
                       <div
                         key={svc.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#071426]/65 px-4 py-3 text-xs"
+                        className="ps-card-muted flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-xs"
                       >
                         <div>
-                          <p className="font-semibold text-white">{svc.serviceName}</p>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="font-semibold text-[var(--ps-text-primary)]">{svc.serviceName}</p>
+                          <p className="text-[11px] text-[var(--ps-text-secondary)]">
                             Valid until {new Date(svc.validUntil).toLocaleDateString()} ·{" "}
                             Credits: {svc.remainingCredits}/{svc.totalCredits}
                           </p>
                         </div>
-                        <span className="rounded-full bg-[#163D73] px-2.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC] capitalize">
+                        <span className="rounded-full bg-[var(--ps-blue-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ps-blue)] capitalize">
                           {svc.deliveryStatus.replace(/_/g, " ")}
                         </span>
                       </div>
@@ -938,21 +1020,21 @@ export function StudentDashboardView({
               )}
 
               {showJourney && (
-                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                <div className="ps-card rounded-2xl p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="font-serif text-lg font-semibold text-white">
+                      <h2 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
                         Licensing Pathway ({pathway?.authorityCode || student.targetAuthorityCode})
                       </h2>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[var(--ps-text-secondary)]">
                         Payment, service delivery, and official regulator outcomes remain tracked separately.
                       </p>
                     </div>
                     <Link
                       href="/student/journey/"
-                      className="text-xs font-semibold text-[#38BDF8] hover:underline"
+                      className="text-xs font-semibold text-[var(--ps-blue)] hover:underline"
                     >
-                      Open Interactive Flowchart →
+                      Open Flight Progress →
                     </Link>
                   </div>
 
@@ -961,23 +1043,23 @@ export function StudentDashboardView({
                       {pathway.stages.slice(0, 5).map((stage) => (
                         <div
                           key={stage.stageKey}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#071426]/65 px-4 py-3 text-xs"
+                          className="ps-card-muted flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-semibold text-white">
+                            <p className="font-semibold text-[var(--ps-text-primary)]">
                               {stage.order}. {stage.name}
                             </p>
-                            <p className="text-[11px] text-slate-400 capitalize">
+                            <p className="text-[11px] text-[var(--ps-text-secondary)] capitalize">
                               {stage.category.replace(/_/g, " ")} · Payment: {stage.paymentStatus}
                             </p>
                           </div>
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                               stage.stageStatus === "Completed" || stage.stageStatus === "Verified"
-                                ? "bg-emerald-950/60 text-emerald-300"
+                                ? "bg-emerald-500/15 text-emerald-600"
                                 : stage.stageStatus === "Correction Required"
-                                ? "bg-rose-950/60 text-rose-300"
-                                : "bg-[#163D73] text-[#7DD3FC]"
+                                ? "bg-rose-500/15 text-rose-600"
+                                : "bg-[var(--ps-blue-soft)] text-[var(--ps-blue)]"
                             }`}
                           >
                             {stage.stageStatus}
@@ -986,7 +1068,7 @@ export function StudentDashboardView({
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-4 text-xs text-slate-400">
+                    <p className="mt-4 text-xs text-[var(--ps-text-secondary)]">
                       Visit My Journey for your step-by-step regulatory checklist.
                     </p>
                   )}
@@ -994,22 +1076,22 @@ export function StudentDashboardView({
               )}
 
               {variant === "mock_exam_prep" && (
-                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                <div className="ps-card rounded-2xl p-6">
                   <div className="flex items-center justify-between">
-                    <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-white">
-                      <GraduationCap className="h-5 w-5 text-[#D4AF37]" />
+                    <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+                      <GraduationCap className="h-5 w-5 text-[var(--ps-accent)]" />
                       <span>{student.targetExamCode || "Licensing"} Mock Examinations</span>
                     </h2>
                     <Link
                       href="/student/exams/"
-                      className="btn-cerulean rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+                      className="ps-btn-primary px-3.5 py-1.5 text-xs font-semibold"
                     >
                       Launch Simulation →
                     </Link>
                   </div>
-                  <p className="mt-2 text-xs text-slate-300">
-                    Active Exam Credits: <strong className="text-[#FFE5A0]">{commerce.remainingMockCredits}</strong> ·
-                    Completed Mock Attempts: <strong className="text-white">{examinations.completedAttemptsCount}</strong>
+                  <p className="mt-2 text-xs text-[var(--ps-text-secondary)]">
+                    Active Exam Credits: <strong className="text-[var(--ps-accent)]">{commerce.remainingMockCredits}</strong> ·
+                    Completed Mock Attempts: <strong className="text-[var(--ps-text-primary)]">{examinations.completedAttemptsCount}</strong>
                   </p>
                 </div>
               )}
@@ -1021,28 +1103,28 @@ export function StudentDashboardView({
                 studyAndCoaching.latestGuidance ||
                 activeFeatures.has("mentor_guidance") ||
                 activeFeatures.has("appointments")) && (
-                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                <div className="ps-card rounded-2xl p-6">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-serif text-lg font-semibold text-white">
+                    <h2 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
                       Mentorship &amp; Appointments
                     </h2>
                     <Link
                       href="/student/appointments/"
-                      className="text-xs font-semibold text-[#38BDF8] hover:underline"
+                      className="text-xs font-semibold text-[var(--ps-blue)] hover:underline"
                     >
                       Schedule →
                     </Link>
                   </div>
 
                   {studyAndCoaching.assignedMentor && (
-                    <div className="mt-3 rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 p-3 text-xs">
-                      <p className="text-[10px] font-bold text-[#D4AF37] uppercase">
+                    <div className="mt-3 rounded-xl border border-[var(--ps-accent)]/35 bg-[var(--ps-accent-soft)] p-3 text-xs">
+                      <p className="text-[10px] font-bold text-[var(--ps-accent)] uppercase">
                         Assigned Mentor
                       </p>
-                      <p className="mt-0.5 font-semibold text-white">
+                      <p className="mt-0.5 font-semibold text-[var(--ps-text-primary)]">
                         {studyAndCoaching.assignedMentor.fullName}
                       </p>
-                      <p className="text-[11px] text-slate-300">
+                      <p className="text-[11px] text-[var(--ps-text-secondary)]">
                         {studyAndCoaching.assignedMentor.designation} ·{" "}
                         {studyAndCoaching.assignedMentor.department}
                       </p>
@@ -1050,20 +1132,20 @@ export function StudentDashboardView({
                   )}
 
                   {studyAndCoaching.latestGuidance ? (
-                    <div className="mt-3 rounded-2xl border border-white/10 bg-[#071426]/65 p-3.5 text-xs">
-                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#38BDF8] uppercase">
+                    <div className="ps-card-muted mt-3 rounded-xl p-3.5 text-xs">
+                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-[var(--ps-blue)] uppercase">
                         <MessageSquare className="h-3 w-3" />
                         <span>Latest Mentor Note · {studyAndCoaching.latestGuidance.authorName}</span>
                       </div>
-                      <p className="mt-1 font-semibold text-white">
+                      <p className="mt-1 font-semibold text-[var(--ps-text-primary)]">
                         {studyAndCoaching.latestGuidance.title}
                       </p>
-                      <p className="mt-1 line-clamp-2 text-[11px] text-slate-300">
+                      <p className="mt-1 line-clamp-2 text-[11px] text-[var(--ps-text-secondary)]">
                         {studyAndCoaching.latestGuidance.body}
                       </p>
                     </div>
                   ) : (
-                    <p className="mt-3 text-xs text-slate-400">
+                    <p className="mt-3 text-xs text-[var(--ps-text-secondary)]">
                       No mentor guidance notes posted yet.
                     </p>
                   )}
@@ -1073,37 +1155,37 @@ export function StudentDashboardView({
               {(activeFeatures.has("study_planner") ||
                 activeFeatures.has("topic_practice") ||
                 showExamStats) && (
-                <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+                <div className="ps-card rounded-2xl p-6">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-serif text-lg font-semibold text-white">
+                    <h2 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
                       Study Focus &amp; Topics
                     </h2>
                     <Link
                       href="/student/topics/"
-                      className="text-xs font-semibold text-[#38BDF8] hover:underline"
+                      className="text-xs font-semibold text-[var(--ps-blue)] hover:underline"
                     >
                       Topic Practice →
                     </Link>
                   </div>
 
                   {studyAndCoaching.nextStudyTask ? (
-                    <div className="mt-3 rounded-2xl border border-white/10 bg-[#071426]/65 p-3.5 text-xs">
+                    <div className="ps-card-muted mt-3 rounded-xl p-3.5 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D4AF37] uppercase">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--ps-accent)] uppercase">
                           <Calendar className="h-3 w-3" /> Next Study Task ({studyAndCoaching.pendingStudyTasksCount} pending)
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-[var(--ps-text-secondary)]">
                           Due {new Date(studyAndCoaching.nextStudyTask.dueDate).toLocaleDateString()}
                         </span>
                       </div>
-                      <p className="mt-1 font-semibold text-white">
+                      <p className="mt-1 font-semibold text-[var(--ps-text-primary)]">
                         {studyAndCoaching.nextStudyTask.title}
                       </p>
                     </div>
                   ) : (
-                    <p className="mt-3 text-xs text-slate-400">
+                    <p className="mt-3 text-xs text-[var(--ps-text-secondary)]">
                       Open{" "}
-                      <Link href="/student/study-planner/" className="text-[#38BDF8] underline">
+                      <Link href="/student/study-planner/" className="font-semibold text-[var(--ps-blue)] underline">
                         Study Planner
                       </Link>{" "}
                       to structure your weekly revision hours.
@@ -1114,14 +1196,14 @@ export function StudentDashboardView({
                     examinations.readiness?.weakTopics &&
                     examinations.readiness.weakTopics.length > 0 && (
                       <div className="mt-3">
-                        <p className="text-[10px] font-bold text-amber-300 uppercase">
+                        <p className="text-[10px] font-bold text-amber-600 uppercase">
                           Priority Revision Topics
                         </p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {examinations.readiness.weakTopics.slice(0, 4).map((wt) => (
                             <span
                               key={wt}
-                              className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-950/35 px-2.5 py-0.5 text-[11px] text-amber-200"
+                              className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-600"
                             >
                               <FileWarning className="h-3 w-3" />
                               {wt}
@@ -1134,17 +1216,17 @@ export function StudentDashboardView({
               )}
 
               {/* Customise Packages Shortcut */}
-              <div className="glass-obsidian rounded-3xl border border-[#D4AF37]/30 p-5 text-xs">
-                <p className="font-bold text-[#D4AF37] uppercase">Flexible Packages</p>
-                <p className="mt-1 font-serif text-base font-semibold text-white">
+              <div className="ps-card rounded-2xl border border-[var(--ps-accent)]/35 p-5 text-xs">
+                <p className="font-bold text-[var(--ps-accent)] uppercase">Flexible Packages</p>
+                <p className="mt-1 font-serif text-base font-bold text-[var(--ps-text-primary)]">
                   Tailor Your Own Service Bundle
                 </p>
-                <p className="mt-1 text-slate-300">
+                <p className="mt-1 text-[var(--ps-text-secondary)]">
                   Combine standalone documentation, mock tests, or mentorship credits without paying for services you do not need.
                 </p>
                 <Link
                   href="/student/custom-package/"
-                  className="btn-gold mt-3 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold"
+                  className="ps-btn-primary mt-3 inline-flex items-center gap-1.5 px-4 py-2 font-semibold"
                 >
                   <span>Build Custom Package</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -1160,21 +1242,21 @@ export function StudentDashboardView({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
         >
           <form
             onSubmit={handleSaveGoals}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#D4AF37]/40 bg-[#071426] p-6 text-xs text-white shadow-2xl"
+            className="ps-card max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--ps-accent)]/40 p-6 text-xs shadow-2xl"
           >
-            <h2 className="font-serif text-xl font-semibold text-[#FFE5A0]">
+            <h2 className="font-serif text-xl font-bold text-[var(--ps-accent)]">
               Personalise Your Student Portal &amp; Career Goals
             </h2>
-            <p className="mt-1 text-slate-300">
+            <p className="mt-1 text-[var(--ps-text-secondary)]">
               Choose your primary goal so your sidebar and dashboard show only the tools relevant to you. Compatible secondary goals are optional.
             </p>
 
             <div className="mt-4 space-y-2">
-              <p className="font-semibold text-[#38BDF8] uppercase">Primary Career Goal</p>
+              <p className="font-semibold text-[var(--ps-blue)] uppercase">Primary Career Goal</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {STUDENT_GOALS.map((goalKey) => {
                   const meta = STUDENT_GOAL_LABELS[goalKey];
@@ -1184,14 +1266,14 @@ export function StudentDashboardView({
                       key={goalKey}
                       type="button"
                       onClick={() => setDraftPrimaryGoal(goalKey)}
-                      className={`rounded-2xl border p-3 text-left transition-colors ${
+                      className={`rounded-xl border p-3 text-left transition-colors ${
                         checked
-                          ? "border-[#D4AF37] bg-[#D4AF37]/15 text-white"
-                          : "border-white/10 bg-[#0B1C35] text-slate-300 hover:border-white/25"
+                          ? "border-[var(--ps-accent)] bg-[var(--ps-accent-soft)] text-[var(--ps-text-primary)]"
+                          : "border-[var(--ps-border)] bg-[var(--ps-surface-muted)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)]"
                       }`}
                     >
                       <p className="font-semibold">{meta.title}</p>
-                      <p className="mt-0.5 text-[11px] text-slate-400">{meta.subtitle}</p>
+                      <p className="mt-0.5 text-[11px] text-[var(--ps-text-secondary)]">{meta.subtitle}</p>
                     </button>
                   );
                 })}
@@ -1199,7 +1281,7 @@ export function StudentDashboardView({
             </div>
 
             <div className="mt-4 space-y-2">
-              <p className="font-semibold text-slate-300 uppercase">
+              <p className="font-semibold text-[var(--ps-text-secondary)] uppercase">
                 Additional Compatible Goals (Optional)
               </p>
               <div className="flex flex-wrap gap-2">
@@ -1216,8 +1298,8 @@ export function StudentDashboardView({
                       }
                       className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${
                         selected
-                          ? "border-[#38BDF8] bg-[#38BDF8]/20 text-[#7DD3FC]"
-                          : "border-white/15 bg-white/5 text-slate-300"
+                          ? "border-[var(--ps-blue)] bg-[var(--ps-blue-soft)] text-[var(--ps-blue)]"
+                          : "border-[var(--ps-border)] bg-[var(--ps-surface-muted)] text-[var(--ps-text-secondary)]"
                       }`}
                     >
                       {STUDENT_GOAL_LABELS[g].title}
@@ -1227,18 +1309,18 @@ export function StudentDashboardView({
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3 border-t border-white/10 pt-4">
+            <div className="mt-6 flex justify-end gap-3 border-t border-[var(--ps-border)] pt-4">
               <button
                 type="button"
                 onClick={() => setGoalModalOpen(false)}
-                className="rounded-xl border border-white/15 px-4 py-2 text-slate-300"
+                className="ps-btn-secondary px-4 py-2 font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingGoals}
-                className="btn-gold rounded-xl px-5 py-2 font-semibold disabled:opacity-50"
+                className="ps-btn-primary px-5 py-2 font-semibold disabled:opacity-50"
               >
                 {savingGoals ? "Applying..." : "Save & Personalise Workspace"}
               </button>

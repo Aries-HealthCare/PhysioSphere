@@ -136,6 +136,7 @@ export interface PersonalisedStudentExperience {
   targetExamCode: string | null;
   primaryGoal: StudentGoal | null;
   secondaryGoals: StudentGoal[];
+  workspaceMode?: "pre_activation" | "consultation_only" | "active_paid";
   dashboardVariant: DashboardVariant;
   activeFeatures: PortalFeatureKey[];
   showExamStats: boolean;

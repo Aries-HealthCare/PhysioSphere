@@ -98,9 +98,7 @@ function ExamsCentreContent() {
       apiClient.get<{ profiles: ExamProfileRecord[] }>("/examinations/profiles", {
         skipAuth: true,
       }),
-      apiClient.get<{ examinations: PublishedExamRecord[] }>("/examinations", {
-        skipAuth: true,
-      }),
+      apiClient.get<{ examinations: PublishedExamRecord[] }>("/examinations"),
       apiClient.get<{ entitlements: EntitlementRecord[] }>("/entitlements/me"),
       apiClient.get<{ results: ResultSummary[] }>("/exam-results/me"),
     ]).then(([profRes, exRes, entRes, resRes]) => {
