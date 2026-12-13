@@ -400,9 +400,9 @@ export function StudentPortalLayout({
                 onClick={onNavigate}
                 className={`group flex flex-1 items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium transition-all ${
                   isDirectActive
-                    ? "border border-[#D4AF37]/60 bg-gradient-to-r from-[#D4AF37]/20 to-[#163D73]/40 text-[#FFE5A0] shadow-sm"
+                    ? "border border-[#D4AF37]/70 bg-gradient-to-r from-[#C7AA68] to-[#B89A58] font-semibold text-[#0F172A] shadow-sm"
                     : childActive
-                    ? "border border-[#38BDF8]/35 bg-[#102B50]/60 text-white"
+                    ? "border border-white/20 bg-white/10 text-white"
                     : "border border-transparent text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -413,7 +413,11 @@ export function StudentPortalLayout({
                 >
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      isActive ? "text-[#D4AF37]" : "text-[#38BDF8] group-hover:text-[#7DD3FC]"
+                      isDirectActive
+                        ? "text-[#0F172A]"
+                        : isActive
+                        ? "text-[#FFE5A0]"
+                        : "text-[#38BDF8] group-hover:text-[#7DD3FC]"
                     }`}
                   />
                   {!isCollapsed && <span className="truncate">{item.label}</span>}
@@ -460,13 +464,13 @@ export function StudentPortalLayout({
                       onClick={onNavigate}
                       className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                         childIsActive
-                          ? "bg-[#D4AF37]/15 font-semibold text-[#FFE5A0]"
+                          ? "bg-[#C7AA68] font-semibold text-[#0F172A] shadow-sm"
                           : "text-slate-300 hover:bg-white/5 hover:text-white"
                       }`}
                     >
                       <span className="truncate">{child.label}</span>
                       {child.badge && (
-                        <span className="ml-2 rounded-full border border-[#38BDF8]/35 bg-[#102B50] px-1.5 py-0.2 text-[9px] font-semibold text-[#7DD3FC]">
+                        <span className="ml-2 rounded-full border border-[#38BDF8]/35 bg-[#1A3354] px-1.5 py-0.2 text-[9px] font-semibold text-[#7DD3FC]">
                           {child.badge}
                         </span>
                       )}
@@ -489,7 +493,7 @@ export function StudentPortalLayout({
     >
       {/* Desktop Collapsible Dynamic Sidebar */}
       <aside
-        className={`ps-preserve-white sticky top-0 hidden h-screen shrink-0 flex-col border-r transition-all duration-200 lg:flex ${
+        className={`ps-dark-surface ps-preserve-white sticky top-0 hidden h-screen shrink-0 flex-col border-r transition-all duration-200 lg:flex ${
           collapsed ? "w-[76px]" : "w-[276px]"
         }`}
         style={{
@@ -535,7 +539,7 @@ export function StudentPortalLayout({
                   className="h-10 w-10 rounded-full border border-[#D4AF37]/60 object-cover"
                 />
               ) : (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/60 bg-[#102B50] text-xs font-bold text-[#FFE5A0]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/60 bg-[#1A3354] text-xs font-bold text-[#FFE5A0]">
                   {initials}
                 </div>
               )}
@@ -758,7 +762,7 @@ export function StudentPortalLayout({
 
         {mobileNavOpen && (
           <div
-            className="ps-preserve-white border-b p-4 lg:hidden"
+            className="ps-dark-surface ps-preserve-white border-b p-4 lg:hidden"
             style={{
               backgroundColor: "var(--ps-sidebar-bg)",
               borderColor: "var(--ps-sidebar-border)",

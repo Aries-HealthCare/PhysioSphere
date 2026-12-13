@@ -123,7 +123,7 @@ function AllStudentsContent() {
       }>(`/dashboard/crm/students?${params.toString()}`);
       setStudents(res.students);
       if (res.kpis) setKpis(res.kpis);
-      setTotalPages(Math.max(1, Math.ceil((res.students.length === 20 ? page + 1 : page))));
+      setTotalPages(Math.max(1, res.students.length === 20 ? page + 1 : page));
     } catch {
       setStudents([]);
     } finally {
@@ -175,9 +175,7 @@ function AllStudentsContent() {
       archived: nextArchived,
       reason: nextArchived ? "Archived via Student CRM" : "Restored from archive",
     });
-    setFeedback(
-      `${student.studentId} ${nextArchived ? "archived" : "restored"} successfully.`
-    );
+    setFeedback(`${student.studentId} ${nextArchived ? "archived" : "restored"} successfully.`);
     setDrawerStudent(null);
     await loadStudents();
   };
@@ -187,7 +185,15 @@ function AllStudentsContent() {
       selectedIds.length > 0
         ? students.filter((s) => selectedIds.includes(s.studentUserId))
         : students;
-    const header = ["Student ID", "Full Name", "Email", "Country", "Authority", "Email Verified", "Status"];
+    const header = [
+      "Student ID",
+      "Full Name",
+      "Email",
+      "Country",
+      "Authority",
+      "Email Verified",
+      "Status",
+    ];
     const csv = [
       header.join(","),
       ...rows.map((r) =>
@@ -213,9 +219,9 @@ function AllStudentsContent() {
 
   return (
     <div className="space-y-6">
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
-        <KpiCard label="Total" value={kpis?.total ?? 0} tone="navy" onClick={() => setTab("all")} />
+      {/* KPI Cards — spacious responsive 4-column grid prevents label clipping (DEF-010) */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <KpiCard label="Total Students" value={kpis?.total ?? 0} tone="navy" onClick={() => setTab("all")} />
         <KpiCard
           label="Email Verified"
           value={kpis?.verified ?? 0}
@@ -229,13 +235,13 @@ function AllStudentsContent() {
           onClick={() => setTab("unverified")}
         />
         <KpiCard
-          label="Decided"
+          label="Decided Destination"
           value={kpis?.decided ?? 0}
           tone="blue"
           onClick={() => setTab("decided")}
         />
         <KpiCard
-          label="Not Decided"
+          label="Undecided"
           value={kpis?.notDecided ?? 0}
           tone="amber"
           onClick={() => setTab("not_decided")}
@@ -247,7 +253,7 @@ function AllStudentsContent() {
           onClick={() => setTab("active_pathways")}
         />
         <KpiCard
-          label="Paying"
+          label="Paying Students"
           value={kpis?.paying ?? 0}
           tone="gold"
           onClick={() => setTab("all")}
@@ -255,26 +261,30 @@ function AllStudentsContent() {
       </div>
 
       {/* Action Toolbar & Tabs */}
-      <div className="glass-obsidian rounded-2xl p-4 space-y-4">
+      <div className="ps-card rounded-2xl p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5 text-xs">
-            {TABS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  setTab(key);
-                  setPage(1);
-                }}
-                className={`rounded-xl px-3 py-1.5 font-semibold transition-colors ${
-                  tab === key
-                    ? "bg-[#071426] text-[#FFE5A0]"
-                    : "border border-slate-200/40 text-slate-400 hover:bg-slate-500/10"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+            {TABS.map(([key, label]) => {
+              const active = tab === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setTab(key);
+                    setPage(1);
+                  }}
+                  className="rounded-xl border px-3 py-1.5 font-semibold transition-colors"
+                  style={{
+                    borderColor: active ? "var(--ps-primary)" : "var(--ps-border)",
+                    background: active ? "var(--ps-primary)" : "var(--ps-surface-muted)",
+                    color: active ? "#FFFFFF" : "var(--ps-text)",
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -286,7 +296,7 @@ function AllStudentsContent() {
                     `/admin/students/bulk-actions/?ids=${encodeURIComponent(selectedIds.join(","))}`
                   )
                 }
-                className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-3 py-2 font-semibold"
+                className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 font-semibold"
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>Bulk Action ({selectedIds.length})</span>
@@ -295,14 +305,14 @@ function AllStudentsContent() {
             <button
               type="button"
               onClick={exportSelectedCsv}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 font-semibold hover:bg-slate-500/10"
+              className="ps-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 font-semibold"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export CSV</span>
             </button>
             <Link
               href="/admin/students/new/"
-              className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold"
+              className="ps-btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold"
             >
               <UserPlus className="h-3.5 w-3.5" />
               <span>Add New Student</span>
@@ -313,7 +323,10 @@ function AllStudentsContent() {
         {/* Multi-Filter Controls */}
         <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-6">
           <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-slate-400" />
+            <Search
+              className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5"
+              style={{ color: "var(--ps-text-muted)" }}
+            />
             <input
               type="search"
               value={search}
@@ -322,7 +335,7 @@ function AllStudentsContent() {
                 setPage(1);
               }}
               placeholder="Search name, Student ID (PS-...), country..."
-              className="w-full rounded-xl border border-white/15 bg-[#050E1D] py-2 pr-3 pl-9"
+              className="ps-input w-full rounded-xl py-2 pr-3 pl-9"
             />
           </div>
 
@@ -332,7 +345,7 @@ function AllStudentsContent() {
               setCountryCode(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2"
+            className="ps-input rounded-xl px-3 py-2"
           >
             <option value="">All Target Countries</option>
             <option value="US">United States</option>
@@ -350,7 +363,7 @@ function AllStudentsContent() {
               setAuthorityCode(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2"
+            className="ps-input rounded-xl px-3 py-2"
           >
             <option value="">All Authorities</option>
             <option value="HCPC">HCPC (UK)</option>
@@ -369,7 +382,7 @@ function AllStudentsContent() {
               setTagFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2"
+            className="ps-input rounded-xl px-3 py-2"
           >
             <option value="">All Tags</option>
             {tagsList.map((t) => (
@@ -385,7 +398,7 @@ function AllStudentsContent() {
               onChange={(e) =>
                 setSortBy(e.target.value as "createdAt" | "fullName" | "studentId")
               }
-              className="flex-1 rounded-xl border border-white/15 bg-[#050E1D] px-2.5 py-2"
+              className="ps-input flex-1 rounded-xl px-2.5 py-2"
             >
               <option value="createdAt">Sort: Registered</option>
               <option value="fullName">Sort: Name</option>
@@ -394,7 +407,8 @@ function AllStudentsContent() {
             <button
               type="button"
               onClick={() => setSortOrder((o) => (o === "asc" ? "desc" : "asc"))}
-              className="rounded-xl border border-white/15 px-2.5 py-2 font-semibold"
+              className="ps-btn-secondary rounded-xl px-2.5 py-2 font-semibold"
+              aria-label="Toggle sort order"
             >
               {sortOrder === "asc" ? "↑" : "↓"}
             </button>
@@ -403,17 +417,31 @@ function AllStudentsContent() {
       </div>
 
       {feedback && (
-        <p className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-300">
+        <p
+          className="rounded-xl border px-4 py-2 text-xs font-medium"
+          style={{
+            borderColor: "var(--ps-emerald)",
+            background: "var(--ps-emerald-soft)",
+            color: "var(--ps-emerald)",
+          }}
+        >
           {feedback}
         </p>
       )}
 
       {/* Enterprise Table */}
-      <div className="glass-obsidian overflow-hidden rounded-2xl">
+      <div className="ps-card overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 bg-[#050E1D] text-[11px] text-slate-400 uppercase">
+              <tr
+                className="border-b text-[11px] uppercase"
+                style={{
+                  borderColor: "var(--ps-border)",
+                  background: "var(--ps-surface-muted)",
+                  color: "var(--ps-text-muted)",
+                }}
+              >
                 <th className="p-3">
                   <input
                     type="checkbox"
@@ -434,14 +462,25 @@ function AllStudentsContent() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-slate-400">
-                    <RefreshCcw className="mx-auto mb-2 h-5 w-5 animate-spin text-[#38BDF8]" />
+                  <td
+                    colSpan={8}
+                    className="p-8 text-center"
+                    style={{ color: "var(--ps-text-muted)" }}
+                  >
+                    <RefreshCcw
+                      className="mx-auto mb-2 h-5 w-5 animate-spin"
+                      style={{ color: "var(--ps-blue)" }}
+                    />
                     Loading student directory...
                   </td>
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-slate-400">
+                  <td
+                    colSpan={8}
+                    className="p-8 text-center"
+                    style={{ color: "var(--ps-text-muted)" }}
+                  >
                     No students match the selected filters.
                   </td>
                 </tr>
@@ -449,7 +488,8 @@ function AllStudentsContent() {
                 students.map((s) => (
                   <tr
                     key={s.studentUserId}
-                    className="border-b border-white/10 hover:bg-slate-500/5"
+                    className="border-b transition-colors hover:opacity-95"
+                    style={{ borderColor: "var(--ps-border)" }}
                   >
                     <td className="p-3">
                       <input
@@ -461,20 +501,28 @@ function AllStudentsContent() {
                     </td>
                     <td className="p-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#163D73] text-[11px] font-bold text-white">
+                        <div
+                          className="ps-preserve-white flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                          style={{ background: "var(--ps-primary)" }}
+                        >
                           {s.fullName.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <div className="font-semibold text-white">{s.fullName}</div>
-                          <div className="font-mono text-[11px] font-semibold text-[#38BDF8]">
+                          <div className="font-semibold" style={{ color: "var(--ps-text)" }}>
+                            {s.fullName}
+                          </div>
+                          <div
+                            className="font-mono text-[11px] font-semibold"
+                            style={{ color: "var(--ps-blue)" }}
+                          >
                             {s.studentId}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="p-3">
-                      <div className="text-slate-300">{s.email}</div>
-                      <div className="text-[11px] text-slate-400">
+                      <div style={{ color: "var(--ps-text)" }}>{s.email}</div>
+                      <div className="text-[11px]" style={{ color: "var(--ps-text-muted)" }}>
                         {s.phoneCountryCode} {s.phoneNumber}
                       </div>
                     </td>
@@ -482,7 +530,7 @@ function AllStudentsContent() {
                       {s.destinationDecision === "decided" ? (
                         <div>
                           <StatusBadge status="decided" customLabel={s.targetCountryCode || "Decided"} />
-                          <div className="mt-1 text-[11px] text-slate-400">
+                          <div className="mt-1 text-[11px]" style={{ color: "var(--ps-text-muted)" }}>
                             {s.targetAuthorityCode || "Authority Pending"}
                           </div>
                         </div>
@@ -490,23 +538,32 @@ function AllStudentsContent() {
                         <StatusBadge status="not_decided" />
                       )}
                     </td>
-                    <td className="p-3 min-w-[130px]">
+                    <td className="min-w-[130px] p-3">
                       <div className="flex items-center justify-between text-[11px]">
-                        <span>{s.pathwayProgressPercent}%</span>
+                        <span style={{ color: "var(--ps-text)" }}>{s.pathwayProgressPercent}%</span>
                       </div>
-                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-500/20">
+                      <div
+                        className="mt-1 h-1.5 overflow-hidden rounded-full"
+                        style={{ background: "var(--ps-surface-muted)" }}
+                      >
                         <div
-                          className="h-full rounded-full bg-[#163D73]"
-                          style={{ width: `${s.pathwayProgressPercent}%` }}
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${s.pathwayProgressPercent}%`,
+                            background: "var(--ps-blue)",
+                          }}
                         />
                       </div>
                       {s.currentMilestone && (
-                        <div className="mt-1 truncate max-w-[130px] text-[10px] text-slate-400">
+                        <div
+                          className="mt-1 max-w-[130px] truncate text-[10px]"
+                          style={{ color: "var(--ps-text-muted)" }}
+                        >
                           {s.currentMilestone}
                         </div>
                       )}
                     </td>
-                    <td className="p-3 space-y-1">
+                    <td className="space-y-1 p-3">
                       <div>
                         <StatusBadge
                           status={s.emailVerified ? "verified" : "pending"}
@@ -520,27 +577,29 @@ function AllStudentsContent() {
                         />
                       </div>
                     </td>
-                    <td className="p-3 space-y-1">
+                    <td className="space-y-1 p-3">
                       <div>
                         <StatusBadge
                           status={s.isPaid ? "paid" : "unpaid"}
                           customLabel={s.isPaid ? "Paid Customer" : "Unpaid / Lead"}
                         />
                       </div>
-                      <div className="text-[11px] text-slate-400">{s.readinessClassification}</div>
+                      <div className="text-[11px]" style={{ color: "var(--ps-text-muted)" }}>
+                        {s.readinessClassification}
+                      </div>
                     </td>
-                    <td className="p-3 text-right space-x-2 whitespace-nowrap">
+                    <td className="space-x-2 p-3 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => setDrawerStudent(s)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 font-semibold hover:bg-slate-500/10"
+                        className="ps-btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-semibold"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>Quick View</span>
                       </button>
                       <Link
                         href={`/admin/crm/?search=${encodeURIComponent(s.studentId)}`}
-                        className="btn-cerulean inline-flex items-center rounded-lg px-2.5 py-1.5 font-semibold"
+                        className="ps-btn-primary inline-flex items-center rounded-lg px-2.5 py-1.5 font-semibold"
                       >
                         360° CRM
                       </Link>
@@ -553,14 +612,17 @@ function AllStudentsContent() {
         </div>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-xs">
-          <span className="text-slate-400">Page {page}</span>
+        <div
+          className="flex items-center justify-between border-t px-4 py-3 text-xs"
+          style={{ borderColor: "var(--ps-border)" }}
+        >
+          <span style={{ color: "var(--ps-text-muted)" }}>Page {page}</span>
           <div className="flex gap-2">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-white/15 px-3 py-1 disabled:opacity-40"
+              className="ps-btn-secondary rounded-lg px-3 py-1 disabled:opacity-40"
             >
               Previous
             </button>
@@ -568,7 +630,7 @@ function AllStudentsContent() {
               type="button"
               disabled={students.length < 20}
               onClick={() => setPage((p) => (p < totalPages ? p + 1 : p + 1))}
-              className="rounded-lg border border-white/15 px-3 py-1 disabled:opacity-40"
+              className="ps-btn-secondary rounded-lg px-3 py-1 disabled:opacity-40"
             >
               Next
             </button>
@@ -582,9 +644,7 @@ function AllStudentsContent() {
         onClose={() => setDrawerStudent(null)}
         title={drawerStudent ? drawerStudent.fullName : ""}
         subtitle={
-          drawerStudent
-            ? `${drawerStudent.studentId} · ${drawerStudent.email}`
-            : undefined
+          drawerStudent ? `${drawerStudent.studentId} · ${drawerStudent.email}` : undefined
         }
         footer={
           drawerStudent ? (
@@ -592,14 +652,19 @@ function AllStudentsContent() {
               <button
                 type="button"
                 onClick={() => void handleArchiveStudent(drawerStudent)}
-                className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 px-3 py-2 font-semibold text-rose-700 hover:bg-rose-50"
+                className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 font-semibold"
+                style={{
+                  borderColor: "var(--ps-rose)",
+                  background: "var(--ps-rose-soft)",
+                  color: "var(--ps-rose)",
+                }}
               >
                 <Archive className="h-3.5 w-3.5" />
                 <span>{drawerStudent.archivedAt ? "Restore Account" : "Archive Account"}</span>
               </button>
               <Link
                 href={`/admin/crm/?search=${encodeURIComponent(drawerStudent.studentId)}`}
-                className="btn-gold inline-flex items-center gap-1 rounded-xl px-4 py-2 font-semibold"
+                className="ps-btn-accent inline-flex items-center gap-1 rounded-xl px-4 py-2 font-semibold"
               >
                 <Users className="h-3.5 w-3.5" />
                 <span>Open Full Student 360°</span>
@@ -609,30 +674,39 @@ function AllStudentsContent() {
         }
       >
         {drawerStudent && (
-          <div className="space-y-5 text-xs text-slate-700">
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="space-y-5 text-xs" style={{ color: "var(--ps-text)" }}>
+            <div className="ps-card-muted grid grid-cols-2 gap-3 rounded-xl p-4">
               <div>
-                <span className="text-[11px] text-slate-500">Destination</span>
-                <p className="mt-0.5 font-semibold text-[#071426]">
+                <span className="text-[11px]" style={{ color: "var(--ps-text-muted)" }}>
+                  Destination
+                </span>
+                <p className="mt-0.5 font-semibold" style={{ color: "var(--ps-text)" }}>
                   {drawerStudent.destinationDecision === "decided"
                     ? `${drawerStudent.targetCountryCode} (${drawerStudent.targetAuthorityCode || ""})`
                     : "Not Decided"}
                 </p>
               </div>
               <div>
-                <span className="text-[11px] text-slate-500">Pathway Progress</span>
-                <p className="mt-0.5 font-semibold text-[#071426]">
-                  {drawerStudent.pathwayProgressPercent}% · {drawerStudent.currentMilestone || "No active milestone"}
+                <span className="text-[11px]" style={{ color: "var(--ps-text-muted)" }}>
+                  Pathway Progress
+                </span>
+                <p className="mt-0.5 font-semibold" style={{ color: "var(--ps-text)" }}>
+                  {drawerStudent.pathwayProgressPercent}% ·{" "}
+                  {drawerStudent.currentMilestone || "No active milestone"}
                 </p>
               </div>
               <div>
-                <span className="text-[11px] text-slate-500">Email Verification</span>
+                <span className="text-[11px]" style={{ color: "var(--ps-text-muted)" }}>
+                  Email Verification
+                </span>
                 <div className="mt-1">
                   <StatusBadge status={drawerStudent.emailVerified ? "verified" : "pending"} />
                 </div>
               </div>
               <div>
-                <span className="text-[11px] text-slate-500">Academic Verification</span>
+                <span className="text-[11px]" style={{ color: "var(--ps-text-muted)" }}>
+                  Academic Verification
+                </span>
                 <div className="mt-1">
                   <StatusBadge status={drawerStudent.academicVerificationStatus} />
                 </div>
@@ -640,18 +714,23 @@ function AllStudentsContent() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="flex items-center gap-1.5 font-semibold text-[#071426]">
-                <Tag className="h-4 w-4 text-[#D4AF37]" />
+              <h3 className="flex items-center gap-1.5 font-semibold" style={{ color: "var(--ps-text)" }}>
+                <Tag className="h-4 w-4" style={{ color: "var(--ps-accent)" }} />
                 <span>Assigned CRM Tags</span>
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {drawerStudent.tags.length === 0 ? (
-                  <span className="text-slate-500">No tags assigned.</span>
+                  <span style={{ color: "var(--ps-text-muted)" }}>No tags assigned.</span>
                 ) : (
                   drawerStudent.tags.map((t) => (
                     <span
                       key={t}
-                      className="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-800"
+                      className="rounded-full border px-2.5 py-0.5 font-semibold"
+                      style={{
+                        borderColor: "var(--ps-border)",
+                        background: "var(--ps-surface-muted)",
+                        color: "var(--ps-text)",
+                      }}
                     >
                       {t}
                     </span>
@@ -664,29 +743,30 @@ function AllStudentsContent() {
                   value={drawerTagInput}
                   onChange={(e) => setDrawerTagInput(e.target.value)}
                   placeholder="Add tag slug (e.g. exam-approaching)"
-                  className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5"
+                  className="ps-input flex-1 rounded-xl px-3 py-1.5"
                 />
                 <button
                   type="button"
                   onClick={() => void handleQuickAddTag(drawerStudent)}
-                  className="btn-cerulean rounded-xl px-3 py-1.5 font-semibold text-white"
+                  className="ps-btn-primary rounded-xl px-3 py-1.5 font-semibold"
                 >
                   Add Tag
                 </button>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-              <h3 className="flex items-center gap-1.5 font-semibold text-[#071426]">
-                <ShieldCheck className="h-4 w-4 text-[#059669]" />
+            <div className="ps-card-muted space-y-2 rounded-xl p-4">
+              <h3 className="flex items-center gap-1.5 font-semibold" style={{ color: "var(--ps-text)" }}>
+                <ShieldCheck className="h-4 w-4" style={{ color: "var(--ps-emerald)" }} />
                 <span>Verification Quick Link</span>
               </h3>
-              <p className="text-slate-600">
+              <p style={{ color: "var(--ps-text-muted)" }}>
                 Review profile, academic credentials, and regulatory documents from the dedicated verification desk.
               </p>
               <Link
                 href="/admin/students/verification/"
-                className="inline-block font-semibold text-[#163D73] hover:underline"
+                className="inline-block font-semibold hover:underline"
+                style={{ color: "var(--ps-blue)" }}
               >
                 Open Student Verification Operations →
               </Link>
@@ -704,7 +784,13 @@ export default function AdminAllStudentsPage() {
       title="All Students"
       subtitle="Enterprise Student Directory, Multi-Filter Segmentation, Quick Drawer & Exports"
     >
-      <Suspense fallback={<div className="text-xs text-slate-400">Loading students...</div>}>
+      <Suspense
+        fallback={
+          <div className="text-xs" style={{ color: "var(--ps-text-muted)" }}>
+            Loading students...
+          </div>
+        }
+      >
         <AllStudentsContent />
       </Suspense>
     </AdminPortalShell>

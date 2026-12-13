@@ -46,4 +46,20 @@ describe("DigitalStudentIdCard", () => {
       screen.getByRole("button", { name: /Show Front Face/i })
     ).toBeInTheDocument();
   });
+
+  it("renders Download Card PDF button and package validity when provided", () => {
+    render(
+      <DigitalStudentIdCard
+        card={{
+          ...SAMPLE_CARD,
+          packageValidityUntil: "2027-06-30T00:00:00.000Z",
+        }}
+      />
+    );
+
+    expect(
+      screen.getByRole("button", { name: /Download Card PDF/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Valid Until:/i)).toBeInTheDocument();
+  });
 });

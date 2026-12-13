@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { Download, Printer, RefreshCw, RotateCw, ShieldCheck } from "lucide-react";
+import { Download, FileText, Printer, RefreshCw, RotateCw, ShieldCheck } from "lucide-react";
 
 export interface StudentIdCardData {
   studentId: string;
@@ -11,6 +11,7 @@ export interface StudentIdCardData {
   destinationLabel: string;
   targetExamination: string;
   memberSince: string;
+  packageValidityUntil?: string | null;
   accountVerificationStatus: string;
   qrVerificationCode: string;
   verificationUrl: string;
@@ -23,6 +24,69 @@ interface DigitalStudentIdCardProps {
   card: StudentIdCardData;
   onRotateQr?: () => Promise<void>;
   rotating?: boolean;
+}
+
+function buildSinglePageJpegPdf(jpegBytes: Uint8Array, width: number, height: number): Blob {
+  const encoder = new TextEncoder();
+  const chunks: Uint8Array[] = [];
+  const offsets: number[] = [0]; // obj 0 free
+  let offset = 0;
+
+  const pushStr = (s: string) => {
+    const b = encoder.encode(s);
+    chunks.push(b);
+    offset += b.length;
+  };
+  const pushBytes = (b: Uint8Array) => {
+    chunks.push(b);
+    offset += b.length;
+  };
+
+  pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+
+  // 1: Catalog
+  offsets.push(offset);
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+  // 2: Pages
+  offsets.push(offset);
+  pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+  // 3: Page
+  offsets.push(offset);
+  pushStr(
+    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+  );
+
+  // 4: JPEG Image XObject
+  offsets.push(offset);
+  pushStr(
+    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+  );
+  pushBytes(jpegBytes);
+  pushStr("\nendstream\nendobj\n");
+
+  // 5: Content stream
+  const streamBody = `q\n${width} 0 0 ${height} 0 0 cm\n/Im0 Do\nQ\n`;
+  offsets.push(offset);
+  pushStr(
+    `5 0 obj\n<< /Length ${streamBody.length} >>\nstream\n${streamBody}endstream\nendobj\n`
+  );
+
+  const xrefStart = offset;
+  pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+  for (let i = 1; i < offsets.length; i += 1) {
+    pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+  }
+  pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`);
+
+  const merged = new Uint8Array(offset);
+  let pos = 0;
+  for (const part of chunks) {
+    merged.set(part, pos);
+    pos += part.length;
+  }
+  return new Blob([merged], { type: "application/pdf" });
 }
 
 export function DigitalStudentIdCard({
@@ -78,7 +142,7 @@ export function DigitalStudentIdCard({
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
   };
 
-  const handleDownloadPng = () => {
+  const renderCardToCanvas = (onReady: (canvas: HTMLCanvasElement) => void) => {
     const canvas = document.createElement("canvas");
     canvas.width = 900;
     canvas.height = 540;
@@ -114,25 +178,26 @@ export function DigitalStudentIdCard({
 
     ctx.fillStyle = "#E5E7EB";
     ctx.font = "18px Inter, sans-serif";
-    ctx.fillText(`Destination: ${card.destinationLabel}`, 48, 315);
-    ctx.fillText(`Target Exam: ${card.targetExamination}`, 48, 350);
-    ctx.fillText(`Status: ${card.accountVerificationStatus}`, 48, 385);
+    ctx.fillText(`Destination: ${card.destinationLabel}`, 48, 310);
+    ctx.fillText(`Target Exam: ${card.targetExamination}`, 48, 344);
+    ctx.fillText(`Status: ${card.accountVerificationStatus}`, 48, 378);
     ctx.fillText(
       `Member Since: ${new Date(card.memberSince).toLocaleDateString()}`,
       48,
-      420
+      412
     );
+    if (card.packageValidityUntil) {
+      ctx.fillStyle = "#FFE5A0";
+      ctx.fillText(
+        `Package Valid Until: ${new Date(card.packageValidityUntil).toLocaleDateString()}`,
+        48,
+        444
+      );
+    }
 
     ctx.fillStyle = "#94A3B8";
     ctx.font = "13px Inter, sans-serif";
     ctx.fillText(card.disclaimer.slice(0, 95), 48, 492);
-
-    const finalize = () => {
-      const link = document.createElement("a");
-      link.download = `${card.studentId}-PhysioSphere-ID.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    };
 
     if (qrDataUrl) {
       const qrImg = new Image();
@@ -140,12 +205,42 @@ export function DigitalStudentIdCard({
         ctx.fillStyle = "#FAFAFC";
         ctx.fillRect(674, 154, 172, 172);
         ctx.drawImage(qrImg, 682, 162, 156, 156);
-        finalize();
+        onReady(canvas);
       };
+      qrImg.onerror = () => onReady(canvas);
       qrImg.src = qrDataUrl;
     } else {
-      finalize();
+      onReady(canvas);
     }
+  };
+
+  const handleDownloadPng = () => {
+    renderCardToCanvas((canvas) => {
+      const link = document.createElement("a");
+      link.download = `${card.studentId}-PhysioSphere-ID.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  };
+
+  const handleDownloadPdf = () => {
+    renderCardToCanvas((canvas) => {
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      const base64 = dataUrl.split(",")[1] || "";
+      if (!base64) return;
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const pdfBlob = buildSinglePageJpegPdf(bytes, canvas.width, canvas.height);
+      const url = URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+      link.download = `${card.studentId}-PhysioSphere-ID.pdf`;
+      link.href = url;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
   };
 
   return (
@@ -229,8 +324,13 @@ export function DigitalStudentIdCard({
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/10 pt-3 text-[10px] text-slate-300">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-[10px] text-slate-300">
               <span>Member Since: {new Date(card.memberSince).toLocaleDateString()}</span>
+              {card.packageValidityUntil && (
+                <span className="text-[#38BDF8]">
+                  Valid Until: {new Date(card.packageValidityUntil).toLocaleDateString()}
+                </span>
+              )}
               <span className="text-[#FFE5A0]">Educational Membership ID Only</span>
             </div>
           </div>
@@ -277,7 +377,7 @@ export function DigitalStudentIdCard({
         <button
           type="button"
           onClick={() => setFlipped((f) => !f)}
-          className="btn-cerulean inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+          className="ps-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
         >
           <RotateCw className="h-4 w-4" />
           <span>{flipped ? "Show Front Face" : "Flip to Reverse Side"}</span>
@@ -286,7 +386,7 @@ export function DigitalStudentIdCard({
         <button
           type="button"
           onClick={handleDownloadPng}
-          className="btn-gold inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+          className="ps-btn-accent inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
         >
           <Download className="h-4 w-4" />
           <span>Download Card PNG</span>
@@ -294,8 +394,17 @@ export function DigitalStudentIdCard({
 
         <button
           type="button"
+          onClick={handleDownloadPdf}
+          className="ps-btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+        >
+          <FileText className="h-4 w-4" />
+          <span>Download Card PDF</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+          className="ps-btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
         >
           <Printer className="h-4 w-4" />
           <span>Print Card</span>
@@ -306,7 +415,12 @@ export function DigitalStudentIdCard({
             type="button"
             disabled={rotating}
             onClick={() => void onRotateQr()}
-            className="inline-flex items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-2.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold disabled:opacity-60"
+            style={{
+              borderColor: "var(--ps-amber)",
+              background: "var(--ps-amber-soft)",
+              color: "var(--ps-amber)",
+            }}
           >
             <RefreshCw className={`h-4 w-4 ${rotating ? "animate-spin" : ""}`} />
             <span>Rotate QR Identifier</span>
