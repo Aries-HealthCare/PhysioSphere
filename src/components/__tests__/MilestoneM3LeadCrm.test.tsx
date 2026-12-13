@@ -112,6 +112,26 @@ describe("Milestone M3 Lead CRM Workspace", () => {
           ],
         };
       }
+      if (path === "/leads/prospects/unconverted") {
+        return {
+          unconvertedStudents: [
+            {
+              studentUserId: "stu-unconv-1",
+              studentId: "PS-2026-0002",
+              fullName: "Priya Sharma",
+              email: "student.uk@physiosphere.in",
+              emailVerified: true,
+              targetCountryCode: "UK",
+              destinationDecision: "decided",
+              registeredAt: "2026-12-10T08:00:00.000Z",
+              linkedLeadId: "PS-M3LEAD1",
+              leadStatus: "New",
+              nonConversionReason: null,
+            },
+          ],
+          futureProspectsCount: 1,
+        };
+      }
       if (path === "/leads/PS-M3LEAD1") {
         return { lead: baseLead };
       }
@@ -205,5 +225,18 @@ describe("Milestone M3 Lead CRM Workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: /Stage & Source Reporting/i }));
     expect(await screen.findByText(/Source Attribution & Conversion Rate/i)).toBeInTheDocument();
     expect(screen.getByText(/Overdue Follow-Ups Queue \(1\)/i)).toBeInTheDocument();
+
+    // Open Future Prospects & Unconverted Students tab
+    fireEvent.click(screen.getByRole("button", { name: /Future Prospects & Unconverted/i }));
+    expect(await screen.findByText(/Registered Students Without Paid Purchases/i)).toBeInTheDocument();
+    expect(screen.getByText("Priya Sharma")).toBeInTheDocument();
+
+    // Open Add New Lead & Import CSV modals
+    fireEvent.click(screen.getByRole("button", { name: /\+ Add New Lead/i }));
+    expect(screen.getByPlaceholderText(/Ananya Deshmukh/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Import CSV/i }));
+    expect(screen.getByLabelText("CSV lead data")).toBeInTheDocument();
   });
 });
