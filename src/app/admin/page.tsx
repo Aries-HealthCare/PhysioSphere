@@ -6,8 +6,13 @@ import {
   AlertTriangle,
   Award,
   BookOpen,
+  Calendar,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
+  Clock,
+  CreditCard,
   FileCheck2,
   FileSpreadsheet,
   Globe2,
@@ -15,9 +20,11 @@ import {
   IndianRupee,
   MessageSquare,
   Package,
+  Receipt,
   RefreshCcw,
-  Settings,
+  RotateCcw,
   ShieldCheck,
+  SlidersHorizontal,
   TrendingUp,
   UserPlus,
   Users,
@@ -26,8 +33,9 @@ import {
   AdminPortalShell,
   type EmployeeWorkspacePayload,
 } from "@/components/admin/AdminPortalShell";
-import { RoleWorkspaceDashboards } from "@/components/admin/workspaces/RoleWorkspaceDashboards";
 import {
+  AreaTrendChart,
+  BarDistributionChart,
   ComboRevenueChart,
   DonutDistributionChart,
   GlobalCountryDistribution,
@@ -38,16 +46,48 @@ import { KpiCard } from "@/components/admin/ui/KpiCard";
 import {
   DateRangeSelector,
   EmptyState,
+  ModalDialog,
   PortalCard,
   SectionHeader,
   TableSkeleton,
 } from "@/components/admin/ui/PortalPrimitives";
 import { StatusBadge } from "@/components/admin/ui/StatusBadge";
+import { RoleWorkspaceDashboards } from "@/components/admin/workspaces/RoleWorkspaceDashboards";
 import { useAuth } from "@/context/AuthContext";
-import { apiClient } from "@/lib/apiClient";
+import { apiClient, ApiClientError } from "@/lib/apiClient";
+
+interface BusinessTargetItem {
+  key: string;
+  label: string;
+  unit: "INR" | "count";
+  actual: number;
+  target: number;
+  achievementPercent: number;
+  remaining: number;
+  requiredDailyPace: number;
+}
+
+interface BusinessTargetsConfig {
+  monthlyRevenueTargetInr: number;
+  weeklyLeadTarget: number;
+  monthlyRegistrationTarget: number;
+  monthlyConsultationTarget: number;
+  monthlyMockExamSalesTarget: number;
+  monthlyPackageSalesTarget: number;
+  monthlyOperatingExpensesInr: number;
+}
 
 interface OverviewResponse {
   generatedAt: string;
+  leads?: {
+    totalLeads: number;
+    newLeads: number;
+    qualifiedLeads: number;
+    followUpLeads: number;
+    convertedLeads: number;
+    leadConversionRatePercent: number;
+    leadsBySource: { source: string; count: number }[];
+  };
   students: {
     totalRegistrations: number;
     newRegistrationsLast7Days: number;
@@ -60,6 +100,21 @@ interface OverviewResponse {
     activePathways?: number;
     interventionRequired?: number;
     countryDistribution: { countryCode: string; count: number }[];
+  };
+  geo?: {
+    byResidenceCountry: { country: string; count: number }[];
+    byDestinationCountry: { countryCode: string; count: number }[];
+    revenueByDestination: {
+      countryCode: string;
+      inrEquivalentMinorUnits: number;
+      orderCount: number;
+    }[];
+    fxMethodology: {
+      reportingCurrency: string;
+      usdToInrRate: number;
+      currencyFilter?: string;
+      note: string;
+    };
   };
   examinations: {
     attemptsStarted: number;
@@ -77,7 +132,11 @@ interface OverviewResponse {
     pendingAcademicVerifications?: number;
     openSupportTickets: number;
     activeConsultationRequests: number;
+    upcomingConsultationsCount?: number;
     activeInterventions?: number;
+    abandonedCheckoutsCount?: number;
+    expiringServicesCount?: number;
+    blockedMilestonesCount?: number;
     deadLetterJobs?: number;
   };
   financial: {
@@ -87,16 +146,30 @@ interface OverviewResponse {
     combinedInrEquivalentGrossMinorUnits: number;
     netCollectionsInrMinorUnits: number;
     refundsInrMinorUnits: number;
+    gatewayChargesInrMinorUnits?: number;
+    operatingExpensesInrMinorUnits?: number;
+    estimatedOperatingProfitInrMinorUnits?: number;
+    pendingPaymentsCount?: number;
+    pendingPaymentsMinorUnits?: number;
+    abandonedCheckoutsCount?: number;
+    mockExamSalesCount?: number;
+    packageSalesCount?: number;
+    consultationBookingsCount?: number;
     targetAchievementPercent: number;
     averageOrderValueMinorUnits?: number;
     registrationToPurchaseConversionPercent?: number;
   } | null;
+  businessTargets?: BusinessTargetItem[];
+  businessTargetsConfig?: BusinessTargetsConfig;
   charts?: {
     registrationTrend: { date: string; count: number }[];
     revenueTrend: { month: string; grossInrMinorUnits: number; ordersCount?: number }[];
     conversionFunnel: { stage: string; count: number }[];
     pathwayProgressDistribution: { status: string; count: number }[];
     servicePerformance: { itemCode: string; inrMinorUnits: number }[];
+    examSalesByCategory?: { category: string; attempts: number; revenueInrMinorUnits: number }[];
+    pendingPaymentAgeing?: { bucket: string; count: number; amountMinorUnits: number }[];
+    revenueVsExpenses?: { label: string; revenueInr: number; expensesInr: number }[];
   };
 }
 
@@ -121,6 +194,14 @@ function formatInr(minor: number): string {
   }).format(Math.round(minor / 100));
 }
 
+function formatInrMajor(rupees: number): string {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(Math.round(rupees));
+}
+
 function getInitials(name: string): string {
   const parts = (name || "PS").trim().split(/\s+/).filter(Boolean);
   if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
@@ -136,6 +217,7 @@ const DATE_RANGES = [
   ["prev_month", "Prev Month"],
   ["this_quarter", "This Quarter"],
   ["this_year", "This Year"],
+  ["custom", "Custom Range"],
   ["all", "All Time"],
 ] as const;
 
@@ -149,12 +231,32 @@ const COUNTRY_NAMES: Record<string, string> = {
   UNDECIDED: "Undecided",
 };
 
+const DEFAULT_TARGET_FORM: BusinessTargetsConfig = {
+  monthlyRevenueTargetInr: 1_000_000,
+  weeklyLeadTarget: 50,
+  monthlyRegistrationTarget: 100,
+  monthlyConsultationTarget: 30,
+  monthlyMockExamSalesTarget: 40,
+  monthlyPackageSalesTarget: 20,
+  monthlyOperatingExpensesInr: 0,
+};
+
 export default function AdminDashboardPage() {
   const { user, adminProfile } = useAuth();
   const [range, setRange] = useState<string>("30d");
+  const [customFrom, setCustomFrom] = useState<string>("");
+  const [customTo, setCustomTo] = useState<string>("");
   const [countryFilter, setCountryFilter] = useState<string>("");
+  const [residenceFilter, setResidenceFilter] = useState<string>("");
+  const [authorityFilter, setAuthorityFilter] = useState<string>("");
   const [examFilter, setExamFilter] = useState<string>("");
-  const [geoView, setGeoView] = useState<"map" | "donut">("donut");
+  const [leadSourceFilter, setLeadSourceFilter] = useState<string>("");
+  const [currencyFilter, setCurrencyFilter] = useState<"ALL" | "INR" | "USD">("ALL");
+
+  const [geoView, setGeoView] = useState<"destination" | "map" | "residence" | "revenue">(
+    "destination"
+  );
+  const [showSecondaryKpis, setShowSecondaryKpis] = useState(false);
 
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [recentStudents, setRecentStudents] = useState<CrmStudentRow[]>([]);
@@ -162,6 +264,11 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [scanningInterventions, setScanningInterventions] = useState(false);
   const [scanFeedback, setScanFeedback] = useState<string | null>(null);
+
+  const [targetsModalOpen, setTargetsModalOpen] = useState(false);
+  const [targetForm, setTargetForm] = useState<BusinessTargetsConfig>(DEFAULT_TARGET_FORM);
+  const [savingTargets, setSavingTargets] = useState(false);
+  const [targetsFeedback, setTargetsFeedback] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -175,26 +282,79 @@ export default function AdminDashboardPage() {
         }
       }
     } catch {
-      // Fallback to overview if workspace endpoint unavailable in isolated tests
+      // Fallback gracefully in unit tests when workspace mock is not registered
     }
 
     const params = new URLSearchParams({ range });
+    if (range === "custom") {
+      if (customFrom) params.set("from", customFrom);
+      if (customTo) params.set("to", customTo);
+    }
     if (countryFilter) params.set("countryCode", countryFilter);
+    if (residenceFilter) params.set("residenceCountry", residenceFilter);
+    if (authorityFilter) params.set("authorityCode", authorityFilter);
     if (examFilter) params.set("examCategory", examFilter);
+    if (leadSourceFilter) params.set("leadSource", leadSourceFilter);
+    if (currencyFilter !== "ALL") params.set("currency", currencyFilter);
 
     const [ovRes, stRes] = await Promise.allSettled([
       apiClient.get<OverviewResponse>(`/dashboard/overview?${params.toString()}`),
       apiClient.get<{ students: CrmStudentRow[] }>("/dashboard/crm/students?limit=6"),
     ]);
 
-    if (ovRes.status === "fulfilled") setOverview(ovRes.value);
+    if (ovRes.status === "fulfilled") {
+      setOverview(ovRes.value);
+      if (ovRes.value?.businessTargetsConfig) {
+        setTargetForm(ovRes.value.businessTargetsConfig);
+      }
+    }
     if (stRes.status === "fulfilled") setRecentStudents(stRes.value.students || []);
     setLoading(false);
-  }, [range, countryFilter, examFilter]);
+  }, [
+    range,
+    customFrom,
+    customTo,
+    countryFilter,
+    residenceFilter,
+    authorityFilter,
+    examFilter,
+    leadSourceFilter,
+    currencyFilter,
+  ]);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  const handleResetFilters = () => {
+    setRange("30d");
+    setCustomFrom("");
+    setCustomTo("");
+    setCountryFilter("");
+    setResidenceFilter("");
+    setAuthorityFilter("");
+    setExamFilter("");
+    setLeadSourceFilter("");
+    setCurrencyFilter("ALL");
+  };
+
+  const handleSaveTargets = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingTargets(true);
+    setTargetsFeedback(null);
+    try {
+      await apiClient.put("/dashboard/business-targets", targetForm);
+      setTargetsModalOpen(false);
+      setTargetsFeedback("Business targets saved and persisted.");
+      await loadData();
+    } catch (err) {
+      setTargetsFeedback(
+        err instanceof ApiClientError ? err.message : "Failed to save business targets."
+      );
+    } finally {
+      setSavingTargets(false);
+    }
+  };
 
   const handleRunInterventionScan = async () => {
     setScanningInterventions(true);
@@ -252,6 +412,45 @@ export default function AdminDashboardPage() {
     [overview]
   );
 
+  const residenceBarItems = useMemo(
+    () =>
+      (overview?.geo?.byResidenceCountry ?? []).map((r) => ({
+        label: r.country,
+        value: r.count,
+        displayValue: `${r.count} students`,
+      })),
+    [overview]
+  );
+
+  const revenueDestDonutItems = useMemo(
+    () =>
+      (overview?.geo?.revenueByDestination ?? []).map((r) => ({
+        label: COUNTRY_NAMES[r.countryCode] || r.countryCode,
+        value: Math.round(r.inrEquivalentMinorUnits / 100),
+        secondaryText: `${formatInr(r.inrEquivalentMinorUnits)} (${r.orderCount})`,
+      })),
+    [overview]
+  );
+
+  const registrationAreaData = useMemo(
+    () =>
+      (overview?.charts?.registrationTrend ?? []).map((pt) => ({
+        label: pt.date.slice(5),
+        value: pt.count,
+      })),
+    [overview]
+  );
+
+  const examSalesBarItems = useMemo(
+    () =>
+      (overview?.charts?.examSalesByCategory ?? []).map((c) => ({
+        label: c.category,
+        value: Math.max(c.attempts, Math.round(c.revenueInrMinorUnits / 100)),
+        displayValue: `${c.attempts} att · ${formatInr(c.revenueInrMinorUnits)}`,
+      })),
+    [overview]
+  );
+
   const totalRegs = overview?.students?.totalRegistrations ?? 0;
   const pathwaySteps = useMemo(
     () => [
@@ -282,13 +481,6 @@ export default function AdminDashboardPage() {
 
   const quickActions = [
     {
-      label: "Add Student",
-      href: "/admin/students/new/",
-      icon: UserPlus,
-      bg: "var(--ps-blue-soft)",
-      color: "var(--ps-blue)",
-    },
-    {
       label: "Add Lead",
       href: "/admin/leads/",
       icon: MessageSquare,
@@ -296,8 +488,15 @@ export default function AdminDashboardPage() {
       color: "var(--ps-emerald)",
     },
     {
-      label: "Build Package",
-      href: "/admin/commerce/?tab=predefined_packages",
+      label: "Add Student",
+      href: "/admin/students/new/",
+      icon: UserPlus,
+      bg: "var(--ps-blue-soft)",
+      color: "var(--ps-blue)",
+    },
+    {
+      label: "Create Service",
+      href: "/admin/commerce/?tab=services",
       icon: Package,
       bg: "var(--ps-accent-soft)",
       color: "var(--ps-accent)",
@@ -317,11 +516,25 @@ export default function AdminDashboardPage() {
       color: "var(--ps-amber)",
     },
     {
-      label: "System Settings",
-      href: "/admin/settings/",
-      icon: Settings,
-      bg: "var(--ps-surface-muted)",
-      color: "var(--ps-text-primary)",
+      label: "Create Invoice",
+      href: "/admin/invoices/",
+      icon: Receipt,
+      bg: "var(--ps-blue-soft)",
+      color: "var(--ps-blue)",
+    },
+    {
+      label: "Consultations",
+      href: "/admin/coaching/?tab=consultations",
+      icon: Calendar,
+      bg: "var(--ps-emerald-soft)",
+      color: "var(--ps-emerald)",
+    },
+    {
+      label: "Pending Payments",
+      href: "/admin/commerce/?tab=orders",
+      icon: CreditCard,
+      bg: "var(--ps-rose-soft)",
+      color: "var(--ps-rose)",
     },
   ];
 
@@ -341,11 +554,32 @@ export default function AdminDashboardPage() {
       icon: FileCheck2,
     },
     {
-      label: "Active consultations",
-      count: overview?.operations?.activeConsultationRequests ?? 0,
-      href: "/admin/leads/?tab=consultations",
-      tone: "gold" as const,
+      label: "Upcoming consultations",
+      count: overview?.operations?.upcomingConsultationsCount ?? overview?.operations?.activeConsultationRequests ?? 0,
+      href: "/admin/coaching/?tab=consultations",
+      tone: "emerald" as const,
       icon: Globe2,
+    },
+    {
+      label: "Abandoned checkouts",
+      count: overview?.operations?.abandonedCheckoutsCount ?? 0,
+      href: "/admin/commerce/?tab=orders",
+      tone: "amber" as const,
+      icon: CreditCard,
+    },
+    {
+      label: "Expiring services (<=7d)",
+      count: overview?.operations?.expiringServicesCount ?? 0,
+      href: "/admin/commerce/?tab=entitlements",
+      tone: "rose" as const,
+      icon: Clock,
+    },
+    {
+      label: "Blocked milestones",
+      count: overview?.operations?.blockedMilestonesCount ?? 0,
+      href: "/admin/pathways/",
+      tone: "rose" as const,
+      icon: AlertTriangle,
     },
     {
       label: "Open support tickets",
@@ -354,16 +588,18 @@ export default function AdminDashboardPage() {
       tone: "rose" as const,
       icon: HelpCircle,
     },
-    {
-      label: "Active student interventions",
-      count: overview?.operations?.activeInterventions ?? 0,
-      href: "/admin/analytics/?tab=interventions",
-      tone: "amber" as const,
-      icon: AlertTriangle,
-    },
   ];
 
   const greetingName = adminProfile?.fullName || user?.email || "Administrator";
+  const hasActiveFilters = Boolean(
+    countryFilter ||
+      residenceFilter ||
+      authorityFilter ||
+      examFilter ||
+      leadSourceFilter ||
+      currencyFilter !== "ALL" ||
+      range !== "30d"
+  );
 
   if (workspace && workspace.workspaceType !== "super_admin") {
     return (
@@ -382,38 +618,120 @@ export default function AdminDashboardPage() {
       subtitle="Executive overview of platform performance, students, revenue and global operations"
     >
       <div className="space-y-6">
-        {/* Executive Welcome & Global Filters Row */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1
-              className="text-xl sm:text-2xl font-bold tracking-tight"
-              style={{ color: "var(--ps-text-primary)" }}
-            >
-              Super Admin Dashboard
-            </h1>
-            <p className="mt-0.5 text-xs" style={{ color: "var(--ps-text-secondary)" }}>
-              Welcome back, <strong style={{ color: "var(--ps-text-primary)" }}>{greetingName}</strong> — live international physiotherapy platform telemetry.
-            </p>
+        {/* Executive Welcome & Multi-Dimensional Filter Bar */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1
+                className="text-xl sm:text-2xl font-bold tracking-tight"
+                style={{ color: "var(--ps-text-primary)" }}
+              >
+                Super Admin Dashboard
+              </h1>
+              <p className="mt-0.5 text-xs" style={{ color: "var(--ps-text-secondary)" }}>
+                Welcome back,{" "}
+                <strong style={{ color: "var(--ps-text-primary)" }}>{greetingName}</strong> — live
+                international physiotherapy platform telemetry.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <DateRangeSelector value={range} onChange={setRange} options={DATE_RANGES} />
+              {range === "custom" && (
+                <>
+                  <input
+                    type="date"
+                    aria-label="Custom start date"
+                    value={customFrom}
+                    onChange={(e) => setCustomFrom(e.target.value)}
+                    className="ps-input rounded-xl px-2.5 py-1.5 text-xs"
+                  />
+                  <input
+                    type="date"
+                    aria-label="Custom end date"
+                    value={customTo}
+                    onChange={(e) => setCustomTo(e.target.value)}
+                    className="ps-input rounded-xl px-2.5 py-1.5 text-xs"
+                  />
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                aria-label="Refresh dashboard data"
+                className="ps-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
+              >
+                <RefreshCcw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+                <span>Refresh</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <DateRangeSelector value={range} onChange={setRange} options={DATE_RANGES} />
+          {/* Multi-Dimensional Filter Strip */}
+          <div
+            className="flex flex-wrap items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
+            style={{
+              backgroundColor: "var(--ps-surface)",
+              borderColor: "var(--ps-border)",
+            }}
+          >
+            <span
+              className="inline-flex items-center gap-1 font-semibold"
+              style={{ color: "var(--ps-text-secondary)" }}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Dimensions:</span>
+            </span>
 
             <select
               name="dashboard-country-filter"
               aria-label="Filter by destination country"
               value={countryFilter}
               onChange={(e) => setCountryFilter(e.target.value)}
-              className="ps-input rounded-xl px-3 py-2 text-xs font-medium"
+              className="ps-input rounded-xl px-2.5 py-1.5 text-xs font-medium"
             >
               <option value="">All Destinations</option>
-              <option value="US">USA (NPTE)</option>
-              <option value="CA">Canada (CPTE)</option>
-              <option value="AU">Australia (APC)</option>
-              <option value="UK">UK (HCPC)</option>
-              <option value="IE">Ireland (CORU)</option>
-              <option value="AE">UAE (DHA/DOH/MOHAP)</option>
+              <option value="US">Dest: USA (NPTE)</option>
+              <option value="CA">Dest: Canada (CPTE)</option>
+              <option value="AU">Dest: Australia (APC)</option>
+              <option value="UK">Dest: UK (HCPC)</option>
+              <option value="IE">Dest: Ireland (CORU)</option>
+              <option value="AE">Dest: UAE (DHA/DOH/MOHAP)</option>
               <option value="UNDECIDED">Destination Undecided</option>
+            </select>
+
+            <select
+              name="dashboard-residence-filter"
+              aria-label="Filter by student residence country"
+              value={residenceFilter}
+              onChange={(e) => setResidenceFilter(e.target.value)}
+              className="ps-input rounded-xl px-2.5 py-1.5 text-xs font-medium"
+            >
+              <option value="">All Residence Countries</option>
+              <option value="India">Residence: India</option>
+              <option value="UAE">Residence: UAE</option>
+              <option value="United Kingdom">Residence: UK</option>
+              <option value="Canada">Residence: Canada</option>
+              <option value="Australia">Residence: Australia</option>
+            </select>
+
+            <select
+              name="dashboard-authority-filter"
+              aria-label="Filter by licensing authority"
+              value={authorityFilter}
+              onChange={(e) => setAuthorityFilter(e.target.value)}
+              className="ps-input rounded-xl px-2.5 py-1.5 text-xs font-medium"
+            >
+              <option value="">All Authorities</option>
+              <option value="CAPR">CAPR (Canada)</option>
+              <option value="HCPC">HCPC (UK)</option>
+              <option value="CORU">CORU (Ireland)</option>
+              <option value="NPTE">FSBPT / NPTE (USA)</option>
+              <option value="APC">APC (Australia)</option>
+              <option value="DHA">DHA (Dubai)</option>
+              <option value="DOH">DOH (Abu Dhabi)</option>
+              <option value="MOHAP">MOHAP (UAE)</option>
             </select>
 
             <select
@@ -421,7 +739,7 @@ export default function AdminDashboardPage() {
               aria-label="Filter by examination"
               value={examFilter}
               onChange={(e) => setExamFilter(e.target.value)}
-              className="ps-input rounded-xl px-3 py-2 text-xs font-medium"
+              className="ps-input rounded-xl px-2.5 py-1.5 text-xs font-medium"
             >
               <option value="">All Examinations</option>
               <option value="NPTE">NPTE</option>
@@ -432,15 +750,45 @@ export default function AdminDashboardPage() {
               <option value="MOHAP">MOHAP</option>
             </select>
 
-            <button
-              type="button"
-              onClick={() => void loadData()}
-              aria-label="Refresh dashboard data"
-              className="ps-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
+            <select
+              name="dashboard-lead-source-filter"
+              aria-label="Filter by lead source"
+              value={leadSourceFilter}
+              onChange={(e) => setLeadSourceFilter(e.target.value)}
+              className="ps-input rounded-xl px-2.5 py-1.5 text-xs font-medium"
             >
-              <RefreshCcw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-              <span>Refresh</span>
-            </button>
+              <option value="">All Lead Sources</option>
+              <option value="direct_website">Direct Website</option>
+              <option value="organic_search">Organic Search</option>
+              <option value="paid_ads">Paid Ads</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="referral">Referral</option>
+              <option value="social_media">Social Media</option>
+            </select>
+
+            <select
+              name="dashboard-currency-filter"
+              aria-label="Filter by payment currency"
+              value={currencyFilter}
+              onChange={(e) => setCurrencyFilter(e.target.value as "ALL" | "INR" | "USD")}
+              className="ps-input rounded-xl px-2.5 py-1.5 text-xs font-medium"
+            >
+              <option value="ALL">Currency: All (INR Eq.)</option>
+              <option value="INR">Currency: INR Only</option>
+              <option value="USD">Currency: USD Only</option>
+            </select>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold hover:opacity-80"
+                style={{ color: "var(--ps-blue)" }}
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -499,13 +847,113 @@ export default function AdminDashboardPage() {
           />
         </section>
 
+        {/* Expandable Secondary Analytics KPIs (Leads, Profit, Receivables & Sales Mix) */}
+        <section
+          className="rounded-2xl border px-4 py-3"
+          style={{
+            backgroundColor: "var(--ps-surface)",
+            borderColor: "var(--ps-border)",
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <span style={{ color: "var(--ps-text-secondary)" }}>
+                Total Leads:{" "}
+                <strong style={{ color: "var(--ps-text-primary)" }}>
+                  {overview?.leads?.totalLeads ?? 0}
+                </strong>{" "}
+                ({overview?.leads?.qualifiedLeads ?? 0} qualified ·{" "}
+                {overview?.leads?.leadConversionRatePercent ?? 0}% conv.)
+              </span>
+              {overview?.financial && (
+                <>
+                  <span style={{ color: "var(--ps-text-secondary)" }}>
+                    Pending Payments:{" "}
+                    <strong style={{ color: "var(--ps-text-primary)" }}>
+                      {overview.financial.pendingPaymentsCount ?? 0} (
+                      {formatInr(overview.financial.pendingPaymentsMinorUnits ?? 0)})
+                    </strong>
+                  </span>
+                  <span style={{ color: "var(--ps-text-secondary)" }}>
+                    Est. Operating Profit:{" "}
+                    <strong style={{ color: "var(--ps-emerald)" }}>
+                      {formatInr(overview.financial.estimatedOperatingProfitInrMinorUnits ?? 0)}
+                    </strong>
+                  </span>
+                </>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowSecondaryKpis((v) => !v)}
+              className="inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+              style={{ color: "var(--ps-blue)" }}
+            >
+              <span>
+                {showSecondaryKpis ? "Hide Secondary KPIs" : "Expand Secondary KPIs"}
+              </span>
+              {showSecondaryKpis ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </div>
+
+          {showSecondaryKpis && (
+            <div
+              className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 sm:grid-cols-4 lg:grid-cols-6 text-xs"
+              style={{ borderColor: "var(--ps-border)" }}
+            >
+              <div>
+                <p style={{ color: "var(--ps-text-secondary)" }}>New / Follow-up Leads</p>
+                <p className="mt-0.5 font-bold" style={{ color: "var(--ps-text-primary)" }}>
+                  {overview?.leads?.newLeads ?? 0} / {overview?.leads?.followUpLeads ?? 0}
+                </p>
+              </div>
+              <div>
+                <p style={{ color: "var(--ps-text-secondary)" }}>Converted Leads</p>
+                <p className="mt-0.5 font-bold" style={{ color: "var(--ps-emerald)" }}>
+                  {overview?.leads?.convertedLeads ?? 0} ({overview?.leads?.leadConversionRatePercent ?? 0}%)
+                </p>
+              </div>
+              <div>
+                <p style={{ color: "var(--ps-text-secondary)" }}>Mock Exam Sales</p>
+                <p className="mt-0.5 font-bold" style={{ color: "var(--ps-text-primary)" }}>
+                  {overview?.financial?.mockExamSalesCount ?? 0}
+                </p>
+              </div>
+              <div>
+                <p style={{ color: "var(--ps-text-secondary)" }}>Package Sales</p>
+                <p className="mt-0.5 font-bold" style={{ color: "var(--ps-text-primary)" }}>
+                  {overview?.financial?.packageSalesCount ?? 0}
+                </p>
+              </div>
+              <div>
+                <p style={{ color: "var(--ps-text-secondary)" }}>Refunds Deducted</p>
+                <p className="mt-0.5 font-bold" style={{ color: "var(--ps-rose)" }}>
+                  {overview?.financial ? formatInr(overview.financial.refundsInrMinorUnits) : "—"}
+                </p>
+              </div>
+              <div>
+                <p style={{ color: "var(--ps-text-secondary)" }}>Consultation Bookings</p>
+                <p className="mt-0.5 font-bold" style={{ color: "var(--ps-text-primary)" }}>
+                  {overview?.financial?.consultationBookingsCount ??
+                    overview?.operations?.upcomingConsultationsCount ??
+                    0}
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
+
         {/* Main 12-Column Executive Analytics + Right Operational Rail */}
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          {/* Left 9 Columns: Analytics & Enrolments */}
+          {/* Left 9 Columns: Analytics, Targets & Enrolments */}
           <div className="space-y-6 xl:col-span-9">
-            {/* Monthly Revenue Target Strip */}
+            {/* Business Targets Command Card */}
             {overview?.financial && (
-              <PortalCard className="space-y-3">
+              <PortalCard className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span
@@ -519,8 +967,8 @@ export default function AdminDashboardPage() {
                         Monthly Business Revenue Target ({formatInr(targetMinor)})
                       </p>
                       <p className="text-[11px]" style={{ color: "var(--ps-text-secondary)" }}>
-                        Collected {formatInr(collectedMinor)} · Remaining {formatInr(remainingMinor)} · Conversion{" "}
-                        {overview.financial.registrationToPurchaseConversionPercent ?? 0}%
+                        Collected {formatInr(collectedMinor)} · Remaining {formatInr(remainingMinor)} ·
+                        Reg-to-Purchase {overview.financial.registrationToPurchaseConversionPercent ?? 0}%
                       </p>
                     </div>
                   </div>
@@ -528,13 +976,14 @@ export default function AdminDashboardPage() {
                     <span className="font-bold tabular-nums" style={{ color: "var(--ps-accent)" }}>
                       {achievementPct}% Achieved
                     </span>
-                    <Link
-                      href="/admin/revenue/"
+                    <button
+                      type="button"
+                      onClick={() => setTargetsModalOpen(true)}
                       className="font-semibold hover:underline"
                       style={{ color: "var(--ps-blue)" }}
                     >
-                      Edit Target →
-                    </Link>
+                      Edit Targets
+                    </button>
                   </div>
                 </div>
                 <div
@@ -549,10 +998,44 @@ export default function AdminDashboardPage() {
                     }}
                   />
                 </div>
+
+                {overview.businessTargets && overview.businessTargets.length > 1 && (
+                  <div
+                    className="grid grid-cols-1 gap-3 border-t pt-3 sm:grid-cols-2 lg:grid-cols-5"
+                    style={{ borderColor: "var(--ps-border)" }}
+                  >
+                    {overview.businessTargets.slice(1).map((t) => (
+                      <div
+                        key={t.key}
+                        className="rounded-xl border p-2.5 text-xs"
+                        style={{
+                          backgroundColor: "var(--ps-surface-muted)",
+                          borderColor: "var(--ps-border)",
+                        }}
+                      >
+                        <p className="truncate font-semibold" style={{ color: "var(--ps-text-secondary)" }}>
+                          {t.label}
+                        </p>
+                        <p className="mt-1 font-bold tabular-nums" style={{ color: "var(--ps-text-primary)" }}>
+                          {t.actual} / {t.target}
+                        </p>
+                        <p className="mt-0.5 text-[10px]" style={{ color: "var(--ps-text-muted)" }}>
+                          {t.achievementPercent}% · Need {t.requiredDailyPace}/day
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {targetsFeedback && (
+                  <p className="text-[11px] font-semibold" style={{ color: "var(--ps-emerald)" }}>
+                    {targetsFeedback}
+                  </p>
+                )}
               </PortalCard>
             )}
 
-            {/* Row A: Revenue Trend (Combo Bar+Line) + Students by Destination (Donut / World Map) */}
+            {/* Row A: Revenue Trend (Combo Bar+Line) + Worldwide Country Intelligence */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <PortalCard className="space-y-4">
                 <SectionHeader
@@ -578,57 +1061,127 @@ export default function AdminDashboardPage() {
 
               <PortalCard className="space-y-4">
                 <SectionHeader
-                  title="Students by Destination"
-                  subtitle="Target licensing countries & undecided pipeline"
+                  title="Worldwide Country Intelligence"
+                  subtitle="Separate tracking of career destination vs student residence"
                   action={
                     <div
-                      className="inline-flex rounded-lg border p-0.5 text-[11px]"
+                      className="inline-flex rounded-lg border p-0.5 text-[10px]"
                       style={{
                         backgroundColor: "var(--ps-surface-muted)",
                         borderColor: "var(--ps-border)",
                       }}
                     >
-                      <button
-                        type="button"
-                        onClick={() => setGeoView("donut")}
-                        className="rounded-md px-2 py-1 font-semibold"
-                        style={
-                          geoView === "donut"
-                            ? { backgroundColor: "var(--ps-surface)", color: "var(--ps-text-primary)" }
-                            : { color: "var(--ps-text-secondary)" }
-                        }
-                      >
-                        Donut
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setGeoView("map")}
-                        className="rounded-md px-2 py-1 font-semibold"
-                        style={
-                          geoView === "map"
-                            ? { backgroundColor: "var(--ps-surface)", color: "var(--ps-text-primary)" }
-                            : { color: "var(--ps-text-secondary)" }
-                        }
-                      >
-                        World Map
-                      </button>
+                      {(
+                        [
+                          ["destination", "Destination"],
+                          ["residence", "Residence"],
+                          ["revenue", "Rev (Dest)"],
+                          ["map", "Map"],
+                        ] as const
+                      ).map(([tabKey, tabLabel]) => (
+                        <button
+                          key={tabKey}
+                          type="button"
+                          onClick={() => setGeoView(tabKey)}
+                          className="rounded-md px-2 py-1 font-semibold"
+                          style={
+                            geoView === tabKey
+                              ? {
+                                  backgroundColor: "var(--ps-surface)",
+                                  color: "var(--ps-text-primary)",
+                                }
+                              : { color: "var(--ps-text-secondary)" }
+                          }
+                        >
+                          {tabLabel}
+                        </button>
+                      ))}
                     </div>
                   }
                 />
-                {geoView === "donut" ? (
+                {geoView === "destination" && (
                   <DonutDistributionChart
                     items={countryDonutItems}
                     centerValue={totalRegs}
                     centerLabel="Students"
                     emptyText="No students registered in selected filter."
                   />
-                ) : (
+                )}
+                {geoView === "residence" && (
+                  <BarDistributionChart
+                    items={residenceBarItems}
+                    barColor="#0EA5E9"
+                    emptyText="No residence country records in selected filter."
+                  />
+                )}
+                {geoView === "revenue" && (
+                  <DonutDistributionChart
+                    items={revenueDestDonutItems}
+                    centerValue={overview?.financial ? formatInr(collectedMinor) : "—"}
+                    centerLabel="INR Eq."
+                    valueFormatter={(v) => formatInrMajor(v)}
+                    emptyText="No paid destination revenue in selected filter."
+                  />
+                )}
+                {geoView === "map" && (
                   <GlobalCountryDistribution items={overview?.students?.countryDistribution ?? []} />
+                )}
+                {overview?.geo?.fxMethodology && (
+                  <p className="text-[10px]" style={{ color: "var(--ps-text-muted)" }}>
+                    {overview.geo.fxMethodology.note}
+                  </p>
                 )}
               </PortalCard>
             </div>
 
-            {/* Row B: Student Pathway Progress + Examination Performance */}
+            {/* Row B: Registration Trend (Area Chart) + Exam Sales & Category Performance */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <PortalCard className="space-y-4">
+                <SectionHeader
+                  title="Student Registration Trend"
+                  subtitle="Daily free registrations inside selected date window"
+                  action={
+                    <Link
+                      href="/admin/students/"
+                      className="text-xs font-semibold hover:underline"
+                      style={{ color: "var(--ps-blue)" }}
+                    >
+                      All Students →
+                    </Link>
+                  }
+                />
+                <AreaTrendChart
+                  data={registrationAreaData}
+                  color="#2563EB"
+                  fillColor="rgba(37, 99, 235, 0.16)"
+                  valueFormatter={(v) => `${v} reg`}
+                  emptyText="No student registrations recorded inside this date window."
+                />
+              </PortalCard>
+
+              <PortalCard className="space-y-4">
+                <SectionHeader
+                  title="Examination Sales & Attempts by Category"
+                  subtitle="Jurisdiction breakdown across NPTE, CPTE, APC, DHA, DOH, MOHAP"
+                  action={
+                    <Link
+                      href="/admin/exams/"
+                      className="text-xs font-semibold hover:underline"
+                      style={{ color: "var(--ps-blue)" }}
+                    >
+                      Mock Tests →
+                    </Link>
+                  }
+                />
+                <BarDistributionChart
+                  items={examSalesBarItems}
+                  barColor="#6366F1"
+                  emptyText="No mock examination orders or attempts in selected filter."
+                />
+              </PortalCard>
+            </div>
+
+            {/* Row C: Student Pathway Progress + Examination Telemetry & Ageing */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <PortalCard className="space-y-4">
                 <SectionHeader
@@ -649,8 +1202,8 @@ export default function AdminDashboardPage() {
 
               <PortalCard className="space-y-4">
                 <SectionHeader
-                  title="Examination Performance"
-                  subtitle="Authentic mock examination telemetry"
+                  title="Examination Performance & Receivables"
+                  subtitle="Authentic exam telemetry & pending checkout ageing"
                   action={
                     <Link
                       href="/admin/analytics/?tab=results"
@@ -710,35 +1263,37 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div
-                  className="rounded-xl border p-3 text-xs"
-                  style={{ borderColor: "var(--ps-border)", color: "var(--ps-text-secondary)" }}
-                >
-                  {(overview?.examinations?.readinessDistribution ?? []).length > 0 ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span>Readiness Breakdown:</span>
-                      <div className="flex flex-wrap gap-2">
-                        {overview!.examinations.readinessDistribution.map((r) => (
-                          <span key={r.classification} className="font-semibold capitalize" style={{ color: "var(--ps-text-primary)" }}>
-                            {r.classification.replace(/_/g, " ")}: {r.count}
-                          </span>
+                {overview?.charts?.pendingPaymentAgeing &&
+                  overview.charts.pendingPaymentAgeing.length > 0 && (
+                    <div
+                      className="rounded-xl border p-3 text-xs space-y-2"
+                      style={{ borderColor: "var(--ps-border)" }}
+                    >
+                      <p className="font-semibold" style={{ color: "var(--ps-text-primary)" }}>
+                        Pending Payment Ageing
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {overview.charts.pendingPaymentAgeing.map((b) => (
+                          <div
+                            key={b.bucket}
+                            className="rounded-lg px-2.5 py-1.5"
+                            style={{ backgroundColor: "var(--ps-surface-muted)" }}
+                          >
+                            <p className="text-[10px]" style={{ color: "var(--ps-text-secondary)" }}>
+                              {b.bucket}
+                            </p>
+                            <p className="font-bold tabular-nums">
+                              {b.count} · {formatInr(b.amountMinorUnits)}
+                            </p>
+                          </div>
                         ))}
                       </div>
                     </div>
-                  ) : (
-                    <span>
-                      Avg. attempt duration:{" "}
-                      <strong style={{ color: "var(--ps-text-primary)" }}>
-                        {Math.round((overview?.examinations?.averageDurationSeconds ?? 0) / 60)} min
-                      </strong>{" "}
-                      · Incomplete: {overview?.examinations?.incompleteAttempts ?? 0}
-                    </span>
                   )}
-                </div>
               </PortalCard>
             </div>
 
-            {/* Row C: Recent Student Enrolments */}
+            {/* Row D: Recent Student Enrolments */}
             <PortalCard className="space-y-4">
               <SectionHeader
                 title="Recent Student Enrolments"
@@ -814,7 +1369,10 @@ export default function AdminDashboardPage() {
                               </div>
                             </div>
                           </td>
-                          <td className="py-3 pr-3 whitespace-nowrap" style={{ color: "var(--ps-text-secondary)" }}>
+                          <td
+                            className="py-3 pr-3 whitespace-nowrap"
+                            style={{ color: "var(--ps-text-secondary)" }}
+                          >
                             {s.targetCountryCode
                               ? `${COUNTRY_NAMES[s.targetCountryCode] || s.targetCountryCode}${
                                   s.targetAuthorityCode ? ` · ${s.targetAuthorityCode}` : ""
@@ -873,7 +1431,7 @@ export default function AdminDashboardPage() {
               </div>
             </PortalCard>
 
-            {/* Operational Priorities (Replaces Raw Security/Audit Logs!) */}
+            {/* Operational Priorities (Zero Raw Audit Logs) */}
             <PortalCard className="space-y-3.5">
               <SectionHeader
                 title="Operational Priorities"
@@ -893,7 +1451,7 @@ export default function AdminDashboardPage() {
                         borderColor: "var(--ps-border)",
                       }}
                     >
-                      <span className="flex items-center gap-2 min-w-0">
+                      <span className="flex min-w-0 items-center gap-2">
                         <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--ps-accent)" }} />
                         <span className="truncate font-medium">{item.label}</span>
                       </span>
@@ -931,12 +1489,151 @@ export default function AdminDashboardPage() {
 
             {/* Lead & Registration Funnel */}
             <PortalCard className="space-y-3.5">
-              <SectionHeader title="Conversion Funnel" subtitle="Registration to paid journey" />
+              <SectionHeader title="Conversion Funnel" subtitle="Lead to paid journey" />
               <HorizontalFunnelChart steps={overview?.charts?.conversionFunnel ?? []} />
             </PortalCard>
           </div>
         </div>
       </div>
+
+      {/* Edit Multi-KPI Business Targets Modal */}
+      <ModalDialog
+        open={targetsModalOpen}
+        onClose={() => setTargetsModalOpen(false)}
+        title="Configure Business Targets"
+        subtitle="Editable executive targets persisted directly to MongoDB SystemSetting"
+      >
+        <form onSubmit={handleSaveTargets} className="space-y-3 text-xs">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block font-semibold">Monthly Revenue Target (INR)</label>
+              <input
+                type="number"
+                required
+                min={10000}
+                value={targetForm.monthlyRevenueTargetInr}
+                onChange={(e) =>
+                  setTargetForm((p) => ({
+                    ...p,
+                    monthlyRevenueTargetInr: Number(e.target.value) || 0,
+                  }))
+                }
+                className="ps-input w-full rounded-xl px-3 py-2 font-mono"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold">Weekly Lead Target</label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={targetForm.weeklyLeadTarget}
+                onChange={(e) =>
+                  setTargetForm((p) => ({ ...p, weeklyLeadTarget: Number(e.target.value) || 1 }))
+                }
+                className="ps-input w-full rounded-xl px-3 py-2 font-mono"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold">Monthly Registration Target</label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={targetForm.monthlyRegistrationTarget}
+                onChange={(e) =>
+                  setTargetForm((p) => ({
+                    ...p,
+                    monthlyRegistrationTarget: Number(e.target.value) || 1,
+                  }))
+                }
+                className="ps-input w-full rounded-xl px-3 py-2 font-mono"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold">Monthly Consultation Target</label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={targetForm.monthlyConsultationTarget}
+                onChange={(e) =>
+                  setTargetForm((p) => ({
+                    ...p,
+                    monthlyConsultationTarget: Number(e.target.value) || 1,
+                  }))
+                }
+                className="ps-input w-full rounded-xl px-3 py-2 font-mono"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold">Mock Exam Sales Target</label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={targetForm.monthlyMockExamSalesTarget}
+                onChange={(e) =>
+                  setTargetForm((p) => ({
+                    ...p,
+                    monthlyMockExamSalesTarget: Number(e.target.value) || 1,
+                  }))
+                }
+                className="ps-input w-full rounded-xl px-3 py-2 font-mono"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold">Package Sales Target</label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={targetForm.monthlyPackageSalesTarget}
+                onChange={(e) =>
+                  setTargetForm((p) => ({
+                    ...p,
+                    monthlyPackageSalesTarget: Number(e.target.value) || 1,
+                  }))
+                }
+                className="ps-input w-full rounded-xl px-3 py-2 font-mono"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block font-semibold">Monthly Operating Expenses (INR)</label>
+              <input
+                type="number"
+                required
+                min={0}
+                value={targetForm.monthlyOperatingExpensesInr}
+                onChange={(e) =>
+                  setTargetForm((p) => ({
+                    ...p,
+                    monthlyOperatingExpensesInr: Number(e.target.value) || 0,
+                  }))
+                }
+                className="ps-input w-full rounded-xl px-3 py-2 font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setTargetsModalOpen(false)}
+              className="ps-btn-secondary rounded-xl px-4 py-2 font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingTargets}
+              className="ps-btn-accent rounded-xl px-4 py-2 font-semibold disabled:opacity-50"
+            >
+              {savingTargets ? "Saving..." : "Save Targets"}
+            </button>
+          </div>
+        </form>
+      </ModalDialog>
     </AdminPortalShell>
   );
 }

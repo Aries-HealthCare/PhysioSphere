@@ -928,7 +928,7 @@ export function AdminShellFrame({
             borderColor: "var(--ps-border)",
           }}
         >
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 max-w-[260px] shrink items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -967,7 +967,7 @@ export function AdminShellFrame({
           </div>
 
           {/* Centered Global Search + Command Palette Trigger */}
-          <div className="hidden max-w-md flex-1 items-center gap-2 md:flex">
+          <div className="hidden min-w-[220px] max-w-md flex-1 items-center gap-2 md:flex">
             <form onSubmit={handleGlobalSearch} className="relative flex-1">
               <Search
                 className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5"

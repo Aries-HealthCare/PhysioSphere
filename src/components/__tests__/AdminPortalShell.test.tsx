@@ -16,6 +16,7 @@ vi.mock("@/lib/apiClient", () => ({
   apiClient: {
     get: vi.fn().mockResolvedValue({}),
     post: vi.fn().mockResolvedValue({}),
+    put: vi.fn().mockResolvedValue({}),
   },
 }));
 
@@ -198,5 +199,171 @@ describe("Module 02 — AdminPortalShell & Design System", () => {
     expect(screen.getByText(/Module Not Authorised for Your Role/i)).toBeInTheDocument();
 
     mockUsePathname.mockReturnValue("/admin/");
+  });
+
+  it("Module 04 — renders multi-dimensional filters, expandable secondary KPIs, Worldwide Country Intelligence tabs, and editable Business Targets modal", async () => {
+    const { apiClient } = await import("@/lib/apiClient");
+    vi.mocked(apiClient.get).mockImplementation((url: string) => {
+      if (url === "/admin/me/workspace") {
+        return Promise.resolve({
+          workspaceType: "super_admin",
+          workspaceTitle: "Super Administrator",
+          workspaceSubtitle: "Platform Control",
+          workspaceBadge: "Super Admin",
+          roleKeys: ["super_admin"],
+          permissions: ["*"],
+          assignedCountryCodes: [],
+          navigationGroups: [],
+          allowedPaths: ["*"],
+          kpis: {},
+          summaryList: [],
+        });
+      }
+      if (url.startsWith("/dashboard/overview")) {
+        return Promise.resolve({
+          generatedAt: new Date().toISOString(),
+          leads: {
+            totalLeads: 4,
+            newLeads: 1,
+            qualifiedLeads: 2,
+            followUpLeads: 1,
+            convertedLeads: 1,
+            leadConversionRatePercent: 25,
+            leadsBySource: [{ source: "whatsapp", count: 2 }],
+          },
+          students: {
+            totalRegistrations: 5,
+            newRegistrationsLast7Days: 3,
+            verifiedStudents: 4,
+            unverifiedStudents: 1,
+            decidedStudents: 4,
+            undecidedStudents: 1,
+            payingStudents: 3,
+            activePathways: 3,
+            countryDistribution: [{ countryCode: "CA", count: 2 }],
+          },
+          geo: {
+            byResidenceCountry: [{ country: "India", count: 4 }],
+            byDestinationCountry: [{ countryCode: "CA", count: 2 }],
+            revenueByDestination: [
+              { countryCode: "CA", inrEquivalentMinorUnits: 1450000, orderCount: 1 },
+            ],
+            fxMethodology: {
+              reportingCurrency: "INR",
+              usdToInrRate: 84,
+              note: "INR equivalent uses 1 USD = ₹84 reference rate.",
+            },
+          },
+          examinations: {
+            attemptsStarted: 2,
+            attemptsCompleted: 1,
+            incompleteAttempts: 1,
+            expiredAttempts: 0,
+            averageScorePercent: 75,
+            averageDurationSeconds: 1800,
+            readinessDistribution: [],
+          },
+          operations: {
+            pendingDocumentReviews: 1,
+            openSupportTickets: 1,
+            activeConsultationRequests: 1,
+            upcomingConsultationsCount: 2,
+            abandonedCheckoutsCount: 1,
+            expiringServicesCount: 1,
+            blockedMilestonesCount: 0,
+          },
+          financial: {
+            monthlyTargetInrMinorUnits: 100000000,
+            actualGrossCollectionsInrMinorUnits: 1450000,
+            actualGrossCollectionsUsdMinorUnits: 0,
+            combinedInrEquivalentGrossMinorUnits: 1450000,
+            netCollectionsInrMinorUnits: 1450000,
+            refundsInrMinorUnits: 0,
+            estimatedOperatingProfitInrMinorUnits: 1420000,
+            pendingPaymentsCount: 1,
+            pendingPaymentsMinorUnits: 900000,
+            mockExamSalesCount: 2,
+            packageSalesCount: 1,
+            targetAchievementPercent: 1.5,
+            registrationToPurchaseConversionPercent: 60,
+          },
+          businessTargets: [
+            {
+              key: "monthlyRevenueTargetInr",
+              label: "Monthly Revenue (INR)",
+              unit: "INR",
+              actual: 14500,
+              target: 1000000,
+              achievementPercent: 1.5,
+              remaining: 985500,
+              requiredDailyPace: 32850,
+            },
+            {
+              key: "weeklyLeadTarget",
+              label: "Weekly Leads",
+              unit: "count",
+              actual: 4,
+              target: 50,
+              achievementPercent: 8,
+              remaining: 46,
+              requiredDailyPace: 7,
+            },
+          ],
+          businessTargetsConfig: {
+            monthlyRevenueTargetInr: 1000000,
+            weeklyLeadTarget: 50,
+            monthlyRegistrationTarget: 100,
+            monthlyConsultationTarget: 30,
+            monthlyMockExamSalesTarget: 40,
+            monthlyPackageSalesTarget: 20,
+            monthlyOperatingExpensesInr: 0,
+          },
+          charts: {
+            registrationTrend: [{ date: "2026-12-12", count: 2 }],
+            revenueTrend: [{ month: "2026-12", grossInrMinorUnits: 1450000, ordersCount: 1 }],
+            conversionFunnel: [{ stage: "Leads", count: 4 }],
+            pathwayProgressDistribution: [],
+            servicePerformance: [],
+            examSalesByCategory: [
+              { category: "CPTE_WRITTEN", attempts: 2, revenueInrMinorUnits: 1450000 },
+            ],
+            pendingPaymentAgeing: [{ bucket: "0–7 days", count: 1, amountMinorUnits: 900000 }],
+          },
+        });
+      }
+      if (url.startsWith("/dashboard/crm/students")) {
+        return Promise.resolve({ students: [] });
+      }
+      return Promise.resolve({});
+    });
+
+    render(
+      <ThemeProvider>
+        <AdminDashboardPage />
+      </ThemeProvider>
+    );
+
+    expect(await screen.findByText("Super Admin Dashboard")).toBeInTheDocument();
+    expect(screen.getByLabelText("Filter by student residence country")).toBeInTheDocument();
+    expect(screen.getByLabelText("Filter by licensing authority")).toBeInTheDocument();
+    expect(screen.getByLabelText("Filter by lead source")).toBeInTheDocument();
+    expect(screen.getByLabelText("Filter by payment currency")).toBeInTheDocument();
+
+    // Expand Secondary KPIs
+    fireEvent.click(screen.getByText("Expand Secondary KPIs"));
+    expect(screen.getByText("Mock Exam Sales")).toBeInTheDocument();
+
+    // Toggle Worldwide Country Intelligence to Residence
+    fireEvent.click(screen.getByRole("button", { name: "Residence" }));
+    expect(await screen.findByText("India")).toBeInTheDocument();
+
+    // Open Edit Targets Modal & save
+    fireEvent.click(screen.getByRole("button", { name: "Edit Targets" }));
+    expect(screen.getByText("Configure Business Targets")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save Targets" }));
+    expect(vi.mocked(apiClient.put)).toHaveBeenCalledWith(
+      "/dashboard/business-targets",
+      expect.objectContaining({ weeklyLeadTarget: 50 })
+    );
   });
 });
