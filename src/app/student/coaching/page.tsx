@@ -2,7 +2,18 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Calendar, CheckCircle2, Clock, GraduationCap, Loader2, Users } from "lucide-react";
+import {
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  ExternalLink,
+  GraduationCap,
+  Loader2,
+  Users,
+  Video,
+} from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { apiClient } from "@/lib/apiClient";
@@ -13,7 +24,24 @@ interface CoachingSession {
   scheduledAt: string;
   durationMinutes: number;
   topic: string;
+  meetingUrl?: string;
   status: string;
+}
+
+interface CoachingMaterial {
+  _id?: string;
+  title: string;
+  resourceType: string;
+  url: string;
+  description: string;
+}
+
+interface CoachingAssignment {
+  _id?: string;
+  title: string;
+  instructions: string;
+  dueDate: string;
+  maxScore: number;
 }
 
 interface CoachingProgramme {
@@ -26,6 +54,8 @@ interface CoachingProgramme {
   isEnrolled?: boolean;
   enrolledCount?: number;
   sessions: CoachingSession[];
+  materials?: CoachingMaterial[];
+  assignments?: CoachingAssignment[];
 }
 
 function CoachingContent() {
@@ -46,29 +76,29 @@ function CoachingContent() {
   if (loading) {
     return (
       <div className="flex min-h-[35vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#38BDF8]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--ps-blue)]" />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
+      <div className="ps-card rounded-2xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold tracking-[0.2em] text-[#D4AF37] uppercase">
+            <p className="text-[11px] font-bold tracking-[0.2em] text-[var(--ps-accent)] uppercase">
               Faculty-Led Live Preparation
             </p>
-            <h1 className="mt-1 font-serif text-2xl font-semibold text-white">
-              My Coaching Programme
+            <h1 className="mt-1 font-serif text-2xl font-semibold text-[var(--ps-text-primary)]">
+              My Coaching Classes, Materials &amp; Assignments
             </h1>
-            <p className="mt-1 text-xs text-slate-300">
-              Live clinical reasoning workshops, blueprint walkthroughs, and cohort schedules assigned to your account.
+            <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+              Live clinical reasoning workshops, professor study resources, and cohort assignments.
             </p>
           </div>
           <Link
             href="/student/appointments/"
-            className="btn-cerulean inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+            className="ps-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
           >
             <Calendar className="h-3.5 w-3.5" />
             <span>1-on-1 Appointments</span>
@@ -78,74 +108,147 @@ function CoachingContent() {
 
       {/* Enrolled Programmes */}
       <div className="space-y-4">
-        <h2 className="font-serif text-lg font-semibold text-white">
+        <h2 className="font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
           Enrolled Cohorts ({enrolled.length})
         </h2>
         {enrolled.length === 0 ? (
-          <div className="glass-obsidian rounded-3xl border border-white/10 p-8 text-center">
-            <Users className="mx-auto h-10 w-10 text-[#38BDF8]" />
-            <p className="mt-3 text-sm font-semibold text-white">
+          <div className="ps-card rounded-2xl p-8 text-center">
+            <Users className="mx-auto h-10 w-10 text-[var(--ps-blue)]" />
+            <p className="mt-3 text-sm font-semibold text-[var(--ps-text-primary)]">
               You are not currently enrolled in a live coaching cohort.
             </p>
-            <p className="mt-1 text-xs text-slate-400">
-              Explore available preparation packs or book a 1-on-1 mentor session below.
+            <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+              Explore available preparation packs or book a 1-on-1 mentor session.
             </p>
             <Link
               href="/student/packages/"
-              className="btn-gold mt-4 inline-block rounded-xl px-5 py-2 text-xs font-semibold"
+              className="ps-btn-accent mt-4 inline-block rounded-xl px-5 py-2 text-xs font-semibold"
             >
               Explore Coaching Packages →
             </Link>
           </div>
         ) : (
           enrolled.map((prog) => (
-            <div
-              key={prog._id}
-              className="glass-obsidian rounded-3xl border border-[#D4AF37]/30 p-6"
-            >
+            <div key={prog._id} className="ps-card rounded-2xl p-6 space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-emerald-950/60 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 uppercase">
+                    <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase bg-[var(--ps-badge-emerald-bg)] text-[var(--ps-badge-emerald-text)]">
                       <CheckCircle2 className="mr-1 inline h-3 w-3" />
                       Enrolled
                     </span>
-                    <span className="rounded-full bg-[#163D73] px-2.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC]">
-                      {prog.examCategory}
+                    <span className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-[var(--ps-badge-blue-bg)] text-[var(--ps-badge-blue-text)]">
+                      {prog.examCategory.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <h3 className="mt-2 font-serif text-xl font-semibold text-white">
+                  <h3 className="mt-2 font-serif text-xl font-semibold text-[var(--ps-text-primary)]">
                     {prog.title}
                   </h3>
-                  <p className="mt-1 text-xs text-slate-300">{prog.description}</p>
+                  <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">{prog.description}</p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-[#071426] px-4 py-2 text-xs">
-                  <p className="text-[10px] font-bold text-[#D4AF37] uppercase">Schedule</p>
-                  <p className="mt-0.5 text-white">{prog.scheduleSummary}</p>
+                <div className="ps-card-muted rounded-2xl px-4 py-2 text-xs">
+                  <p className="text-[10px] font-bold text-[var(--ps-accent)] uppercase">Schedule</p>
+                  <p className="mt-0.5 font-medium text-[var(--ps-text-primary)]">
+                    {prog.scheduleSummary}
+                  </p>
                 </div>
               </div>
 
               {prog.sessions.length > 0 && (
-                <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
-                  <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                    Cohort Sessions ({prog.sessions.length})
+                <div className="space-y-2 border-t border-[var(--ps-border)] pt-4">
+                  <p className="text-[11px] font-bold tracking-wider text-[var(--ps-text-secondary)] uppercase">
+                    Live Online Classes ({prog.sessions.length})
                   </p>
-                  <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {prog.sessions.map((s, idx) => (
-                      <div
-                        key={s._id || idx}
-                        className="rounded-2xl border border-white/10 bg-[#071426]/65 p-3.5 text-xs"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-white">{s.title}</span>
-                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] uppercase text-[#7DD3FC]">
+                      <div key={s._id || idx} className="ps-card-muted rounded-2xl p-3.5 text-xs space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[var(--ps-text-primary)]">
+                            {s.title}
+                          </span>
+                          <span className="rounded-full px-2 py-0.5 text-[10px] uppercase bg-[var(--ps-badge-blue-bg)] text-[var(--ps-badge-blue-text)]">
                             {s.status}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-slate-300">{s.topic}</p>
-                        <p className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-400">
-                          <Clock className="h-3 w-3 text-[#D4AF37]" />
-                          {new Date(s.scheduledAt).toLocaleString()} ({s.durationMinutes} min)
+                        <p className="text-[11px] text-[var(--ps-text-secondary)]">{s.topic}</p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <span className="flex items-center gap-1 text-[11px] text-[var(--ps-text-muted)]">
+                            <Clock className="h-3 w-3 text-[var(--ps-accent)]" />
+                            {new Date(s.scheduledAt).toLocaleString()} ({s.durationMinutes} min)
+                          </span>
+                          {s.meetingUrl ? (
+                            <a
+                              href={s.meetingUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="ps-btn-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px] font-semibold"
+                            >
+                              <Video className="h-3 w-3" /> Join Class
+                            </a>
+                          ) : (
+                            <span className="text-[10px] text-[var(--ps-text-muted)]">
+                              Meet link synced via Calendar
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {prog.materials && prog.materials.length > 0 && (
+                <div className="space-y-2 border-t border-[var(--ps-border)] pt-4">
+                  <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[var(--ps-text-secondary)] uppercase">
+                    <BookOpen className="h-3.5 w-3.5 text-[var(--ps-blue)]" />
+                    <span>Study Materials ({prog.materials.length})</span>
+                  </p>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {prog.materials.map((m, idx) => (
+                      <div key={m._id || idx} className="ps-card-muted rounded-2xl p-3.5 text-xs flex items-start justify-between gap-3">
+                        <div>
+                          <span className="rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase bg-[var(--ps-badge-gold-bg)] text-[var(--ps-badge-gold-text)]">
+                            {m.resourceType}
+                          </span>
+                          <p className="mt-1 font-semibold text-[var(--ps-text-primary)]">{m.title}</p>
+                          {m.description && (
+                            <p className="mt-0.5 text-[11px] text-[var(--ps-text-secondary)]">
+                              {m.description}
+                            </p>
+                          )}
+                        </div>
+                        <a
+                          href={m.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="ps-btn-secondary shrink-0 inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
+                        >
+                          Open <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {prog.assignments && prog.assignments.length > 0 && (
+                <div className="space-y-2 border-t border-[var(--ps-border)] pt-4">
+                  <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[var(--ps-text-secondary)] uppercase">
+                    <ClipboardCheck className="h-3.5 w-3.5 text-[var(--ps-emerald)]" />
+                    <span>Cohort Assignments ({prog.assignments.length})</span>
+                  </p>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {prog.assignments.map((a, idx) => (
+                      <div key={a._id || idx} className="ps-card-muted rounded-2xl p-3.5 text-xs space-y-1">
+                        <div className="flex items-center justify-between">
+                          <strong className="text-[var(--ps-text-primary)]">{a.title}</strong>
+                          <span className="text-[10px] font-semibold text-[var(--ps-accent)]">
+                            Max {a.maxScore} pts
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[var(--ps-text-secondary)]">{a.instructions}</p>
+                        <p className="text-[11px] text-[var(--ps-text-muted)]">
+                          Due: {new Date(a.dueDate).toLocaleString()}
                         </p>
                       </div>
                     ))}
@@ -160,36 +263,36 @@ function CoachingContent() {
       {/* Other Available Programmes */}
       {catalogue.length > 0 && (
         <div className="space-y-4">
-          <h2 className="font-serif text-lg font-semibold text-white">
+          <h2 className="font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
             Available PhysioSphere Coaching Cohorts
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {catalogue.map((prog) => (
               <div
                 key={prog._id}
-                className="glass-obsidian flex flex-col justify-between rounded-3xl border border-white/10 p-5 text-xs"
+                className="ps-card flex flex-col justify-between rounded-2xl p-5 text-xs"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-bold text-[#38BDF8]">
+                    <span className="font-mono text-[11px] font-bold text-[var(--ps-blue)]">
                       {prog.code}
                     </span>
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">
-                      {prog.examCategory}
+                    <span className="rounded-full px-2 py-0.5 text-[10px] bg-[var(--ps-badge-slate-bg)] text-[var(--ps-badge-slate-text)]">
+                      {prog.examCategory.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <h3 className="mt-1.5 font-serif text-lg font-semibold text-white">
+                  <h3 className="mt-1.5 font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
                     {prog.title}
                   </h3>
-                  <p className="mt-1 text-slate-300">{prog.description}</p>
-                  <p className="mt-2 text-[11px] text-[#FFE5A0]">
+                  <p className="mt-1 text-[var(--ps-text-secondary)]">{prog.description}</p>
+                  <p className="mt-2 text-[11px] font-medium text-[var(--ps-accent)]">
                     <GraduationCap className="mr-1 inline h-3.5 w-3.5" />
                     {prog.scheduleSummary}
                   </p>
                 </div>
                 <Link
                   href="/student/packages/"
-                  className="btn-cerulean mt-4 inline-block w-fit rounded-xl px-4 py-2 text-[11px] font-semibold"
+                  className="ps-btn-primary mt-4 inline-block w-fit rounded-xl px-4 py-2 text-[11px] font-semibold"
                 >
                   View Enrolment Options →
                 </Link>
@@ -207,7 +310,7 @@ export default function StudentCoachingPage() {
     <ProtectedRoute requiredAccountType="student">
       <StudentPortalLayout
         title="My Coaching Programme"
-        subtitle="Active clinical coaching cohorts, live workshops, and exam training schedules"
+        subtitle="Active clinical coaching cohorts, live workshops, study materials & assignments"
       >
         <CoachingContent />
       </StudentPortalLayout>

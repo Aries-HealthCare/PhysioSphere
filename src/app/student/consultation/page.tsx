@@ -98,52 +98,54 @@ function ConsultationContent() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="glass-sapphire-card rounded-3xl p-6">
+    <div className="space-y-6">
+      <div className="ps-card rounded-2xl p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4AF37] uppercase">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ps-accent)] uppercase">
               <Compass className="h-4 w-4" />
-              <span>Paid Country Selection Guidance</span>
+              <span>Country Selection Guidance</span>
             </p>
-            <h1 className="mt-1 font-serif text-2xl font-semibold text-white">
+            <h1 className="mt-1 font-serif text-2xl font-semibold text-[var(--ps-text-primary)]">
               1-on-1 International Pathway Assessment
             </h1>
           </div>
           {config && (
-            <div className="rounded-2xl border border-[#D4AF37]/50 bg-[#071426] px-5 py-3 text-right">
-              <p className="text-[11px] text-slate-400 uppercase">Consultation Fee</p>
-              <p className="font-mono text-2xl font-bold text-[#FFE5A0]">
+            <div className="ps-card-muted rounded-2xl px-5 py-3 text-right">
+              <p className="text-[11px] text-[var(--ps-text-secondary)] uppercase">
+                Consultation Fee
+              </p>
+              <p className="font-mono text-2xl font-bold text-[var(--ps-accent)]">
                 {config.displayAmount}
               </p>
             </div>
           )}
         </div>
         {config && (
-          <p className="mt-3 text-xs text-slate-300">{config.disclaimer}</p>
+          <p className="mt-3 text-xs text-[var(--ps-text-secondary)]">{config.disclaimer}</p>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="glass-obsidian space-y-5 rounded-3xl p-6 sm:p-8">
-        <h2 className="font-serif text-lg font-semibold text-white">
+      <form onSubmit={handleSubmit} className="ps-card space-y-5 rounded-2xl p-6 sm:p-8">
+        <h2 className="font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
           Submit Academic &amp; Career Profile
         </h2>
 
         {feedback && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-950/40 p-3 text-xs text-emerald-200">
+          <div className="flex items-center gap-2 rounded-xl border border-[var(--ps-badge-emerald-border)] bg-[var(--ps-badge-emerald-bg)] p-3 text-xs text-[var(--ps-badge-emerald-text)]">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{feedback}</span>
           </div>
         )}
         {error && (
-          <div className="rounded-xl border border-rose-400/40 bg-rose-950/40 p-3 text-xs text-rose-200">
+          <div className="rounded-xl border border-[var(--ps-badge-rose-border)] bg-[var(--ps-badge-rose-bg)] p-3 text-xs text-[var(--ps-badge-rose-text)]">
             {error}
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
               Qualifications *
             </label>
             <input
@@ -151,11 +153,11 @@ function ConsultationContent() {
               required
               value={qualifications}
               onChange={(e) => setQualifications(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] px-3.5 py-2.5 text-sm text-white"
+              className="ps-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
               Graduation Year *
             </label>
             <input
@@ -163,11 +165,11 @@ function ConsultationContent() {
               required
               value={graduationYear}
               onChange={(e) => setGraduationYear(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] px-3.5 py-2.5 text-sm text-white"
+              className="ps-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
               University *
             </label>
             <input
@@ -175,11 +177,11 @@ function ConsultationContent() {
               required
               value={university}
               onChange={(e) => setUniversity(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] px-3.5 py-2.5 text-sm text-white"
+              className="ps-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
               Internship Details *
             </label>
             <input
@@ -188,11 +190,11 @@ function ConsultationContent() {
               value={internshipDetails}
               onChange={(e) => setInternshipDetails(e.target.value)}
               placeholder="e.g., 6 months rotating clinical internship"
-              className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] px-3.5 py-2.5 text-sm text-white"
+              className="ps-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
               Professional Experience *
             </label>
             <input
@@ -201,11 +203,11 @@ function ConsultationContent() {
               value={professionalExperience}
               onChange={(e) => setProfessionalExperience(e.target.value)}
               placeholder="e.g., 2 years MSK outpatient"
-              className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] px-3.5 py-2.5 text-sm text-white"
+              className="ps-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
               Professional Registration *
             </label>
             <input
@@ -214,11 +216,11 @@ function ConsultationContent() {
               value={professionalRegistration}
               onChange={(e) => setProfessionalRegistration(e.target.value)}
               placeholder="e.g., State OTPT Council / IAP"
-              className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] px-3.5 py-2.5 text-sm text-white"
+              className="ps-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
               English Proficiency *
             </label>
             <input
@@ -227,11 +229,11 @@ function ConsultationContent() {
               value={englishProficiency}
               onChange={(e) => setEnglishProficiency(e.target.value)}
               placeholder="e.g., IELTS 7.0 / Not taken yet"
-              className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] px-3.5 py-2.5 text-sm text-white"
+              className="ps-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
               Budget &amp; Expected Timeline *
             </label>
             <div className="mt-1 flex gap-2">
@@ -241,7 +243,7 @@ function ConsultationContent() {
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 placeholder="Budget"
-                className="w-1/2 rounded-xl border border-white/15 bg-[#071426] px-3 py-2.5 text-sm text-white"
+                className="ps-input w-1/2 rounded-xl px-3 py-2.5 text-sm"
               />
               <input
                 type="text"
@@ -249,14 +251,14 @@ function ConsultationContent() {
                 value={expectedTimeline}
                 onChange={(e) => setExpectedTimeline(e.target.value)}
                 placeholder="6–12 months"
-                className="w-1/2 rounded-xl border border-white/15 bg-[#071426] px-3 py-2.5 text-sm text-white"
+                className="ps-input w-1/2 rounded-xl px-3 py-2.5 text-sm"
               />
             </div>
           </div>
         </div>
 
         <div>
-          <span className="block text-xs font-semibold text-slate-300 uppercase">
+          <span className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
             Preferred Destinations *
           </span>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -265,10 +267,8 @@ function ConsultationContent() {
                 key={code}
                 type="button"
                 onClick={() => toggleDest(code)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                  preferredDestinations.includes(code)
-                    ? "border-[#D4AF37] bg-[#D4AF37]/20 text-[#FFE5A0]"
-                    : "border-white/15 text-slate-400"
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                  preferredDestinations.includes(code) ? "ps-btn-primary" : "ps-btn-secondary"
                 }`}
               >
                 {code}
@@ -278,7 +278,7 @@ function ConsultationContent() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase">
+          <label className="block text-xs font-semibold text-[var(--ps-text-secondary)] uppercase">
             Career Objectives *
           </label>
           <textarea
@@ -286,14 +286,14 @@ function ConsultationContent() {
             rows={3}
             value={careerObjectives}
             onChange={(e) => setCareerObjectives(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-white/15 bg-[#071426] px-3.5 py-2.5 text-sm text-white"
+            className="ps-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="btn-gold inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold disabled:opacity-60"
+          className="ps-btn-accent inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold disabled:opacity-60"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>Submit Consultation Request</span>
@@ -301,25 +301,22 @@ function ConsultationContent() {
       </form>
 
       {consultations.length > 0 && (
-        <div className="glass-obsidian space-y-3 rounded-3xl p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-            <Calendar className="h-5 w-5 text-[#38BDF8]" />
+        <div className="ps-card space-y-3 rounded-2xl p-6">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
+            <Calendar className="h-5 w-5 text-[var(--ps-blue)]" />
             <span>Your Consultation Requests</span>
           </h2>
           {consultations.map((c) => (
-            <div
-              key={c.requestId}
-              className="rounded-2xl border border-white/10 bg-[#071426] p-4 text-xs text-slate-300"
-            >
+            <div key={c.requestId} className="ps-card-muted rounded-2xl p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong className="font-mono text-[#38BDF8]">{c.requestId}</strong>
-                <span>
-                  Status: <strong className="text-white">{c.status}</strong> · Payment:{" "}
-                  <strong className="text-[#FFE5A0]">{c.paymentStatus}</strong>
+                <strong className="font-mono text-[var(--ps-blue)]">{c.requestId}</strong>
+                <span className="text-[var(--ps-text-secondary)]">
+                  Status: <strong className="text-[var(--ps-text-primary)]">{c.status}</strong> ·
+                  Payment: <strong className="text-[var(--ps-accent)]">{c.paymentStatus}</strong>
                 </span>
               </div>
               {c.counsellorRecommendations && (
-                <p className="mt-2 rounded-lg bg-white/5 p-2.5 text-slate-200">
+                <p className="mt-2 rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2.5 text-[var(--ps-text-primary)]">
                   <strong>Counsellor Recommendation:</strong> {c.counsellorRecommendations}
                 </p>
               )}
