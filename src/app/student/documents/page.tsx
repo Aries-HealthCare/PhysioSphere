@@ -8,6 +8,7 @@ import {
   FileUp,
   FolderLock,
   Loader2,
+  RefreshCw,
 } from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
@@ -52,6 +53,7 @@ function DocumentsContent() {
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const [category, setCategory] = useState<string>("degree_certificate");
   const [title, setTitle] = useState("");
+  const [revisingDoc, setRevisingDoc] = useState<DocumentRecord | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -59,7 +61,7 @@ function DocumentsContent() {
 
   const loadDocuments = async () => {
     const res = await apiClient.get<{ documents: DocumentRecord[] }>("/documents/me");
-    setDocuments(res.documents);
+    setDocuments(res.documents || []);
   };
 
   useEffect(() => {
@@ -98,8 +100,9 @@ function DocumentsContent() {
       }
 
       await apiClient.post("/documents", {
-        category,
-        title: title.trim() || selectedFile.name,
+        ...(revisingDoc ? { documentId: revisingDoc._id } : {}),
+        category: revisingDoc ? revisingDoc.category : category,
+        title: revisingDoc ? revisingDoc.title : title.trim() || selectedFile.name,
         fileName: selectedFile.name,
         mimeType: selectedFile.type || "application/pdf",
         sizeBytes: selectedFile.size,
@@ -108,13 +111,16 @@ function DocumentsContent() {
       });
 
       setTitle("");
+      setRevisingDoc(null);
       setSelectedFile(null);
       await loadDocuments();
-      setFeedback("Document stored securely in your private vault.");
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Unable to upload document."
+      setFeedback(
+        revisingDoc
+          ? `New version uploaded for "${revisingDoc.title}".`
+          : "Document stored securely in your private vault."
       );
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Unable to upload document.");
     } finally {
       setUploading(false);
     }
@@ -127,38 +133,71 @@ function DocumentsContent() {
       );
       window.open(res.downloadUrl, "_blank", "noopener,noreferrer");
     } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Could not generate signed URL."
-      );
+      setError(err instanceof ApiClientError ? err.message : "Could not generate signed URL.");
     }
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4AF37] uppercase">
+    <div className="space-y-6">
+      <div className="ps-card rounded-2xl p-5">
+        <p
+          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase"
+          style={{ color: "var(--ps-accent)" }}
+        >
           <FolderLock className="h-4 w-4" />
           <span>Private Document Vault</span>
         </p>
-        <h1 className="mt-1 font-serif text-2xl font-semibold text-white sm:text-3xl">
+        <h1
+          className="mt-1 font-serif text-2xl font-semibold sm:text-3xl"
+          style={{ color: "var(--ps-text)" }}
+        >
           My Regulatory &amp; Academic Documents
         </h1>
-        <p className="mt-1 text-xs text-slate-300">
+        <p className="mt-1 text-xs" style={{ color: "var(--ps-text-muted)" }}>
           Private encrypted storage with version tracking, review feedback, and expiring signed access URLs.
         </p>
       </div>
 
-      <form onSubmit={handleUpload} className="glass-obsidian space-y-4 rounded-3xl p-6">
-        <h2 className="text-base font-semibold text-white">Upload New Document</h2>
+      <form onSubmit={handleUpload} className="ps-card space-y-4 rounded-2xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold" style={{ color: "var(--ps-text)" }}>
+            {revisingDoc
+              ? `Upload Revised Version (v${revisingDoc.currentVersion + 1}) — ${revisingDoc.title}`
+              : "Upload New Document"}
+          </h2>
+          {revisingDoc && (
+            <button
+              type="button"
+              onClick={() => setRevisingDoc(null)}
+              className="ps-btn-secondary rounded-lg px-3 py-1 text-xs font-semibold"
+            >
+              Cancel Revision
+            </button>
+          )}
+        </div>
 
         {feedback && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-950/40 p-3 text-xs text-emerald-200">
+          <div
+            className="flex items-center gap-2 rounded-xl border p-3 text-xs font-medium"
+            style={{
+              borderColor: "var(--ps-emerald)",
+              background: "var(--ps-emerald-soft)",
+              color: "var(--ps-emerald)",
+            }}
+          >
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{feedback}</span>
           </div>
         )}
         {error && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-950/40 p-3 text-xs text-rose-200">
+          <div
+            className="flex items-center gap-2 rounded-xl border p-3 text-xs font-medium"
+            style={{
+              borderColor: "var(--ps-rose)",
+              background: "var(--ps-rose-soft)",
+              color: "var(--ps-rose)",
+            }}
+          >
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -166,13 +205,17 @@ function DocumentsContent() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label
+              className="block text-xs font-semibold uppercase"
+              style={{ color: "var(--ps-text-muted)" }}
+            >
               Category *
             </label>
             <select
-              value={category}
+              value={revisingDoc ? revisingDoc.category : category}
+              disabled={Boolean(revisingDoc)}
               onChange={(e) => setCategory(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-3 py-2.5 text-xs text-white"
+              className="ps-input mt-1.5 w-full rounded-xl px-3 py-2.5 text-xs"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.key} value={c.key}>
@@ -182,27 +225,34 @@ function DocumentsContent() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label
+              className="block text-xs font-semibold uppercase"
+              style={{ color: "var(--ps-text-muted)" }}
+            >
               Document Title *
             </label>
             <input
               type="text"
               required
-              value={title}
+              disabled={Boolean(revisingDoc)}
+              value={revisingDoc ? revisingDoc.title : title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., MUHS BPT Degree Certificate"
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-3.5 py-2.5 text-xs text-white"
+              className="ps-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-xs"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase">
+            <label
+              className="block text-xs font-semibold uppercase"
+              style={{ color: "var(--ps-text-muted)" }}
+            >
               File (PDF, JPG, PNG, WebP · max 10 MB) *
             </label>
             <input
               type="file"
               accept=".pdf,image/jpeg,image/png,image/webp"
               onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              className="mt-1.5 w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#38BDF8]/20 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#7DD3FC]"
+              className="ps-input mt-1.5 w-full rounded-xl px-2 py-1.5 text-xs"
             />
           </div>
         </div>
@@ -210,55 +260,76 @@ function DocumentsContent() {
         <button
           type="submit"
           disabled={uploading}
-          className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold disabled:opacity-60"
+          className="ps-btn-accent inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold disabled:opacity-60"
         >
           {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-          <span>Upload to Private Vault</span>
+          <span>{revisingDoc ? "Submit Revised Version" : "Upload to Private Vault"}</span>
         </button>
       </form>
 
-      <div className="glass-obsidian space-y-3 rounded-3xl p-6">
-        <h2 className="text-base font-semibold text-white">
+      <div className="ps-card space-y-3 rounded-2xl p-6">
+        <h2 className="text-base font-semibold" style={{ color: "var(--ps-text)" }}>
           Uploaded Documents ({documents.length})
         </h2>
         {documents.length === 0 ? (
-          <p className="text-xs text-slate-400">No documents uploaded yet.</p>
+          <p className="text-xs" style={{ color: "var(--ps-text-muted)" }}>
+            No documents uploaded yet.
+          </p>
         ) : (
           documents.map((doc) => (
             <div
               key={doc._id}
-              className="flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-[#071426] p-4 text-xs sm:flex-row sm:items-center"
+              className="ps-card-muted flex flex-col justify-between gap-3 rounded-2xl p-4 text-xs sm:flex-row sm:items-center"
             >
-              <div>
-                <p className="font-semibold text-white">
+              <div className="space-y-1">
+                <p className="font-semibold" style={{ color: "var(--ps-text)" }}>
                   {doc.title}{" "}
-                  <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#38BDF8]">
+                  <span
+                    className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                    style={{
+                      background: "var(--ps-blue-soft)",
+                      color: "var(--ps-blue)",
+                    }}
+                  >
                     v{doc.currentVersion}
                   </span>
                 </p>
-                <p className="mt-1 text-slate-400">
+                <p style={{ color: "var(--ps-text-muted)" }}>
                   Category: {doc.category} · Status:{" "}
-                  <strong className="text-[#FFE5A0]">{doc.status}</strong>
+                  <strong style={{ color: "var(--ps-accent)" }}>{doc.status}</strong>
                 </p>
                 {doc.correctionRequestReason && (
-                  <p className="mt-1 text-rose-300">
+                  <p className="font-medium" style={{ color: "var(--ps-rose)" }}>
                     Correction Required: {doc.correctionRequestReason}
                   </p>
                 )}
                 {doc.reviewerComments && (
-                  <p className="mt-1 text-slate-300">
+                  <p style={{ color: "var(--ps-text)" }}>
                     Reviewer Note: {doc.reviewerComments}
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => void handleDownload(doc._id)}
-                className="inline-flex items-center gap-1.5 self-start rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/10 sm:self-center"
-              >
-                <Download className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>Signed URL</span>
-              </button>
+
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                {doc.status === "correction_required" && (
+                  <button
+                    type="button"
+                    onClick={() => setRevisingDoc(doc)}
+                    className="ps-btn-accent inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>Upload Revision</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void handleDownload(doc._id)}
+                  className="ps-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+                >
+                  <Download className="h-3.5 w-3.5" style={{ color: "var(--ps-blue)" }} />
+                  <span>Signed URL</span>
+                </button>
+              </div>
             </div>
           ))
         )}

@@ -197,12 +197,18 @@ export function PathwayBuilderFlow() {
 
   return (
     <div className="space-y-6">
-      <div className="glass-obsidian flex flex-col justify-between gap-4 rounded-3xl p-6 sm:flex-row sm:items-center">
+      <div className="ps-card-muted flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-bold tracking-wider text-[#D4AF37] uppercase">
+          <p
+            className="text-xs font-bold tracking-wider uppercase"
+            style={{ color: "var(--ps-accent)" }}
+          >
             Visual Pathway Builder
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-white">
+          <h1
+            className="mt-1 font-serif text-2xl font-semibold"
+            style={{ color: "var(--ps-text)" }}
+          >
             Country &amp; Authority Pathway Editor
           </h1>
         </div>
@@ -211,7 +217,7 @@ export function PathwayBuilderFlow() {
           aria-label="Select pathway template"
           value={selectedId}
           onChange={(e) => setSelectedId(e.target.value)}
-          className="rounded-xl border border-white/15 bg-[#071426] px-4 py-2.5 text-xs text-white"
+          className="ps-input rounded-xl px-4 py-2.5 text-xs"
         >
           {templates.map((t) => (
             <option key={t._id} value={t._id}>
@@ -222,13 +228,27 @@ export function PathwayBuilderFlow() {
       </div>
 
       {statusMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-950/40 p-3 text-xs text-emerald-200">
+        <div
+          className="flex items-center gap-2 rounded-xl border p-3 text-xs font-medium"
+          style={{
+            borderColor: "var(--ps-emerald)",
+            background: "var(--ps-emerald-soft)",
+            color: "var(--ps-emerald)",
+          }}
+        >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{statusMessage}</span>
         </div>
       )}
       {errorMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-950/40 p-3 text-xs text-rose-200">
+        <div
+          className="flex items-center gap-2 rounded-xl border p-3 text-xs font-medium"
+          style={{
+            borderColor: "var(--ps-rose)",
+            background: "var(--ps-rose-soft)",
+            color: "var(--ps-rose)",
+          }}
+        >
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
@@ -240,12 +260,12 @@ export function PathwayBuilderFlow() {
           value={newStageName}
           onChange={(e) => setNewStageName(e.target.value)}
           placeholder="New stage title…"
-          className="rounded-xl border border-white/15 bg-[#071426] px-4 py-2 text-xs text-white"
+          className="ps-input rounded-xl px-4 py-2 text-xs"
         />
         <button
           type="button"
           onClick={handleAddStage}
-          className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+          className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Add Stage</span>
@@ -253,7 +273,7 @@ export function PathwayBuilderFlow() {
         <button
           type="button"
           onClick={() => void handleSaveDraft()}
-          className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+          className="ps-btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
         >
           <Save className="h-3.5 w-3.5" />
           <span>Save / Fork Draft</span>
