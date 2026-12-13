@@ -208,6 +208,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [refreshProfile]);
 
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof document === "undefined" || !user) {
+      return;
+    }
+    let lastSyncAt = Date.now();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+      const pathname = window.location.pathname;
+      if (!pathname.startsWith("/student") && !pathname.startsWith("/admin")) return;
+      if (Date.now() - lastSyncAt < 20_000) return;
+      lastSyncAt = Date.now();
+      void refreshProfile();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [user, refreshProfile]);
+
   return (
     <AuthContext.Provider
       value={{

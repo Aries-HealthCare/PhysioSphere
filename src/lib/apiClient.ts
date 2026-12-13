@@ -121,6 +121,10 @@ export async function apiRequest<T>(
     ...headers,
   };
 
+  if (!skipAuth && !inMemoryAccessToken && refreshPromise && retryOnUnauthorized) {
+    await refreshPromise;
+  }
+
   if (!skipAuth && inMemoryAccessToken) {
     requestHeaders.Authorization = `Bearer ${inMemoryAccessToken}`;
   }
