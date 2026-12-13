@@ -19,8 +19,9 @@ vi.mock("@/lib/apiClient", () => ({
   },
 }));
 
+const mockUsePathname = vi.fn(() => "/admin/");
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/admin/",
+  usePathname: () => mockUsePathname(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
@@ -147,5 +148,55 @@ describe("Module 02 — AdminPortalShell & Design System", () => {
     expect(screen.getByText("No real transactions yet.")).toBeInTheDocument();
     expect(screen.getByText("No combo data yet.")).toBeInTheDocument();
     expect(screen.getByText("Canada")).toBeInTheDocument();
+  });
+
+  it("Module 03 — renders role-specific sidebar from /admin/me/workspace and blocks unauthorized URLs with HTTP 403", async () => {
+    const { apiClient } = await import("@/lib/apiClient");
+    vi.mocked(apiClient.get).mockImplementation((url: string) => {
+      if (url === "/admin/me/workspace") {
+        return Promise.resolve({
+          workspaceType: "professor",
+          workspaceTitle: "Professor Academic Panel",
+          workspaceSubtitle: "Courses, Evaluations & Student Performance",
+          workspaceBadge: "Professor",
+          roleKeys: ["professor"],
+          permissions: ["students:read_assigned", "exams:read", "analytics:read"],
+          assignedCountryCodes: ["CA", "AU"],
+          navigationGroups: [
+            {
+              groupTitle: "Faculty Workspace",
+              items: [
+                { label: "Dashboard", href: "/admin/", matchPaths: ["/admin/"], iconKey: "dashboard" },
+                { label: "My Students", href: "/admin/students/", matchPaths: ["/admin/students/"], iconKey: "students" },
+                { label: "My Classes", href: "/admin/coaching/", matchPaths: ["/admin/coaching/"], iconKey: "planner" },
+              ],
+            },
+          ],
+          allowedPaths: ["/admin/", "/admin/students/", "/admin/coaching/"],
+          kpis: { assignedStudentsCount: 2 },
+          summaryList: [],
+        });
+      }
+      return Promise.resolve({});
+    });
+
+    mockUsePathname.mockReturnValue("/admin/settings/");
+
+    render(
+      <ThemeProvider>
+        <AdminShellFrame title="System Settings">
+          <div>Sensitive Platform Configuration</div>
+        </AdminShellFrame>
+      </ThemeProvider>
+    );
+
+    expect((await screen.findAllByText("Professor Academic Panel")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("My Students").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("My Classes").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Role Management")).not.toBeInTheDocument();
+    expect(screen.getByTestId("admin-route-forbidden")).toBeInTheDocument();
+    expect(screen.getByText(/Module Not Authorised for Your Role/i)).toBeInTheDocument();
+
+    mockUsePathname.mockReturnValue("/admin/");
   });
 });

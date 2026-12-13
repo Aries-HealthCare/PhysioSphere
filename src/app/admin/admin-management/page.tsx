@@ -25,8 +25,12 @@ interface UserRecord {
   emailVerified: boolean;
   mfaEnabled?: boolean;
   status: string;
+  lastLoginAt?: string | null;
   employeeProfile?: {
     fullName: string;
+    employeeCode?: string | null;
+    username?: string | null;
+    phone?: string | null;
     department: string;
     designation: string;
     assignedCountryCodes: string[];
@@ -34,6 +38,8 @@ interface UserRecord {
   } | null;
   activeSessionCount?: number;
 }
+
+const COUNTRY_SCOPE_OPTIONS = ["US", "CA", "AU", "UK", "IE", "AE"] as const;
 
 export default function AdminManagementPage() {
   const [users, setUsers] = useState<UserRecord[]>([]);
@@ -46,9 +52,13 @@ export default function AdminManagementPage() {
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
+  const [employeeCode, setEmployeeCode] = useState("");
+  const [username, setUsername] = useState("");
+  const [phone, setPhone] = useState("");
   const [department, setDepartment] = useState("Admissions & Counselling");
   const [designation, setDesignation] = useState("Admissions Counsellor");
   const [roleKey, setRoleKey] = useState("counselor");
+  const [assignedCountryCodes, setAssignedCountryCodes] = useState<string[]>([]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -83,13 +93,21 @@ export default function AdminManagementPage() {
         email: email.trim(),
         fullName: fullName.trim(),
         password,
+        employeeCode: employeeCode.trim() || undefined,
+        username: username.trim() || undefined,
+        phone: phone.trim() || undefined,
         department: department.trim(),
         designation: designation.trim(),
         roleKeys: [roleKey],
+        assignedCountryCodes,
       });
       setEmail("");
       setFullName("");
       setPassword("");
+      setEmployeeCode("");
+      setUsername("");
+      setPhone("");
+      setAssignedCountryCodes([]);
       setMsg("Employee account provisioned with mandatory MFA enrollment.");
       await loadData();
     } catch (err) {
@@ -209,10 +227,31 @@ export default function AdminManagementPage() {
             <input
               type="password"
               required
-              minLength={8}
+              minLength={10}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Temporary password (min 8 chars)"
+              placeholder="Temporary password (min 10 chars)"
+              className="ps-input rounded-xl px-3 py-2"
+            />
+            <input
+              type="text"
+              value={employeeCode}
+              onChange={(e) => setEmployeeCode(e.target.value)}
+              placeholder="Employee ID (e.g. EMP-0009)"
+              className="ps-input rounded-xl px-3 py-2 font-mono"
+            />
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Username (optional)"
+              className="ps-input rounded-xl px-3 py-2"
+            />
+            <input
+              type="text"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Phone with country code"
               className="ps-input rounded-xl px-3 py-2"
             />
             <input
@@ -248,6 +287,25 @@ export default function AdminManagementPage() {
                 Create
               </button>
             </div>
+            <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-3 pt-1">
+              <span className="font-semibold" style={{ color: "var(--ps-text-secondary)" }}>
+                Country Access Scope (leave unchecked for Global):
+              </span>
+              {COUNTRY_SCOPE_OPTIONS.map((code) => (
+                <label key={code} className="inline-flex items-center gap-1.5 font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={assignedCountryCodes.includes(code)}
+                    onChange={() =>
+                      setAssignedCountryCodes((prev) =>
+                        prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
+                      )
+                    }
+                  />
+                  <span>{code}</span>
+                </label>
+              ))}
+            </div>
           </form>
         </PortalCard>
 
@@ -268,9 +326,9 @@ export default function AdminManagementPage() {
                     style={{ borderColor: "var(--ps-border)", color: "var(--ps-text-secondary)" }}
                   >
                     <th className="py-2.5 pr-4">Employee</th>
-                    <th className="py-2.5 pr-4">Department &amp; Title</th>
+                    <th className="py-2.5 pr-4">Department &amp; Scope</th>
                     <th className="py-2.5 pr-4">Role Assignment</th>
-                    <th className="py-2.5 pr-4">Status &amp; MFA</th>
+                    <th className="py-2.5 pr-4">Status, MFA &amp; Login</th>
                     <th className="py-2.5">Actions</th>
                   </tr>
                 </thead>
@@ -281,14 +339,31 @@ export default function AdminManagementPage() {
                         <div className="flex items-center gap-2 font-semibold">
                           <UserCog className="h-3.5 w-3.5" style={{ color: "var(--ps-blue)" }} />
                           <span>{u.employeeProfile?.fullName || u.email}</span>
+                          {u.employeeProfile?.employeeCode && (
+                            <span
+                              className="rounded px-1.5 py-0.5 font-mono text-[10px]"
+                              style={{
+                                backgroundColor: "var(--ps-surface-muted)",
+                                color: "var(--ps-text-secondary)",
+                              }}
+                            >
+                              {u.employeeProfile.employeeCode}
+                            </span>
+                          )}
                         </div>
                         <div className="text-[11px]" style={{ color: "var(--ps-text-secondary)" }}>
                           {u.email}
+                          {u.employeeProfile?.phone ? ` · ${u.employeeProfile.phone}` : ""}
                         </div>
                       </td>
                       <td className="py-3 pr-4" style={{ color: "var(--ps-text-secondary)" }}>
                         <div>{u.employeeProfile?.designation || "Staff"}</div>
-                        <div className="text-[11px]">{u.employeeProfile?.department || "Operations"}</div>
+                        <div className="text-[11px]">
+                          {u.employeeProfile?.department || "Operations"} ·{" "}
+                          {u.employeeProfile?.assignedCountryCodes?.length
+                            ? u.employeeProfile.assignedCountryCodes.join(", ")
+                            : "Global"}
+                        </div>
                       </td>
                       <td className="py-3 pr-4">
                         <div className="flex items-center gap-1.5">
@@ -322,6 +397,15 @@ export default function AdminManagementPage() {
                             status={u.mfaEnabled ? "verified" : "pending"}
                             customLabel={u.mfaEnabled ? "MFA On" : "MFA Pending"}
                           />
+                        </div>
+                        <div className="mt-1 text-[10px]" style={{ color: "var(--ps-text-muted)" }}>
+                          Last login:{" "}
+                          {u.lastLoginAt
+                            ? new Date(u.lastLoginAt).toLocaleString("en-IN", {
+                                dateStyle: "short",
+                                timeStyle: "short",
+                              })
+                            : "Never"}
                         </div>
                       </td>
                       <td className="py-3">

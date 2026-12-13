@@ -22,7 +22,11 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
+import {
+  AdminPortalShell,
+  type EmployeeWorkspacePayload,
+} from "@/components/admin/AdminPortalShell";
+import { RoleWorkspaceDashboards } from "@/components/admin/workspaces/RoleWorkspaceDashboards";
 import {
   ComboRevenueChart,
   DonutDistributionChart,
@@ -154,12 +158,26 @@ export default function AdminDashboardPage() {
 
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [recentStudents, setRecentStudents] = useState<CrmStudentRow[]>([]);
+  const [workspace, setWorkspace] = useState<EmployeeWorkspacePayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [scanningInterventions, setScanningInterventions] = useState(false);
   const [scanFeedback, setScanFeedback] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    try {
+      const ws = await apiClient.get<EmployeeWorkspacePayload>("/admin/me/workspace");
+      if (ws && ws.workspaceType) {
+        setWorkspace(ws);
+        if (ws.workspaceType !== "super_admin") {
+          setLoading(false);
+          return;
+        }
+      }
+    } catch {
+      // Fallback to overview if workspace endpoint unavailable in isolated tests
+    }
+
     const params = new URLSearchParams({ range });
     if (countryFilter) params.set("countryCode", countryFilter);
     if (examFilter) params.set("examCategory", examFilter);
@@ -346,6 +364,17 @@ export default function AdminDashboardPage() {
   ];
 
   const greetingName = adminProfile?.fullName || user?.email || "Administrator";
+
+  if (workspace && workspace.workspaceType !== "super_admin") {
+    return (
+      <AdminPortalShell
+        title={`${workspace.workspaceBadge} Dashboard`}
+        subtitle={workspace.workspaceSubtitle}
+      >
+        <RoleWorkspaceDashboards workspace={workspace} userEmail={user?.email} />
+      </AdminPortalShell>
+    );
+  }
 
   return (
     <AdminPortalShell

@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   Bell,
+  BookOpen,
+  Calendar,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -33,12 +35,14 @@ import {
   Search,
   Server,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   Sliders,
   Sun,
   UserCheck,
   UserCog,
   Users,
+  Video,
   X,
 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
@@ -81,6 +85,79 @@ export interface AdminNavGroup {
   groupTitle: string;
   items: AdminNavItem[];
 }
+
+export interface WorkspaceNavSubItem {
+  label: string;
+  href: string;
+  counterKey?: keyof AdminCounters;
+  requiredPermission?: string;
+}
+
+export interface WorkspaceNavItem {
+  label: string;
+  href: string;
+  matchPaths: string[];
+  iconKey: string;
+  badge?: string;
+  counterKey?: keyof AdminCounters;
+  requiredPermission?: string;
+  children?: WorkspaceNavSubItem[];
+}
+
+export interface WorkspaceNavGroup {
+  groupTitle: string;
+  items: WorkspaceNavItem[];
+}
+
+export interface EmployeeWorkspacePayload {
+  workspaceType:
+    | "super_admin"
+    | "professor"
+    | "mentor"
+    | "counsellor"
+    | "finance"
+    | "examination"
+    | "documentation"
+    | "support"
+    | "custom";
+  workspaceTitle: string;
+  workspaceSubtitle: string;
+  workspaceBadge: string;
+  roleKeys: string[];
+  permissions: string[];
+  assignedCountryCodes: string[];
+  navigationGroups: WorkspaceNavGroup[];
+  allowedPaths: string[];
+  kpis: Record<string, number | string>;
+  summaryList: Array<Record<string, unknown>>;
+  secondaryList?: Array<Record<string, unknown>>;
+}
+
+const WORKSPACE_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  dashboard: LayoutDashboard,
+  leads: MessageSquare,
+  students: Users,
+  pathways: Route,
+  packages: Package,
+  exams: GraduationCap,
+  sliders: Sliders,
+  payments: CreditCard,
+  invoices: FileText,
+  refunds: RefreshCcw,
+  mentorship: UserCheck,
+  analytics: BarChart3,
+  communications: Mail,
+  support: HelpCircle,
+  admin_users: UserCog,
+  roles: Lock,
+  content: Globe2,
+  health: Server,
+  settings: Settings,
+  audit: KeyRound,
+  calendar: Calendar,
+  planner: BookOpen,
+  consultations: Video,
+};
 
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
@@ -346,6 +423,7 @@ export function AdminShellFrame({
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [counters, setCounters] = useState<AdminCounters | null>(null);
+  const [workspace, setWorkspace] = useState<EmployeeWorkspacePayload | null>(null);
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
@@ -376,6 +454,16 @@ export function AdminShellFrame({
       .catch(() => {
         // Ignore gracefully when unauthenticated or in unit tests
       });
+    apiClient
+      .get<EmployeeWorkspacePayload>("/admin/me/workspace")
+      .then((res) => {
+        if (active && res && res.workspaceType && Array.isArray(res.navigationGroups)) {
+          setWorkspace(res);
+        }
+      })
+      .catch(() => {
+        // Fallback gracefully to permission-filtered ADMIN_NAV_GROUPS
+      });
     return () => {
       active = false;
     };
@@ -402,28 +490,70 @@ export function AdminShellFrame({
     });
   };
 
+  const effectivePermissions = useMemo(
+    () =>
+      workspace && Array.isArray(workspace.permissions) && workspace.permissions.length > 0
+        ? workspace.permissions
+        : permissions,
+    [workspace, permissions]
+  );
+
   const visibleGroups = useMemo(() => {
     const q = moduleFilter.trim().toLowerCase();
-    return ADMIN_NAV_GROUPS.map((group) => ({
-      ...group,
-      items: group.items
-        .filter((item) => hasAdminPermission(permissions, item.requiredPermission))
-        .map((item) => ({
-          ...item,
-          children: item.children?.filter((c) =>
-            hasAdminPermission(permissions, c.requiredPermission)
-          ),
-        }))
-        .filter((item) => {
-          if (!q) return true;
-          const matchesItem =
-            item.label.toLowerCase().includes(q) ||
-            group.groupTitle.toLowerCase().includes(q);
-          const matchesChild = item.children?.some((c) => c.label.toLowerCase().includes(q));
-          return matchesItem || Boolean(matchesChild);
-        }),
-    })).filter((g) => g.items.length > 0);
-  }, [moduleFilter, permissions]);
+    const baseGroups: AdminNavGroup[] =
+      workspace && workspace.navigationGroups.length > 0
+        ? workspace.navigationGroups.map((group) => ({
+            groupTitle: group.groupTitle,
+            items: group.items.map((item) => ({
+              label: item.label,
+              href: item.href,
+              matchPaths: item.matchPaths,
+              icon: WORKSPACE_ICON_MAP[item.iconKey] ?? LayoutDashboard,
+              badge: item.badge,
+              counterKey: item.counterKey,
+              requiredPermission: item.requiredPermission,
+              children: item.children,
+            })),
+          }))
+        : ADMIN_NAV_GROUPS;
+
+    return baseGroups
+      .map((group) => ({
+        ...group,
+        items: group.items
+          .filter((item) => hasAdminPermission(effectivePermissions, item.requiredPermission))
+          .map((item) => ({
+            ...item,
+            children: item.children?.filter((c) =>
+              hasAdminPermission(effectivePermissions, c.requiredPermission)
+            ),
+          }))
+          .filter((item) => {
+            if (!q) return true;
+            const matchesItem =
+              item.label.toLowerCase().includes(q) ||
+              group.groupTitle.toLowerCase().includes(q);
+            const matchesChild = item.children?.some((c) => c.label.toLowerCase().includes(q));
+            return matchesItem || Boolean(matchesChild);
+          }),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [moduleFilter, effectivePermissions, workspace]);
+
+  const isRouteAllowed = useMemo(() => {
+    if (!workspace || workspace.workspaceType === "super_admin") return true;
+    const allowed = workspace.allowedPaths || [];
+    if (allowed.includes("*")) return true;
+    const cleanCurrent = normalizedPath.split("?")[0] || "/admin/";
+    if (allowed.includes(cleanCurrent)) return true;
+    if (allowed.includes("/admin/students/") && cleanCurrent.startsWith("/admin/students/")) {
+      return true;
+    }
+    if (allowed.includes("/admin/crm/") && cleanCurrent.startsWith("/admin/crm/")) {
+      return true;
+    }
+    return false;
+  }, [workspace, normalizedPath]);
 
   const quickCreateActions = useMemo(
     () =>
@@ -458,8 +588,8 @@ export function AdminShellFrame({
           href: "/admin/admin-management/",
           requiredPermission: "users:read",
         },
-      ].filter((a) => hasAdminPermission(permissions, a.requiredPermission)),
-    [permissions]
+      ].filter((a) => hasAdminPermission(effectivePermissions, a.requiredPermission)),
+    [effectivePermissions]
   );
 
   const toggleGroup = (groupTitle: string) => {
@@ -526,8 +656,12 @@ export function AdminShellFrame({
               <Crown className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-xs font-bold capitalize text-white">{roleLabel}</p>
-              <p className="truncate text-[10px] text-slate-300">Platform Control</p>
+              <p className="truncate text-xs font-bold text-white">
+                {workspace?.workspaceTitle || roleLabel}
+              </p>
+              <p className="truncate text-[10px] text-slate-300">
+                {workspace?.workspaceSubtitle || designation}
+              </p>
             </div>
           </div>
         </div>
@@ -1070,7 +1204,43 @@ export function AdminShellFrame({
         </header>
 
         {/* Enterprise Workspace Canvas */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-7">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-7">
+          {isRouteAllowed ? (
+            children
+          ) : (
+            <div
+              data-testid="admin-route-forbidden"
+              className="ps-card mx-auto mt-8 max-w-xl rounded-2xl p-8 text-center"
+            >
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-500">
+                <ShieldAlert className="h-7 w-7" />
+              </div>
+              <p className="text-xs font-bold tracking-[0.16em] text-rose-500 uppercase">
+                HTTP 403 · Access Restricted
+              </p>
+              <h2
+                className="mt-2 text-xl font-bold"
+                style={{ color: "var(--ps-text-primary)" }}
+              >
+                Module Not Authorised for Your Role
+              </h2>
+              <p className="mt-2 text-sm" style={{ color: "var(--ps-text-secondary)" }}>
+                Your active workspace (<strong>{workspace?.workspaceTitle || roleLabel}</strong>) does
+                not hold permission for <code>{normalizedPath}</code>. Contact the Super
+                Administrator if you require additional RBAC scopes.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/admin/"
+                  className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: "#142D4C", color: "#FFFFFF" }}
+                >
+                  Return to My Workspace
+                </Link>
+              </div>
+            </div>
+          )}
+        </main>
       </div>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
