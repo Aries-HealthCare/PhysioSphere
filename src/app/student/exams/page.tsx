@@ -56,6 +56,15 @@ interface ResultSummary {
   scoredAt: string;
 }
 
+const COUNTRY_ALLOWED_EXAM_CATS: Record<string, string[]> = {
+  US: ["NPTE"],
+  CA: ["CPTE_WRITTEN"],
+  AU: ["APC_WRITTEN"],
+  AE: ["DHA", "DOH", "MOHAP"],
+  UK: [],
+  IE: [],
+};
+
 type ExamTab = "explore" | "purchased" | "history";
 
 function ExamsCentreContent() {
@@ -141,38 +150,54 @@ function ExamsCentreContent() {
     return active?.validUntil ? new Date(active.validUntil).toLocaleDateString() : null;
   };
 
+  const decidedCountry =
+    studentProfile?.destinationDecision === "decided" && studentProfile?.targetCountryCode
+      ? studentProfile.targetCountryCode.toUpperCase()
+      : null;
+
+  const allowedForCountry = decidedCountry
+    ? COUNTRY_ALLOWED_EXAM_CATS[decidedCountry] ?? null
+    : null;
+
   const filteredProfiles = profiles.filter((prof) => {
+    if (allowedForCountry !== null && !allowedForCountry.includes(prof.examCategory)) {
+      return false;
+    }
     if (tab === "purchased") return creditsByCategory(prof.examCategory) > 0;
     return true;
   });
 
+  const isNoExamDestination =
+    decidedCountry !== null && allowedForCountry !== null && allowedForCountry.length === 0;
+
   return (
     <div className="space-y-6">
-      <div className="glass-sapphire-card flex flex-col justify-between gap-4 rounded-3xl p-6 sm:flex-row sm:items-center">
+      <div className="ps-card flex flex-col justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4AF37] uppercase">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ps-accent)] uppercase">
             <GraduationCap className="h-4 w-4" />
-            <span>6 Authentic Licensing CBT Environments</span>
+            <span>
+              {decidedCountry
+                ? `${decidedCountry} Destination Exam Environment`
+                : "6 Authentic Licensing CBT Environments"}
+            </span>
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-white">
+          <h1 className="mt-1 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
             PhysioSphere Examination Centre
           </h1>
-          <p className="mt-1 text-xs text-slate-300">
-            NPTE · CPTE Written · APC Written · DHA · DOH · MOHAP — server-authoritative timers with full review analytics.
+          <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+            Discreet PhysioSphere Practice Simulations — server-authoritative timers with full review analytics.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             href="/student/topics/"
-            className="btn-cerulean inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+            className="ps-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
           >
             <BookOpen className="h-3.5 w-3.5" />
             Topic-Wise Practice
           </Link>
-          <Link
-            href="/student/packages/"
-            className="btn-gold rounded-xl px-4 py-2.5 text-xs font-semibold"
-          >
+          <Link href="/student/packages/" className="ps-btn-primary px-4 py-2 text-xs font-semibold">
             Buy Mock Packages
           </Link>
         </div>
@@ -181,7 +206,7 @@ function ExamsCentreContent() {
       {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
-          { key: "explore", label: "Explore All 6 Examinations" },
+          { key: "explore", label: decidedCountry ? `Available ${decidedCountry} Exams` : "Explore All 6 Examinations" },
           { key: "purchased", label: "My Purchased Mock Credits" },
           { key: "history", label: `Examination History (${results.length})` },
         ].map((item) => (
@@ -190,9 +215,7 @@ function ExamsCentreContent() {
             type="button"
             onClick={() => setTab(item.key as ExamTab)}
             className={`rounded-xl px-4 py-2 text-xs font-semibold ${
-              tab === item.key
-                ? "bg-[#D4AF37] text-[#071426]"
-                : "border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+              tab === item.key ? "ps-btn-primary" : "ps-btn-secondary"
             }`}
           >
             {item.label}
@@ -201,7 +224,7 @@ function ExamsCentreContent() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-950/40 p-3.5 text-xs text-rose-200">
+        <div className="flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3.5 text-xs font-medium text-rose-600">
           <ShieldAlert className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -209,10 +232,19 @@ function ExamsCentreContent() {
 
       {tab !== "history" && (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {filteredProfiles.length === 0 ? (
-            <div className="glass-obsidian col-span-full rounded-3xl p-8 text-center text-xs text-slate-400">
+          {isNoExamDestination ? (
+            <div className="ps-card col-span-full rounded-2xl p-8 text-center text-xs text-[var(--ps-text-secondary)] space-y-2">
+              <p className="font-semibold text-[var(--ps-text-primary)]">
+                Your destination ({decidedCountry}) evaluates applications through competency scrutiny and SOP/portfolio documentation — no written licensure exam is required.
+              </p>
+              <Link href="/student/journey/" className="inline-block font-semibold text-[var(--ps-blue)] underline">
+                Continue your documentation pathway →
+              </Link>
+            </div>
+          ) : filteredProfiles.length === 0 ? (
+            <div className="ps-card col-span-full rounded-2xl p-8 text-center text-xs text-[var(--ps-text-secondary)]">
               No active paid mock credits found yet. Visit{" "}
-              <Link href="/student/packages/" className="text-[#38BDF8] underline">
+              <Link href="/student/packages/" className="font-semibold text-[var(--ps-blue)] underline">
                 Services &amp; Packages
               </Link>{" "}
               to activate a package.
@@ -228,47 +260,47 @@ function ExamsCentreContent() {
               return (
                 <div
                   key={prof.examCategory}
-                  className="glass-obsidian flex flex-col justify-between rounded-3xl border border-white/10 p-6"
+                  className="ps-card flex flex-col justify-between rounded-2xl p-6"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-3 py-0.5 text-[11px] font-semibold text-[#FFE5A0]">
+                      <span className="rounded-full border border-[var(--ps-accent)]/40 bg-[var(--ps-accent)]/10 px-3 py-0.5 text-[11px] font-semibold text-[var(--ps-accent)]">
                         {prof.testingProvider}
                       </span>
                       <div className="text-right">
-                        <span className="font-mono text-xs font-bold text-[#38BDF8]">
+                        <span className="font-mono text-xs font-bold text-[var(--ps-blue)]">
                           {credits} Active Credit(s)
                         </span>
                         {expiry && (
-                          <p className="text-[10px] text-slate-400">Expires {expiry}</p>
+                          <p className="text-[10px] text-[var(--ps-text-secondary)]">Expires {expiry}</p>
                         )}
                       </div>
                     </div>
-                    <h2 className="mt-3 font-serif text-lg font-semibold text-white">
+                    <h2 className="mt-3 font-serif text-lg font-bold text-[var(--ps-text-primary)]">
                       {prof.displayName}
                     </h2>
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
                       Reference Spec: {prof.defaultQuestionCount} Qs ·{" "}
                       {prof.defaultDurationMinutes} mins
                     </p>
                     {prof.scopeNote && (
-                      <p className="mt-2 text-[11px] text-amber-200/80">{prof.scopeNote}</p>
+                      <p className="mt-2 text-[11px] text-[var(--ps-accent)]">{prof.scopeNote}</p>
                     )}
 
                     <div className="mt-4 space-y-2">
                       {catExams.length === 0 ? (
-                        <p className="rounded-xl border border-white/10 bg-[#071426] p-3 text-[11px] text-slate-400">
+                        <p className="ps-card-muted rounded-xl p-3 text-[11px] text-[var(--ps-text-secondary)]">
                           No matching papers published under this filter yet.
                         </p>
                       ) : (
                         catExams.map((ex) => (
                           <div
                             key={ex.examCode}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#071426] p-3 text-xs"
+                            className="ps-card-muted flex items-center justify-between gap-2 rounded-xl p-3 text-xs"
                           >
                             <div>
-                              <p className="font-semibold text-white">{ex.title}</p>
-                              <p className="text-[11px] text-slate-400">
+                              <p className="font-semibold text-[var(--ps-text-primary)]">{ex.title}</p>
+                              <p className="text-[11px] text-[var(--ps-text-secondary)]">
                                 {ex.totalQuestions} Qs · {Math.round(ex.totalDurationSeconds / 60)}{" "}
                                 mins · Paid Mock
                               </p>
@@ -276,7 +308,7 @@ function ExamsCentreContent() {
                             <button
                               type="button"
                               onClick={() => setConfirmExam(ex)}
-                              className="btn-cerulean inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold"
+                              className="ps-btn-primary inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold"
                             >
                               <Play className="h-3 w-3" />
                               <span>Launch</span>
@@ -295,28 +327,28 @@ function ExamsCentreContent() {
 
       {/* Past Results */}
       {(tab === "history" || results.length > 0) && (
-        <div className="glass-obsidian space-y-3 rounded-3xl border border-white/10 p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-            <Award className="h-5 w-5 text-[#D4AF37]" />
+        <div className="ps-card space-y-3 rounded-2xl p-6">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[var(--ps-text-primary)]">
+            <Award className="h-5 w-5 text-[var(--ps-accent)]" />
             <span>Completed Examination History</span>
           </h2>
           {results.length === 0 ? (
-            <p className="text-xs text-slate-400">No completed examination attempts yet.</p>
+            <p className="text-xs text-[var(--ps-text-secondary)]">No completed examination attempts yet.</p>
           ) : (
             results.map((r) => (
               <div
                 key={r.attemptId}
-                className="flex items-center justify-between rounded-xl border border-white/10 bg-[#071426] p-3.5 text-xs"
+                className="ps-card-muted flex items-center justify-between rounded-xl p-3.5 text-xs"
               >
                 <div>
-                  <strong className="text-white">{r.examTitle}</strong>
-                  <p className="text-slate-400">{new Date(r.scoredAt).toLocaleString()}</p>
+                  <strong className="text-[var(--ps-text-primary)]">{r.examTitle}</strong>
+                  <p className="text-[var(--ps-text-secondary)]">{new Date(r.scoredAt).toLocaleString()}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <strong className="font-mono text-sm text-[#38BDF8]">{r.percentage}%</strong>
+                  <strong className="font-mono text-sm text-[var(--ps-blue)]">{r.percentage}%</strong>
                   <Link
                     href={`/student/exams/results/?attemptId=${encodeURIComponent(r.attemptId)}`}
-                    className="text-xs font-semibold text-[#FFE5A0] hover:underline"
+                    className="text-xs font-semibold text-[var(--ps-accent)] hover:underline"
                   >
                     View Analytics →
                   </Link>
@@ -332,29 +364,29 @@ function ExamsCentreContent() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#030812]/85 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-lg rounded-3xl border border-[#D4AF37]/50 bg-[#071426] p-6 text-white shadow-2xl">
-            <h2 className="font-serif text-xl font-semibold text-[#FFE5A0]">
+          <div className="ps-card w-full max-w-lg rounded-2xl border border-[var(--ps-accent)]/50 p-6 shadow-2xl">
+            <h2 className="font-serif text-xl font-bold text-[var(--ps-accent)]">
               Pre-Examination Briefing &amp; Confirmation
             </h2>
-            <div className="mt-4 space-y-2 rounded-2xl border border-white/10 bg-[#050D1A] p-4 text-xs text-slate-300">
+            <div className="ps-card-muted mt-4 space-y-2 rounded-xl p-4 text-xs text-[var(--ps-text-secondary)]">
               <p>
-                <strong className="text-white">Candidate:</strong> {studentProfile?.fullName} (
+                <strong className="text-[var(--ps-text-primary)]">Candidate:</strong> {studentProfile?.fullName} (
                 {studentProfile?.studentId})
               </p>
               <p>
-                <strong className="text-white">Simulation:</strong> {confirmExam.title}
+                <strong className="text-[var(--ps-text-primary)]">Simulation:</strong> {confirmExam.title}
               </p>
               <p className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#38BDF8]" />
+                <Clock className="h-3.5 w-3.5 text-[var(--ps-blue)]" />
                 <span>
                   {confirmExam.totalQuestions} question(s) ·{" "}
                   {Math.round(confirmExam.totalDurationSeconds / 60)} minutes server-authoritative timer
                 </span>
               </p>
               <p>
-                <strong className="text-white">Attempt Rule:</strong>{" "}
+                <strong className="text-[var(--ps-text-primary)]">Attempt Rule:</strong>{" "}
                 Starting this paid examination consumes 1 active credit. Refreshing or reconnecting resumes the active server timer.
               </p>
             </div>
@@ -363,7 +395,7 @@ function ExamsCentreContent() {
               <button
                 type="button"
                 onClick={() => setConfirmExam(null)}
-                className="rounded-xl border border-white/15 px-4 py-2 text-xs text-slate-300"
+                className="ps-btn-secondary px-4 py-2 text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -371,7 +403,7 @@ function ExamsCentreContent() {
                 type="button"
                 disabled={starting}
                 onClick={() => void handleStartExam()}
-                className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-semibold"
+                className="ps-btn-primary inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 <span>{starting ? "Starting…" : "Confirm & Begin Examination"}</span>
@@ -389,12 +421,12 @@ export default function StudentExamsPage() {
     <ProtectedRoute requiredAccountType="student">
       <StudentPortalLayout
         title="Examination Centre"
-        subtitle="6 authentic licensure mock simulation environments and test history"
+        subtitle="Country-isolated licensing mock simulation environments and test history"
       >
         <Suspense
           fallback={
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-[#38BDF8]" />
+              <Loader2 className="h-8 w-8 animate-spin text-[var(--ps-blue)]" />
             </div>
           }
         >
