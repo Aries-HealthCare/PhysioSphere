@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
@@ -8,13 +8,17 @@ import {
   CheckCircle2,
   ClipboardList,
   Database,
+  Eye,
   FileSpreadsheet,
   Layers,
   Package,
+  Pencil,
   Plus,
   RotateCcw,
   Search,
+  Trash2,
   UploadCloud,
+  X,
 } from "lucide-react";
 import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
@@ -50,10 +54,18 @@ interface MoodleImportReport {
   errors: { index: number; reason: string; snippet: string }[];
 }
 
+interface QuestionOption {
+  key: string;
+  text: string;
+}
+
 interface QuestionItem {
   _id: string;
   questionCode: string;
   questionText?: string;
+  options?: QuestionOption[];
+  correctOptionKey?: string;
+  correctRationale?: string;
   subject: string;
   topic: string;
   clinicalSystem?: string;
@@ -63,6 +75,44 @@ interface QuestionItem {
   mediaUrls?: string[];
   approvalStatus: string;
   examCategories: string[];
+  clinicalCase?: {
+    _id: string;
+    caseCode: string;
+    title: string;
+    patientDemographics?: string;
+    clinicalVignette?: string;
+  } | null;
+}
+
+interface QuestionBankListResponse {
+  questions: QuestionItem[];
+  total?: number;
+  approvedTotal?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+}
+
+interface InspectedExamSection {
+  sectionIndex: number;
+  title: string;
+  durationSeconds: number;
+  lockOnSubmit?: boolean;
+  breakAfterSeconds?: number;
+  questionIds: string[];
+  questions: QuestionItem[];
+}
+
+interface InspectedExamDetailResponse {
+  examination: ExamItem & {
+    internalBenchmarkPercent?: number;
+    allowBackNavigation?: boolean;
+    allowFlagging?: boolean;
+    allowElimination?: boolean;
+    allowQuestionTimerVisibility?: boolean;
+    allowNotes?: boolean;
+  };
+  sections: InspectedExamSection[];
 }
 
 interface ClinicalCaseItem {
@@ -147,10 +197,9 @@ function normalizeExamTab(raw: string | null): string {
   switch ((raw || "").toLowerCase()) {
     case "cases":
       return "cases";
-    case "builder":
-    case "create":
-    case "tests":
-      return "builder";
+    case "questions":
+    case "bank":
+      return "questions";
     case "imports":
     case "xml-import":
     case "history":
@@ -159,10 +208,11 @@ function normalizeExamTab(raw: string | null): string {
       return "moodle";
     case "packages":
       return "packages";
-    case "questions":
-    case "bank":
+    case "builder":
+    case "create":
+    case "tests":
     default:
-      return "questions";
+      return "builder";
   }
 }
 
@@ -203,11 +253,34 @@ function AdminExamsContent() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Question Bank filters & creation
+  // Question Bank filters, pagination & creation
   const [qFilterExam, setQFilterExam] = useState("ALL");
   const [qFilterStatus, setQFilterStatus] = useState("ALL");
   const [qSearch, setQSearch] = useState("");
+  const [qPage, setQPage] = useState(1);
+  const [qTotal, setQTotal] = useState<number | null>(null);
+  const [qApprovedTotal, setQApprovedTotal] = useState<number | null>(null);
+  const [qTotalPages, setQTotalPages] = useState(1);
   const [showCreateQuestion, setShowCreateQuestion] = useState(false);
+
+  // Edit Question modal state
+  const [editingQuestion, setEditingQuestion] = useState<{
+    _id: string;
+    questionCode: string;
+    examCategories: string[];
+    countryCode: string;
+    subject: string;
+    topic: string;
+    clinicalSystem: string;
+    difficulty: "easy" | "moderate" | "hard";
+    questionText: string;
+    optA: string;
+    optB: string;
+    optC: string;
+    optD: string;
+    correctOptionKey: string;
+    correctRationale: string;
+  } | null>(null);
   const [qForm, setQForm] = useState({
     questionCode: "",
     examCategory: "NPTE",
@@ -260,6 +333,38 @@ function AdminExamsContent() {
     internalBenchmarkPercent: 65,
   });
 
+  // Mock Tests filters, Inspector & Edit Modal
+  const [examSearch, setExamSearch] = useState("");
+  const [examFilterCat, setExamFilterCat] = useState("ALL");
+  const [examFilterStatus, setExamFilterStatus] = useState("ALL");
+  const [wizardQSearch, setWizardQSearch] = useState("");
+  const [wizardBankQuestions, setWizardBankQuestions] = useState<QuestionItem[]>([]);
+  const [wizardCreateAndPublish, setWizardCreateAndPublish] = useState(true);
+
+  const [inspectedExam, setInspectedExam] = useState<InspectedExamDetailResponse | null>(null);
+  const [inspectorSearch, setInspectorSearch] = useState("");
+  const [editingExam, setEditingExam] = useState<{
+    _id: string;
+    examCode: string;
+    title: string;
+    examCategory: string;
+    countryCode: string;
+    layoutProfile: string;
+    bucket: number;
+    difficultyTier: "easy" | "moderate" | "hard" | "hardest";
+    validityDays: number;
+    priceInr: number;
+    priceUsd: number;
+    internalBenchmarkPercent: number;
+    status: "draft" | "published" | "archived";
+    sectionTitle: string;
+    durationMinutes: number;
+    selectedQuestionIds: string[];
+    selectedQuestionsPreview: QuestionItem[];
+  } | null>(null);
+  const [editExamBankSearch, setEditExamBankSearch] = useState("");
+  const [editExamBankPool, setEditExamBankPool] = useState<QuestionItem[]>([]);
+
   // Single-file Moodle Migration state
   const [moodleFormat, setMoodleFormat] = useState<"moodle_xml" | "moodle_gift">("moodle_xml");
   const [moodleContent, setMoodleContent] = useState("");
@@ -276,24 +381,113 @@ function AdminExamsContent() {
     if (t) setTab(normalizeExamTab(t));
   }, [searchParams]);
 
+  const loadQuestionsPage = async (opts?: {
+    page?: number;
+    search?: string;
+    examCategory?: string;
+    approvalStatus?: string;
+  }) => {
+    const page = opts?.page ?? qPage;
+    const search = (opts?.search ?? qSearch).trim();
+    const examCategory = opts?.examCategory ?? qFilterExam;
+    const approvalStatus = opts?.approvalStatus ?? qFilterStatus;
+
+    const params = new URLSearchParams();
+    if (examCategory !== "ALL") params.set("examCategory", examCategory);
+    if (approvalStatus !== "ALL") params.set("approvalStatus", approvalStatus);
+    if (search) params.set("search", search);
+    if (page > 1) params.set("page", String(page));
+    const qs = params.toString();
+    const qPath = qs ? `/question-bank?${qs}` : "/question-bank";
+
+    const qRes = await apiClient
+      .get<QuestionBankListResponse>(qPath)
+      .catch((): QuestionBankListResponse => ({ questions: [] }));
+    setQuestions(qRes.questions || []);
+    setQTotal(typeof qRes.total === "number" ? qRes.total : null);
+    setQApprovedTotal(typeof qRes.approvedTotal === "number" ? qRes.approvedTotal : null);
+    setQTotalPages(typeof qRes.totalPages === "number" ? qRes.totalPages : 1);
+  };
+
   const loadData = async () => {
-    const [qRes, cRes, eRes, pRes, bRes] = await Promise.all([
-      apiClient.get<{ questions: QuestionItem[] }>("/question-bank").catch(() => ({ questions: [] })),
+    const [, cRes, eRes, pRes, bRes] = await Promise.all([
+      loadQuestionsPage(),
       apiClient.get<{ clinicalCases: ClinicalCaseItem[] }>("/clinical-cases").catch(() => ({ clinicalCases: [] })),
       apiClient.get<{ examinations: ExamItem[] }>("/examinations?includeAll=true").catch(() => ({ examinations: [] })),
       apiClient.get<{ packages: PackageAdminItem[] }>("/packages/admin/all").catch(() => ({ packages: [] })),
       apiClient.get<{ batches: ImportBatchItem[] }>("/imports/batches").catch(() => ({ batches: [] })),
     ]);
-    setQuestions(qRes.questions);
     setCases(cRes.clinicalCases);
     setExams(eRes.examinations);
     setPackages(pRes.packages);
     setImportBatches(bRes.batches);
   };
 
+  const qFilterMounted = useRef(false);
+
   useEffect(() => {
     void loadData();
   }, []);
+
+  useEffect(() => {
+    if (!qFilterMounted.current) {
+      qFilterMounted.current = true;
+      return;
+    }
+    const timer = setTimeout(() => {
+      void loadQuestionsPage({
+        page: qPage,
+        search: qSearch,
+        examCategory: qFilterExam,
+        approvalStatus: qFilterStatus,
+      });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [qPage, qFilterExam, qFilterStatus, qSearch]);
+
+  useEffect(() => {
+    if (!showExamWizard || wizardStep !== 2) return;
+    let active = true;
+    const params = new URLSearchParams({
+      examCategory: examForm.examCategory,
+      approvalStatus: "approved",
+      limit: "200",
+    });
+    if (wizardQSearch.trim()) params.set("search", wizardQSearch.trim());
+    void apiClient
+      .get<QuestionBankListResponse>(`/question-bank?${params.toString()}`)
+      .then((res) => {
+        if (active) setWizardBankQuestions(res.questions || []);
+      })
+      .catch(() => {
+        if (active) setWizardBankQuestions([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showExamWizard, wizardStep, examForm.examCategory, wizardQSearch]);
+
+  useEffect(() => {
+    if (!editingExam) return;
+    let active = true;
+    const params = new URLSearchParams({
+      examCategory: editingExam.examCategory,
+      approvalStatus: "approved",
+      limit: "100",
+    });
+    if (editExamBankSearch.trim()) params.set("search", editExamBankSearch.trim());
+    void apiClient
+      .get<QuestionBankListResponse>(`/question-bank?${params.toString()}`)
+      .then((res) => {
+        if (active) setEditExamBankPool(res.questions || []);
+      })
+      .catch(() => {
+        if (active) setEditExamBankPool([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [editingExam?.examCategory, editingExam?._id, editExamBankSearch]);
 
   const clearAlerts = () => {
     setFeedback(null);
@@ -319,6 +513,49 @@ function AdminExamsContent() {
       }
     } catch (err) {
       setErrorMsg(err instanceof ApiClientError ? err.message : "XML batch import failed.");
+    } finally {
+      setBatchLoading(false);
+    }
+  };
+
+  const handleUploadXmlFiles = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    opts?: { dryRun?: boolean; publishExams?: boolean }
+  ) => {
+    const fileList = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (fileList.length === 0) return;
+
+    setBatchLoading(true);
+    clearAlerts();
+    try {
+      const files = await Promise.all(
+        fileList.map(async (f) => ({
+          fileName: f.name,
+          content: await f.text(),
+        }))
+      );
+      const dryRun = Boolean(opts?.dryRun);
+      const publishExams = opts?.publishExams !== false;
+      const res = await apiClient.post<{ batch: ImportBatchItem }>("/imports/xml-upload", {
+        files,
+        dryRun,
+        publishExams,
+      });
+      if (dryRun) {
+        setPreviewBatch(res.batch);
+        setFeedback(
+          `Upload Preview: ${res.batch.summary.filesProcessed} XML files scanned, ${res.batch.summary.questionsParsed} questions parsed (${res.batch.summary.questionsDeduplicated} duplicates detected).`
+        );
+      } else {
+        setPreviewBatch(null);
+        setFeedback(
+          `Uploaded ${res.batch.summary.filesProcessed} XML file(s) -> ${res.batch.summary.examsUpserted} paid mock test(s) upserted (${res.batch.summary.questionsInserted} new questions inserted).`
+        );
+        await loadData();
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : "XML upload failed.");
     } finally {
       setBatchLoading(false);
     }
@@ -441,10 +678,261 @@ function AdminExamsContent() {
     }
   };
 
+  const handleOpenEditQuestion = async (q: QuestionItem) => {
+    clearAlerts();
+    let full = q;
+    if (!q.options || q.options.length === 0 || !q.correctRationale) {
+      try {
+        const res = await apiClient.get<{ question: QuestionItem }>(`/question-bank/${q._id}`);
+        full = res.question;
+      } catch {
+        // Fallback to list item data
+      }
+    }
+    const opts = full.options || [];
+    const byKey = (k: string) => opts.find((o) => o.key.toUpperCase() === k)?.text || "";
+    setEditingQuestion({
+      _id: full._id,
+      questionCode: full.questionCode,
+      examCategories: full.examCategories?.length ? full.examCategories : ["NPTE"],
+      countryCode: full.countryCode || "US",
+      subject: full.subject || "",
+      topic: full.topic || "",
+      clinicalSystem: full.clinicalSystem || "Musculoskeletal",
+      difficulty:
+        full.difficulty === "easy" || full.difficulty === "hard"
+          ? full.difficulty
+          : "moderate",
+      questionText: full.questionText || "",
+      optA: byKey("A"),
+      optB: byKey("B"),
+      optC: byKey("C"),
+      optD: byKey("D"),
+      correctOptionKey: (full.correctOptionKey || "A").toUpperCase(),
+      correctRationale: full.correctRationale || "",
+    });
+  };
+
+  const handleSaveEditQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingQuestion) return;
+    setActionBusy("save-q-edit");
+    clearAlerts();
+    try {
+      const options: QuestionOption[] = [
+        { key: "A", text: editingQuestion.optA.trim() },
+        { key: "B", text: editingQuestion.optB.trim() },
+        ...(editingQuestion.optC.trim() ? [{ key: "C", text: editingQuestion.optC.trim() }] : []),
+        ...(editingQuestion.optD.trim() ? [{ key: "D", text: editingQuestion.optD.trim() }] : []),
+      ];
+      await apiClient.patch(`/question-bank/${editingQuestion._id}`, {
+        examCategories: editingQuestion.examCategories,
+        countryCode: editingQuestion.countryCode.trim().toUpperCase(),
+        subject: editingQuestion.subject.trim(),
+        topic: editingQuestion.topic.trim(),
+        clinicalSystem: editingQuestion.clinicalSystem.trim(),
+        difficulty: editingQuestion.difficulty,
+        questionText: editingQuestion.questionText.trim(),
+        options,
+        correctOptionKey: editingQuestion.correctOptionKey.trim().toUpperCase(),
+        correctRationale: editingQuestion.correctRationale.trim(),
+      });
+      setFeedback(`Updated question ${editingQuestion.questionCode}.`);
+      const inspectedId = inspectedExam?.examination._id;
+      setEditingQuestion(null);
+      await loadData();
+      if (inspectedId) {
+        const refreshed = await apiClient
+          .get<InspectedExamDetailResponse>(`/examinations/${inspectedId}`)
+          .catch(() => null);
+        if (refreshed) setInspectedExam(refreshed);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : "Failed to save question edits.");
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
+  const handleInspectExam = async (examId: string) => {
+    setActionBusy(`inspect-${examId}`);
+    clearAlerts();
+    setInspectorSearch("");
+    try {
+      const detail = await apiClient.get<InspectedExamDetailResponse>(`/examinations/${examId}`);
+      setInspectedExam(detail);
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : "Could not load mock test questions.");
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
+  const handleOpenEditExam = async (examId: string) => {
+    setActionBusy(`edit-${examId}`);
+    clearAlerts();
+    setEditExamBankSearch("");
+    try {
+      const detail = await apiClient.get<InspectedExamDetailResponse>(`/examinations/${examId}`);
+      const ex = detail.examination;
+      const firstSec = detail.sections[0];
+      const allQs = detail.sections.flatMap((s) => s.questions);
+      const inrPrice = ex.prices?.find((p) => p.currency === "INR")?.amountMinorUnits ?? 99900;
+      const usdPrice = ex.prices?.find((p) => p.currency === "USD")?.amountMinorUnits ?? 1500;
+
+      setEditingExam({
+        _id: ex._id,
+        examCode: ex.examCode,
+        title: ex.title,
+        examCategory: ex.examCategory,
+        countryCode: ex.countryCode || EXAM_CATEGORY_DEFAULT_COUNTRY[ex.examCategory] || "US",
+        layoutProfile: ex.layoutProfile,
+        bucket: ex.bucket ?? 1,
+        difficultyTier:
+          (ex.difficultyTier as "easy" | "moderate" | "hard" | "hardest") || "moderate",
+        validityDays: ex.validityDays ?? 90,
+        priceInr: Math.max(1, Math.round(inrPrice / 100)),
+        priceUsd: Math.max(1, Math.round(usdPrice / 100)),
+        internalBenchmarkPercent: ex.internalBenchmarkPercent ?? 65,
+        status: (ex.status as "draft" | "published" | "archived") || "draft",
+        sectionTitle: firstSec?.title || "Section 1 — Clinical Assessment",
+        durationMinutes: Math.max(1, Math.round((firstSec?.durationSeconds ?? 3600) / 60)),
+        selectedQuestionIds: allQs.map((q) => q._id),
+        selectedQuestionsPreview: allQs,
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : "Could not open mock test editor.");
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
+  const handleSaveEditExam = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingExam) return;
+    if (editingExam.priceInr <= 0 || editingExam.priceUsd <= 0) {
+      setErrorMsg("Paid pricing is required: INR and USD prices must be greater than 0.");
+      return;
+    }
+    if (editingExam.selectedQuestionIds.length === 0) {
+      setErrorMsg("Mock test must keep at least one question.");
+      return;
+    }
+    setActionBusy("save-exam-edit");
+    clearAlerts();
+    try {
+      await apiClient.patch(`/examinations/${editingExam._id}`, {
+        examCode: editingExam.examCode.trim().toUpperCase(),
+        title: editingExam.title.trim(),
+        examCategory: editingExam.examCategory,
+        countryCode: editingExam.countryCode.trim().toUpperCase(),
+        layoutProfile: editingExam.layoutProfile,
+        bucket: editingExam.bucket,
+        difficultyTier: editingExam.difficultyTier,
+        validityDays: editingExam.validityDays,
+        internalBenchmarkPercent: editingExam.internalBenchmarkPercent,
+        status: editingExam.status,
+        prices: [
+          {
+            currency: "INR",
+            amountMinorUnits: Math.round(editingExam.priceInr * 100),
+            taxRateBps: 1800,
+          },
+          {
+            currency: "USD",
+            amountMinorUnits: Math.round(editingExam.priceUsd * 100),
+            taxRateBps: 0,
+          },
+        ],
+        sections: [
+          {
+            sectionIndex: 0,
+            title: editingExam.sectionTitle.trim(),
+            durationSeconds: Math.max(60, Math.round(editingExam.durationMinutes * 60)),
+            lockOnSubmit: false,
+            breakAfterSeconds: 0,
+            questionIds: editingExam.selectedQuestionIds,
+          },
+        ],
+      });
+      setFeedback(`Updated mock test ${editingExam.examCode.trim().toUpperCase()}.`);
+      const editedId = editingExam._id;
+      setEditingExam(null);
+      await loadData();
+      if (inspectedExam?.examination._id === editedId) {
+        const refreshed = await apiClient
+          .get<InspectedExamDetailResponse>(`/examinations/${editedId}`)
+          .catch(() => null);
+        if (refreshed) setInspectedExam(refreshed);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : "Failed to save mock test edits.");
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
+  const handleRemoveQuestionFromInspectedExam = async (questionId: string, questionCode: string) => {
+    if (!inspectedExam) return;
+    const updatedSections = inspectedExam.sections
+      .map((sec) => ({
+        sectionIndex: sec.sectionIndex,
+        title: sec.title,
+        durationSeconds: sec.durationSeconds,
+        lockOnSubmit: Boolean(sec.lockOnSubmit),
+        breakAfterSeconds: sec.breakAfterSeconds ?? 0,
+        questionIds: sec.questions.filter((q) => q._id !== questionId).map((q) => q._id),
+      }))
+      .filter((s) => s.questionIds.length > 0);
+
+    if (updatedSections.length === 0) {
+      setErrorMsg("A mock test cannot have zero questions. Add a replacement question via Edit instead.");
+      return;
+    }
+
+    setActionBusy(`rm-q-${questionId}`);
+    clearAlerts();
+    try {
+      await apiClient.patch(`/examinations/${inspectedExam.examination._id}`, {
+        sections: updatedSections,
+      });
+      setFeedback(`Removed question ${questionCode} from ${inspectedExam.examination.examCode}.`);
+      const refreshed = await apiClient.get<InspectedExamDetailResponse>(
+        `/examinations/${inspectedExam.examination._id}`
+      );
+      setInspectedExam(refreshed);
+      await loadData();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : "Could not remove question from mock test.");
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
+  const handleArchiveExam = async (id: string, examCode: string) => {
+    setActionBusy(`arch-${id}`);
+    clearAlerts();
+    try {
+      await apiClient.delete(`/examinations/${id}`);
+      setFeedback(`Archived mock test ${examCode}.`);
+      if (inspectedExam?.examination._id === id) setInspectedExam(null);
+      await loadData();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : "Could not archive mock test.");
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
   const handleCreateExamWizard = async () => {
     setActionBusy("create-exam");
     clearAlerts();
     try {
+      if (!examForm.examCode.trim() || !examForm.title.trim()) {
+        setErrorMsg("Exam Code and Title are required.");
+        setActionBusy(null);
+        return;
+      }
       if (examForm.priceInr <= 0 || examForm.priceUsd <= 0) {
         setErrorMsg("All mock examinations must have positive INR and USD pricing (never free).");
         setActionBusy(null);
@@ -455,7 +943,7 @@ function AdminExamsContent() {
         setActionBusy(null);
         return;
       }
-      await apiClient.post("/examinations", {
+      const res = await apiClient.post<{ examination: { _id: string; examCode: string } }>("/examinations", {
         examCode: examForm.examCode.trim().toUpperCase(),
         title: examForm.title.trim(),
         examCategory: examForm.examCategory,
@@ -492,9 +980,15 @@ function AdminExamsContent() {
         allowElimination: examForm.allowElimination,
         internalBenchmarkPercent: examForm.internalBenchmarkPercent,
       });
-      setFeedback(`Created paid draft mock test ${examForm.examCode.trim().toUpperCase()}. Click 'Publish Exam' when ready.`);
+      if (wizardCreateAndPublish && res.examination?._id) {
+        await apiClient.post(`/examinations/${res.examination._id}/publish`, {});
+        setFeedback(`Created and published paid mock test ${examForm.examCode.trim().toUpperCase()}.`);
+      } else {
+        setFeedback(`Created paid draft mock test ${examForm.examCode.trim().toUpperCase()}. Click 'Publish Exam' when ready.`);
+      }
       setShowExamWizard(false);
       setWizardStep(1);
+      setExamForm((p) => ({ ...p, examCode: "", title: "", selectedQuestionIds: [] }));
       await loadData();
     } catch (err) {
       setErrorMsg(err instanceof ApiClientError ? err.message : "Failed to create mock test.");
@@ -593,15 +1087,35 @@ function AdminExamsContent() {
     });
   }, [questions, qFilterExam, qFilterStatus, qSearch]);
 
-  const approvedQuestionsForWizard = useMemo(
-    () =>
-      questions.filter(
-        (q) =>
-          q.approvalStatus === "approved" &&
-          (q.examCategories.includes(examForm.examCategory) || q.examCategories.length === 0)
-      ),
-    [questions, examForm.examCategory]
-  );
+  const filteredExams = useMemo(() => {
+    const q = examSearch.trim().toLowerCase();
+    return exams.filter((ex) => {
+      if (examFilterCat !== "ALL" && ex.examCategory !== examFilterCat) return false;
+      if (examFilterStatus !== "ALL" && ex.status !== examFilterStatus) return false;
+      if (q) {
+        const match =
+          ex.examCode.toLowerCase().includes(q) ||
+          ex.title.toLowerCase().includes(q) ||
+          ex.examCategory.toLowerCase().includes(q) ||
+          (ex.countryCode || "").toLowerCase().includes(q);
+        if (!match) return false;
+      }
+      return true;
+    });
+  }, [exams, examSearch, examFilterCat, examFilterStatus]);
+
+  const approvedQuestionsForWizard = useMemo(() => {
+    const source = wizardBankQuestions.length > 0 ? wizardBankQuestions : questions;
+    return source.filter(
+      (q) =>
+        q.approvalStatus === "approved" &&
+        (q.examCategories.includes(examForm.examCategory) || q.examCategories.length === 0)
+    );
+  }, [wizardBankQuestions, questions, examForm.examCategory]);
+
+  const displayQuestionTotal = qTotal ?? questions.length;
+  const displayApprovedTotal =
+    qApprovedTotal ?? questions.filter((q) => q.approvalStatus === "approved").length;
 
   const activeReconcileBatch = previewBatch || importBatches[0] || null;
 
@@ -614,10 +1128,10 @@ function AdminExamsContent() {
             Questions in Bank
           </p>
           <p className="mt-1 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
-            {questions.length}
+            {displayQuestionTotal}
           </p>
           <p className="mt-1 text-[11px] text-emerald-600 font-medium">
-            {questions.filter((q) => q.approvalStatus === "approved").length} clinically approved
+            {displayApprovedTotal} clinically approved
           </p>
         </div>
         <div className="ps-card rounded-2xl p-4">
@@ -658,9 +1172,9 @@ function AdminExamsContent() {
       {/* Navigation Tabs */}
       <div className="flex flex-wrap gap-2 text-xs">
         {[
-          ["questions", `Question Bank (${questions.length})`],
-          ["cases", `Clinical Cases (${cases.length})`],
           ["builder", `Mock Tests & Builder (${exams.length})`],
+          ["questions", `Question Bank (${displayQuestionTotal})`],
+          ["cases", `Clinical Cases (${cases.length})`],
           ["imports", `Import Validation Logs (${importBatches.length})`],
           ["moodle", "Single-File XML / GIFT"],
           ["packages", `Packages (${packages.length})`],
@@ -828,18 +1342,35 @@ function AdminExamsContent() {
               <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
               <input
                 value={qSearch}
-                onChange={(e) => setQSearch(e.target.value)}
+                onChange={(e) => {
+                  setQSearch(e.target.value);
+                  setQPage(1);
+                }}
                 placeholder="Search code, stem, topic..."
                 className="ps-input w-full py-2 pr-3 pl-8"
               />
             </div>
-            <select value={qFilterExam} onChange={(e) => setQFilterExam(e.target.value)} className="ps-input px-3 py-2">
+            <select
+              value={qFilterExam}
+              onChange={(e) => {
+                setQFilterExam(e.target.value);
+                setQPage(1);
+              }}
+              className="ps-input px-3 py-2"
+            >
               <option value="ALL">All Exam Blueprints</option>
               {MOODLE_EXAM_CATS.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
-            <select value={qFilterStatus} onChange={(e) => setQFilterStatus(e.target.value)} className="ps-input px-3 py-2">
+            <select
+              value={qFilterStatus}
+              onChange={(e) => {
+                setQFilterStatus(e.target.value);
+                setQPage(1);
+              }}
+              className="ps-input px-3 py-2"
+            >
               <option value="ALL">All Approval Statuses</option>
               <option value="draft">Draft</option>
               <option value="in_review">In Review</option>
@@ -868,6 +1399,14 @@ function AdminExamsContent() {
                     Type: {q.questionType || "standalone"} · Media: {q.mediaUrls?.length || 0}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void handleOpenEditQuestion(q)}
+                      className="ps-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[10px]"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      <span>Check / Edit</span>
+                    </button>
                     {q.approvalStatus !== "approved" && (
                       <button
                         type="button"
@@ -903,6 +1442,32 @@ function AdminExamsContent() {
               </div>
             ))}
           </div>
+
+          {qTotalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ps-border)] pt-3 text-xs">
+              <span className="text-[var(--ps-text-secondary)]">
+                Showing page {qPage} of {qTotalPages} ({displayQuestionTotal} matching questions)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={qPage <= 1}
+                  onClick={() => setQPage((p) => Math.max(1, p - 1))}
+                  className="ps-btn-secondary px-3 py-1 disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={qPage >= qTotalPages}
+                  onClick={() => setQPage((p) => Math.min(qTotalPages, p + 1))}
+                  className="ps-btn-secondary px-3 py-1 disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1054,17 +1619,85 @@ function AdminExamsContent() {
                 Paid-only policy enforced: positive INR/USD price, country tag, validity days, and 100% approved questions required.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setShowExamWizard((v) => !v);
-                setWizardStep(1);
-              }}
-              className="ps-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="ps-btn-secondary inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-2 text-xs font-semibold">
+                <UploadCloud className="h-3.5 w-3.5" />
+                <span>{batchLoading ? "Uploading XMLs..." : "Upload XML Mock Test(s)"}</span>
+                <input
+                  type="file"
+                  accept=".xml"
+                  multiple
+                  disabled={batchLoading}
+                  onChange={(e) => void handleUploadXmlFiles(e, { dryRun: false, publishExams: true })}
+                  className="hidden"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowExamWizard((v) => !v);
+                  setWizardStep(1);
+                }}
+                className="ps-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>{showExamWizard ? "Close Exam Wizard" : "New Paid Mock Test"}</span>
+              </button>
+            </div>
+          </div>
+
+          {exams.length < 22 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs">
+              <div className="space-y-0.5">
+                <p className="font-semibold text-[var(--ps-text-primary)]">
+                  Missing some of your 22 XML mock examinations?
+                </p>
+                <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                  Select all 22 `.xml` files at once via <strong>Upload XML Mock Test(s)</strong> above, or run the server bundled importer if available.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={batchLoading}
+                onClick={() => void handleRunXmlBatchImport({ dryRun: false, publishExams: true })}
+                className="ps-btn-secondary px-3 py-1.5 text-[11px] font-semibold disabled:opacity-50"
+              >
+                {batchLoading ? "Importing..." : "Import Server Bundled 22 XMLs"}
+              </button>
+            </div>
+          )}
+
+          {/* Filter Bar for Mock Tests */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+              <input
+                value={examSearch}
+                onChange={(e) => setExamSearch(e.target.value)}
+                placeholder="Search mock test code, title, country..."
+                className="ps-input w-full py-2 pr-3 pl-8"
+              />
+            </div>
+            <select
+              value={examFilterCat}
+              onChange={(e) => setExamFilterCat(e.target.value)}
+              className="ps-input px-3 py-2"
             >
-              <Layers className="h-3.5 w-3.5" />
-              <span>{showExamWizard ? "Close Exam Wizard" : "New Paid Mock Test"}</span>
-            </button>
+              <option value="ALL">All Exam Blueprints</option>
+              {MOODLE_EXAM_CATS.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+            <select
+              value={examFilterStatus}
+              onChange={(e) => setExamFilterStatus(e.target.value)}
+              className="ps-input px-3 py-2"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="archived">Archived</option>
+            </select>
           </div>
 
           {showExamWizard && (
@@ -1159,7 +1792,18 @@ function AdminExamsContent() {
                     </select>
                   </label>
                   <div className="sm:col-span-3 flex justify-end">
-                    <button type="button" onClick={() => setWizardStep(2)} className="ps-btn-primary px-4 py-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!examForm.examCode.trim() || !examForm.title.trim()) {
+                          setErrorMsg("Enter Exam Code and Title before selecting questions.");
+                          return;
+                        }
+                        clearAlerts();
+                        setWizardStep(2);
+                      }}
+                      className="ps-btn-primary px-4 py-2"
+                    >
                       Next: Sections &amp; Questions →
                     </button>
                   </div>
@@ -1188,21 +1832,63 @@ function AdminExamsContent() {
                     <span className="font-semibold text-[var(--ps-text-secondary)]">
                       Select Approved Questions ({examForm.selectedQuestionIds.length} selected of {approvedQuestionsForWizard.length} matching {examForm.examCategory})
                     </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExamForm((p) => ({
-                          ...p,
-                          selectedQuestionIds: approvedQuestionsForWizard.slice(0, 10).map((q) => q._id),
-                        }))
-                      }
-                      className="ps-btn-secondary px-3 py-1 text-[11px]"
-                    >
-                      Select First 10 Approved
-                    </button>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExamForm((p) => ({
+                            ...p,
+                            selectedQuestionIds: Array.from(
+                              new Set([
+                                ...p.selectedQuestionIds,
+                                ...approvedQuestionsForWizard.slice(0, 10).map((q) => q._id),
+                              ])
+                            ),
+                          }))
+                        }
+                        className="ps-btn-secondary px-3 py-1 text-[11px]"
+                      >
+                        + First 10 Approved
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExamForm((p) => ({
+                            ...p,
+                            selectedQuestionIds: Array.from(
+                              new Set([
+                                ...p.selectedQuestionIds,
+                                ...approvedQuestionsForWizard.map((q) => q._id),
+                              ])
+                            ),
+                          }))
+                        }
+                        className="ps-btn-secondary px-3 py-1 text-[11px]"
+                      >
+                        + All Shown ({approvedQuestionsForWizard.length})
+                      </button>
+                      {examForm.selectedQuestionIds.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setExamForm((p) => ({ ...p, selectedQuestionIds: [] }))}
+                          className="ps-btn-secondary px-3 py-1 text-[11px]"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="max-h-44 overflow-y-auto space-y-1.5 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2.5">
-                    {approvedQuestionsForWizard.slice(0, 40).map((q) => {
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+                    <input
+                      value={wizardQSearch}
+                      onChange={(e) => setWizardQSearch(e.target.value)}
+                      placeholder={`Search approved ${examForm.examCategory} questions by code, topic, or stem...`}
+                      className="ps-input w-full py-2 pr-3 pl-8"
+                    />
+                  </div>
+                  <div className="max-h-56 overflow-y-auto space-y-1.5 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2.5">
+                    {approvedQuestionsForWizard.map((q) => {
                       const checked = examForm.selectedQuestionIds.includes(q._id);
                       return (
                         <label key={q._id} className="flex items-center gap-2 cursor-pointer">
@@ -1218,7 +1904,7 @@ function AdminExamsContent() {
                               }))
                             }
                           />
-                          <span className="font-mono text-[11px] text-[var(--ps-accent)]">{q.questionCode}</span>
+                          <span className="font-mono text-[11px] text-[var(--ps-accent)] shrink-0">{q.questionCode}</span>
                           <span className="truncate text-[var(--ps-text-primary)]">{q.subject} · {q.topic}</span>
                         </label>
                       );
@@ -1287,6 +1973,14 @@ function AdminExamsContent() {
                       />
                     </label>
                   </div>
+                  <label className="flex items-center gap-2 text-[var(--ps-text-primary)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={wizardCreateAndPublish}
+                      onChange={(e) => setWizardCreateAndPublish(e.target.checked)}
+                    />
+                    <span>Publish immediately after creation (otherwise save as Draft)</span>
+                  </label>
                   <div className="flex justify-between pt-2">
                     <button type="button" onClick={() => setWizardStep(2)} className="ps-btn-secondary px-4 py-2">
                       ← Back
@@ -1297,7 +1991,11 @@ function AdminExamsContent() {
                       onClick={() => void handleCreateExamWizard()}
                       className="ps-btn-primary px-5 py-2 font-semibold"
                     >
-                      {actionBusy === "create-exam" ? "Creating Paid Draft..." : "Create Paid Draft Exam"}
+                      {actionBusy === "create-exam"
+                        ? "Saving Mock Test..."
+                        : wizardCreateAndPublish
+                        ? "Create & Publish Paid Exam"
+                        : "Create Paid Draft Exam"}
                     </button>
                   </div>
                 </div>
@@ -1306,8 +2004,8 @@ function AdminExamsContent() {
           )}
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {exams.map((ex) => (
-              <div key={ex._id} className="ps-card-muted rounded-xl p-4 text-xs space-y-2">
+            {filteredExams.map((ex) => (
+              <div key={ex._id} className="ps-card-muted rounded-xl p-4 text-xs space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <strong className="font-mono text-[var(--ps-accent)]">{ex.examCode}</strong>
                   <div className="flex items-center gap-2">
@@ -1324,9 +2022,11 @@ function AdminExamsContent() {
                 <p className="font-semibold text-[var(--ps-text-primary)]">{ex.title}</p>
                 <p className="text-[11px] text-[var(--ps-text-secondary)]">
                   Category: {ex.examCategory} · Layout: {ex.layoutProfile} ·{" "}
-                  {ex.totalQuestions ?? 0} questions · {ex.validityDays ?? 90}d validity
+                  {ex.totalQuestions ?? 0} questions ·{" "}
+                  {Math.max(1, Math.round((ex.totalDurationSeconds ?? 3600) / 60))}m ·{" "}
+                  {ex.validityDays ?? 90}d validity
                 </p>
-                <div className="flex items-center justify-between pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ps-border)] pt-2">
                   {ex.prices && ex.prices.length > 0 ? (
                     <span className="text-[11px] font-bold text-[var(--ps-accent)]">
                       {ex.prices
@@ -1336,19 +2036,56 @@ function AdminExamsContent() {
                   ) : (
                     <span className="text-[11px] text-rose-600 font-semibold">Missing Paid Pricing</span>
                   )}
-                  {ex.status === "draft" && (
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
-                      disabled={actionBusy === `pub-exam-${ex._id}`}
-                      onClick={() => void handlePublishExam(ex._id, ex.examCode)}
-                      className="rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                      disabled={actionBusy === `inspect-${ex._id}`}
+                      onClick={() => void handleInspectExam(ex._id)}
+                      className="ps-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold"
                     >
-                      {actionBusy === `pub-exam-${ex._id}` ? "Publishing..." : "Publish Exam"}
+                      <Eye className="h-3 w-3" />
+                      <span>{actionBusy === `inspect-${ex._id}` ? "Loading..." : "Check Questions"}</span>
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      disabled={actionBusy === `edit-${ex._id}`}
+                      onClick={() => void handleOpenEditExam(ex._id)}
+                      className="ps-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      <span>{actionBusy === `edit-${ex._id}` ? "Opening..." : "Edit"}</span>
+                    </button>
+                    {ex.status === "draft" && (
+                      <button
+                        type="button"
+                        disabled={actionBusy === `pub-exam-${ex._id}`}
+                        onClick={() => void handlePublishExam(ex._id, ex.examCode)}
+                        className="rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                      >
+                        {actionBusy === `pub-exam-${ex._id}` ? "Publishing..." : "Publish Exam"}
+                      </button>
+                    )}
+                    {ex.status !== "archived" && (
+                      <button
+                        type="button"
+                        disabled={actionBusy === `arch-${ex._id}`}
+                        onClick={() => void handleArchiveExam(ex._id, ex.examCode)}
+                        title="Archive Mock Test"
+                        className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/20"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        <span>Archive</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
+            {filteredExams.length === 0 && (
+              <div className="md:col-span-2 rounded-xl border border-dashed border-[var(--ps-border)] p-6 text-center text-xs text-[var(--ps-text-secondary)]">
+                No mock tests match the current filters. Upload your `.xml` files using <strong>Upload XML Mock Test(s)</strong> or create one with <strong>New Paid Mock Test</strong>.
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1367,6 +2104,18 @@ function AdminExamsContent() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              <label className="ps-btn-primary inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-2 text-xs font-semibold">
+                <UploadCloud className="h-3.5 w-3.5" />
+                <span>{batchLoading ? "Uploading..." : "Upload XML File(s) from Computer"}</span>
+                <input
+                  type="file"
+                  accept=".xml"
+                  multiple
+                  disabled={batchLoading}
+                  onChange={(e) => void handleUploadXmlFiles(e, { dryRun: false, publishExams: true })}
+                  className="hidden"
+                />
+              </label>
               <button
                 type="button"
                 disabled={batchLoading}
@@ -1387,7 +2136,7 @@ function AdminExamsContent() {
                 type="button"
                 disabled={batchLoading}
                 onClick={() => void handleRunXmlBatchImport({ dryRun: false, publishExams: true })}
-                className="ps-btn-primary px-4 py-2 text-xs font-semibold disabled:opacity-50"
+                className="ps-btn-secondary px-4 py-2 text-xs font-semibold disabled:opacity-50"
               >
                 {batchLoading ? "Importing 22 XML Files…" : "Import & Publish 22 Paid Mocks"}
               </button>
@@ -1681,6 +2430,633 @@ function AdminExamsContent() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* MODAL 1: MOCK TEST INSPECTOR ("Check Questions") */}
+      {inspectedExam && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
+          <div className="ps-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ps-border)] px-6 py-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <strong className="font-mono text-xs text-[var(--ps-accent)]">
+                    {inspectedExam.examination.examCode}
+                  </strong>
+                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${statusPillClasses(inspectedExam.examination.status)}`}>
+                    {inspectedExam.examination.status}
+                  </span>
+                </div>
+                <h3 className="mt-0.5 text-base font-semibold text-[var(--ps-text-primary)]">
+                  {inspectedExam.examination.title}
+                </h3>
+                <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                  {inspectedExam.examination.examCategory} · {inspectedExam.examination.countryCode} ·{" "}
+                  {inspectedExam.examination.totalQuestions ?? 0} questions ·{" "}
+                  {Math.max(1, Math.round((inspectedExam.examination.totalDurationSeconds ?? 3600) / 60))} mins ·{" "}
+                  {(inspectedExam.examination.prices || [])
+                    .map((p) => `${p.currency} ${(p.amountMinorUnits / 100).toLocaleString()}`)
+                    .join(" / ")}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleOpenEditExam(inspectedExam.examination._id)}
+                  className="ps-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  <span>Edit Mock Test</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInspectedExam(null)}
+                  className="ps-btn-secondary p-1.5"
+                  aria-label="Close mock test inspector"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="border-b border-[var(--ps-border)] px-6 py-3">
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+                <input
+                  value={inspectorSearch}
+                  onChange={(e) => setInspectorSearch(e.target.value)}
+                  placeholder="Filter questions inside this mock test by code, stem, topic, or option..."
+                  className="ps-input w-full py-2 pr-3 pl-8 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
+              {inspectedExam.sections.map((sec) => {
+                const needle = inspectorSearch.trim().toLowerCase();
+                const visibleQs = sec.questions.filter((q) => {
+                  if (!needle) return true;
+                  return (
+                    q.questionCode.toLowerCase().includes(needle) ||
+                    (q.questionText || "").toLowerCase().includes(needle) ||
+                    q.subject.toLowerCase().includes(needle) ||
+                    q.topic.toLowerCase().includes(needle)
+                  );
+                });
+                return (
+                  <div key={sec.sectionIndex} className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-semibold text-[var(--ps-text-primary)]">
+                        {sec.title} ({visibleQs.length} of {sec.questions.length})
+                      </h4>
+                      <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        {Math.round(sec.durationSeconds / 60)} min
+                      </span>
+                    </div>
+                    <div className="space-y-3">
+                      {visibleQs.map((q, idx) => (
+                        <div key={q._id} className="ps-card-muted rounded-xl p-4 space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded bg-[var(--ps-surface)] px-2 py-0.5 font-bold text-[var(--ps-text-primary)] border border-[var(--ps-border)]">
+                                Q{idx + 1}
+                              </span>
+                              <span className="font-mono font-semibold text-[var(--ps-accent)]">
+                                {q.questionCode}
+                              </span>
+                              <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                                {q.subject} · {q.topic} ({q.difficulty})
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => void handleOpenEditQuestion(q)}
+                                className="ps-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[10px]"
+                              >
+                                <Pencil className="h-3 w-3" />
+                                <span>Edit Question</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={actionBusy === `rm-q-${q._id}`}
+                                onClick={() => void handleRemoveQuestionFromInspectedExam(q._id, q.questionCode)}
+                                className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-[10px] font-semibold text-rose-600 hover:bg-rose-500/20"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+
+                          {q.clinicalCase && (
+                            <div className="rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2.5 text-[11px]">
+                              <strong className="text-[var(--ps-blue)]">
+                                {q.clinicalCase.caseCode} — {q.clinicalCase.title}
+                              </strong>
+                              {q.clinicalCase.clinicalVignette && (
+                                <p className="mt-1 whitespace-pre-wrap text-[var(--ps-text-secondary)]">
+                                  {q.clinicalCase.clinicalVignette}
+                                </p>
+                              )}
+                            </div>
+                          )}
+
+                          <p className="font-medium whitespace-pre-wrap text-[var(--ps-text-primary)]">
+                            {q.questionText}
+                          </p>
+
+                          {q.options && q.options.length > 0 && (
+                            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                              {q.options.map((opt) => {
+                                const isCorrect =
+                                  opt.key.trim().toUpperCase() ===
+                                  (q.correctOptionKey || "").trim().toUpperCase();
+                                return (
+                                  <div
+                                    key={opt.key}
+                                    className={`rounded-lg border px-2.5 py-1.5 ${
+                                      isCorrect
+                                        ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 font-semibold"
+                                        : "border-[var(--ps-border)] bg-[var(--ps-surface)] text-[var(--ps-text-secondary)]"
+                                    }`}
+                                  >
+                                    <span className="font-mono font-bold mr-1.5">{opt.key}.</span>
+                                    <span>{opt.text}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {q.correctRationale && (
+                            <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                              <strong className="text-[var(--ps-text-primary)]">Rationale:</strong>{" "}
+                              {q.correctRationale}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: EDIT MOCK TEST */}
+      {editingExam && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={handleSaveEditExam}
+            className="ps-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl text-xs"
+          >
+            <div className="flex items-center justify-between border-b border-[var(--ps-border)] px-6 py-4">
+              <div>
+                <strong className="font-mono text-[var(--ps-accent)]">{editingExam.examCode}</strong>
+                <h3 className="text-base font-semibold text-[var(--ps-text-primary)]">
+                  Edit Paid Mock Examination
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingExam(null)}
+                className="ps-btn-secondary p-1.5"
+                aria-label="Close mock test editor"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Exam Code</span>
+                  <input
+                    required
+                    value={editingExam.examCode}
+                    onChange={(e) => setEditingExam((p) => p && { ...p, examCode: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Title</span>
+                  <input
+                    required
+                    value={editingExam.title}
+                    onChange={(e) => setEditingExam((p) => p && { ...p, title: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Blueprint</span>
+                  <select
+                    value={editingExam.examCategory}
+                    onChange={(e) => {
+                      const cat = e.target.value;
+                      setEditingExam(
+                        (p) =>
+                          p && {
+                            ...p,
+                            examCategory: cat,
+                            countryCode: EXAM_CATEGORY_DEFAULT_COUNTRY[cat] || p.countryCode,
+                          }
+                      );
+                    }}
+                    className="ps-input w-full px-3 py-2"
+                  >
+                    {MOODLE_EXAM_CATS.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Layout Profile</span>
+                  <select
+                    value={editingExam.layoutProfile}
+                    onChange={(e) => setEditingExam((p) => p && { ...p, layoutProfile: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  >
+                    {LAYOUT_PROFILES.map((lp) => (
+                      <option key={lp} value={lp}>{lp}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Status</span>
+                  <select
+                    value={editingExam.status}
+                    onChange={(e) =>
+                      setEditingExam(
+                        (p) =>
+                          p && {
+                            ...p,
+                            status: e.target.value as "draft" | "published" | "archived",
+                          }
+                      )
+                    }
+                    className="ps-input w-full px-3 py-2"
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">INR Price (&gt; 0)</span>
+                  <input
+                    type="number"
+                    min={1}
+                    value={editingExam.priceInr}
+                    onChange={(e) =>
+                      setEditingExam((p) => p && { ...p, priceInr: Number(e.target.value) || 0 })
+                    }
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">USD Price (&gt; 0)</span>
+                  <input
+                    type="number"
+                    min={1}
+                    value={editingExam.priceUsd}
+                    onChange={(e) =>
+                      setEditingExam((p) => p && { ...p, priceUsd: Number(e.target.value) || 0 })
+                    }
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Validity (Days)</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={730}
+                    value={editingExam.validityDays}
+                    onChange={(e) =>
+                      setEditingExam((p) => p && { ...p, validityDays: Number(e.target.value) || 90 })
+                    }
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Section Title</span>
+                  <input
+                    required
+                    value={editingExam.sectionTitle}
+                    onChange={(e) => setEditingExam((p) => p && { ...p, sectionTitle: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Duration (Minutes)</span>
+                  <input
+                    type="number"
+                    min={1}
+                    value={editingExam.durationMinutes}
+                    onChange={(e) =>
+                      setEditingExam((p) => p && { ...p, durationMinutes: Number(e.target.value) || 60 })
+                    }
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+              </div>
+
+              <div className="ps-card-muted rounded-xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong className="text-[var(--ps-text-primary)]">
+                    Assigned Questions ({editingExam.selectedQuestionIds.length})
+                  </strong>
+                  <div className="relative w-full sm:w-72">
+                    <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+                    <input
+                      value={editExamBankSearch}
+                      onChange={(e) => setEditExamBankSearch(e.target.value)}
+                      placeholder={`Search approved ${editingExam.examCategory} Qs to add...`}
+                      className="ps-input w-full py-1.5 pr-3 pl-8"
+                    />
+                  </div>
+                </div>
+
+                {editExamBankPool.length > 0 && (
+                  <div className="max-h-36 overflow-y-auto space-y-1 rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2">
+                    {editExamBankPool.map((q) => {
+                      const alreadyIn = editingExam.selectedQuestionIds.includes(q._id);
+                      return (
+                        <div key={q._id} className="flex items-center justify-between gap-2 py-0.5">
+                          <span className="truncate text-[var(--ps-text-primary)]">
+                            <strong className="font-mono text-[var(--ps-accent)] mr-1.5">{q.questionCode}</strong>
+                            {q.questionText || `${q.subject} · ${q.topic}`}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingExam((p) => {
+                                if (!p) return p;
+                                if (alreadyIn) {
+                                  return {
+                                    ...p,
+                                    selectedQuestionIds: p.selectedQuestionIds.filter((id) => id !== q._id),
+                                    selectedQuestionsPreview: p.selectedQuestionsPreview.filter(
+                                      (x) => x._id !== q._id
+                                    ),
+                                  };
+                                }
+                                return {
+                                  ...p,
+                                  selectedQuestionIds: [...p.selectedQuestionIds, q._id],
+                                  selectedQuestionsPreview: [...p.selectedQuestionsPreview, q],
+                                };
+                              })
+                            }
+                            className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold ${
+                              alreadyIn
+                                ? "border border-rose-500/35 bg-rose-500/10 text-rose-600"
+                                : "bg-emerald-600 text-white"
+                            }`}
+                          >
+                            {alreadyIn ? "Remove" : "+ Add"}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="max-h-40 overflow-y-auto space-y-1 rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2">
+                  {editingExam.selectedQuestionsPreview.map((q, idx) => (
+                    <div key={q._id} className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="truncate text-[var(--ps-text-secondary)]">
+                        <strong className="text-[var(--ps-text-primary)] mr-1.5">#{idx + 1}</strong>
+                        <span className="font-mono text-[var(--ps-accent)] mr-1.5">{q.questionCode}</span>
+                        {q.questionText || `${q.subject} · ${q.topic}`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingExam((p) =>
+                            p
+                              ? {
+                                  ...p,
+                                  selectedQuestionIds: p.selectedQuestionIds.filter(
+                                    (id) => id !== q._id
+                                  ),
+                                  selectedQuestionsPreview: p.selectedQuestionsPreview.filter(
+                                    (x) => x._id !== q._id
+                                  ),
+                                }
+                              : p
+                          )
+                        }
+                        className="shrink-0 text-rose-600 hover:underline font-semibold"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-[var(--ps-border)] px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setEditingExam(null)}
+                className="ps-btn-secondary px-4 py-2 font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={actionBusy === "save-exam-edit"}
+                className="ps-btn-primary px-5 py-2 font-semibold"
+              >
+                {actionBusy === "save-exam-edit" ? "Saving..." : "Save Mock Test Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* MODAL 3: CHECK / EDIT QUESTION */}
+      {editingQuestion && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={handleSaveEditQuestion}
+            className="ps-card flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl text-xs"
+          >
+            <div className="flex items-center justify-between border-b border-[var(--ps-border)] px-6 py-4">
+              <div>
+                <strong className="font-mono text-[var(--ps-accent)]">{editingQuestion.questionCode}</strong>
+                <h3 className="text-base font-semibold text-[var(--ps-text-primary)]">
+                  Inspect &amp; Edit Question
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingQuestion(null)}
+                className="ps-btn-secondary p-1.5"
+                aria-label="Close question editor"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Subject</span>
+                  <input
+                    required
+                    value={editingQuestion.subject}
+                    onChange={(e) => setEditingQuestion((p) => p && { ...p, subject: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Topic</span>
+                  <input
+                    required
+                    value={editingQuestion.topic}
+                    onChange={(e) => setEditingQuestion((p) => p && { ...p, topic: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Difficulty</span>
+                  <select
+                    value={editingQuestion.difficulty}
+                    onChange={(e) =>
+                      setEditingQuestion(
+                        (p) =>
+                          p && {
+                            ...p,
+                            difficulty: e.target.value as "easy" | "moderate" | "hard",
+                          }
+                      )
+                    }
+                    className="ps-input w-full px-3 py-2"
+                  >
+                    <option value="easy">Easy</option>
+                    <option value="moderate">Moderate</option>
+                    <option value="hard">Hard</option>
+                  </select>
+                </label>
+              </div>
+
+              <label className="block space-y-1">
+                <span className="font-semibold text-[var(--ps-text-secondary)]">Question Stem</span>
+                <textarea
+                  required
+                  minLength={10}
+                  rows={4}
+                  value={editingQuestion.questionText}
+                  onChange={(e) =>
+                    setEditingQuestion((p) => p && { ...p, questionText: e.target.value })
+                  }
+                  className="ps-input w-full px-3 py-2"
+                />
+              </label>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Option A</span>
+                  <input
+                    required
+                    value={editingQuestion.optA}
+                    onChange={(e) => setEditingQuestion((p) => p && { ...p, optA: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Option B</span>
+                  <input
+                    required
+                    value={editingQuestion.optB}
+                    onChange={(e) => setEditingQuestion((p) => p && { ...p, optB: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Option C</span>
+                  <input
+                    value={editingQuestion.optC}
+                    onChange={(e) => setEditingQuestion((p) => p && { ...p, optC: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Option D</span>
+                  <input
+                    value={editingQuestion.optD}
+                    onChange={(e) => setEditingQuestion((p) => p && { ...p, optD: e.target.value })}
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label className="space-y-1">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Correct Option</span>
+                  <select
+                    value={editingQuestion.correctOptionKey}
+                    onChange={(e) =>
+                      setEditingQuestion((p) => p && { ...p, correctOptionKey: e.target.value })
+                    }
+                    className="ps-input w-full px-3 py-2"
+                  >
+                    <option value="A">Option A</option>
+                    <option value="B">Option B</option>
+                    <option value="C">Option C</option>
+                    <option value="D">Option D</option>
+                  </select>
+                </label>
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="font-semibold text-[var(--ps-text-secondary)]">Clinical System</span>
+                  <input
+                    required
+                    value={editingQuestion.clinicalSystem}
+                    onChange={(e) =>
+                      setEditingQuestion((p) => p && { ...p, clinicalSystem: e.target.value })
+                    }
+                    className="ps-input w-full px-3 py-2"
+                  />
+                </label>
+              </div>
+
+              <label className="block space-y-1">
+                <span className="font-semibold text-[var(--ps-text-secondary)]">Clinical Rationale</span>
+                <textarea
+                  required
+                  minLength={5}
+                  rows={3}
+                  value={editingQuestion.correctRationale}
+                  onChange={(e) =>
+                    setEditingQuestion((p) => p && { ...p, correctRationale: e.target.value })
+                  }
+                  className="ps-input w-full px-3 py-2"
+                />
+              </label>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-[var(--ps-border)] px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setEditingQuestion(null)}
+                className="ps-btn-secondary px-4 py-2 font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={actionBusy === "save-q-edit"}
+                className="ps-btn-primary px-5 py-2 font-semibold"
+              >
+                {actionBusy === "save-q-edit" ? "Saving..." : "Save Question"}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>
