@@ -527,8 +527,11 @@ export function CustomPackageBuilderView({
                     <div className="flex justify-between text-emerald-300">
                       <span>
                         Server Bundle Discount ({calculation.bundleDiscountPercent}%)
+                        {calculation.appliedDiscountRule?.name
+                          ? ` — ${calculation.appliedDiscountRule.name}`
+                          : ""}
                       </span>
-                      <span className="font-mono">
+                      <span className="font-mono whitespace-nowrap shrink-0">
                         -{formatMoney(calculation.currency, calculation.bundleDiscountMinorUnits)}
                       </span>
                     </div>

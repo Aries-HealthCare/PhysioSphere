@@ -250,6 +250,13 @@ export interface CustomPackageCalculation {
   subtotalMinorUnits: number;
   bundleDiscountPercent: number;
   bundleDiscountMinorUnits: number;
+  appliedDiscountRule?: {
+    id: string;
+    name: string;
+    discountType: "percentage" | "fixed_minor_units";
+    discountValue: number;
+    allowCouponStacking: boolean;
+  } | null;
   taxMinorUnits: number;
   totalMinorUnits: number;
   dependencyPrompts: DependencyPromptItem[];

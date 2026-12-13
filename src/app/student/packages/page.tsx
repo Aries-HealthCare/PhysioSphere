@@ -4,14 +4,17 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Briefcase,
+  Calendar,
   CheckCircle2,
   CreditCard,
   Package,
   PackagePlus,
   Receipt,
+  Sparkles,
 } from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
+import { useAuth } from "@/context/AuthContext";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
 import type { MasterServiceRecord } from "@/types/personalisation";
 
@@ -49,11 +52,24 @@ interface InvoiceRecord {
   lineItems: { description: string }[];
 }
 
+interface PromotionBanner {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  originalPriceMinorUnits: number;
+  promoPriceMinorUnits: number;
+  currency: "INR" | "USD";
+  targetHref: string;
+}
+
 function PackagesContent() {
+  const { studentProfile } = useAuth();
   const [tab, setTab] = useState<"packages" | "services">("packages");
   const [packages, setPackages] = useState<PackageRecord[]>([]);
   const [services, setServices] = useState<MasterServiceRecord[]>([]);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
+  const [promotions, setPromotions] = useState<PromotionBanner[]>([]);
   const [currency, setCurrency] = useState<"INR" | "USD">("INR");
   const [examFilter, setExamFilter] = useState<string>("ALL");
   const [couponCode, setCouponCode] = useState("");
@@ -67,7 +83,7 @@ function PackagesContent() {
   const [error, setError] = useState<string | null>(null);
 
   const loadData = async () => {
-    const [pkgRes, svcRes, invRes] = await Promise.all([
+    const [pkgRes, svcRes, invRes, promoRes] = await Promise.all([
       apiClient.get<{ packages: PackageRecord[] }>("/packages", { skipAuth: true }),
       apiClient
         .get<{ services: MasterServiceRecord[] }>("/services?individualEligible=true", {
@@ -77,10 +93,14 @@ function PackagesContent() {
       apiClient.get<{ invoices: InvoiceRecord[] }>("/invoices/me").catch(() => ({
         invoices: [],
       })),
+      apiClient.get<{ promotions: PromotionBanner[] }>("/coupons/promotions", {
+        skipAuth: true,
+      }).catch(() => ({ promotions: [] })),
     ]);
-    setPackages(pkgRes.packages);
-    setServices(svcRes.services);
-    setInvoices(invRes.invoices);
+    setPackages(pkgRes.packages || []);
+    setServices(svcRes.services || []);
+    setInvoices(invRes.invoices || []);
+    setPromotions(promoRes.promotions || []);
   };
 
   useEffect(() => {
@@ -112,24 +132,66 @@ function PackagesContent() {
       ? `₹${(minor / 100).toLocaleString("en-IN")}`
       : `$${(minor / 100).toFixed(2)}`;
 
-  const visiblePackages = packages.filter(
-    (p) => !p.isFreeDiagnostic && (examFilter === "ALL" ? true : (p.examCategory || "MULTI") === examFilter)
+  const studentCountry =
+    studentProfile?.destinationDecision === "decided"
+      ? studentProfile?.targetCountryCode
+      : null;
+
+  const COUNTRY_ALLOWED_EXAMS: Record<string, string[]> = {
+    CA: ["CPTE_WRITTEN", "CPTE", "MULTI"],
+    AU: ["APC_WRITTEN", "APC", "MULTI"],
+    US: ["NPTE", "MULTI"],
+    AE: ["DHA", "DOH", "MOHAP", "MULTI"],
+    UK: ["HCPC", "MULTI"],
+    IE: ["CORU", "MULTI"],
+  };
+  const allowedExamCategories = studentCountry ? COUNTRY_ALLOWED_EXAMS[studentCountry] ?? null : null;
+
+  const visibleExamFilters = EXAM_FILTER_OPTIONS.filter(
+    (cat) => cat === "ALL" || !allowedExamCategories || allowedExamCategories.includes(cat)
   );
+
+  const visiblePackages = packages.filter((p) => {
+    if (p.isFreeDiagnostic) return false;
+    if (studentCountry && p.countryCode && p.countryCode !== studentCountry) return false;
+    if (
+      allowedExamCategories &&
+      p.examCategory &&
+      !allowedExamCategories.includes(p.examCategory)
+    ) {
+      return false;
+    }
+    if (examFilter !== "ALL" && (p.examCategory || "MULTI") !== examFilter) return false;
+    return true;
+  });
+
+  const visibleServices = services.filter((s) => {
+    if (studentCountry && s.countryCode && s.countryCode !== studentCountry) return false;
+    return true;
+  });
+
+  const featuredPromo = promotions[0] || null;
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="glass-sapphire-card flex flex-col justify-between gap-4 rounded-3xl p-6 sm:flex-row sm:items-center">
+      <div className="ps-card flex flex-col justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4AF37] uppercase">
+          <p
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase"
+            style={{ color: "var(--ps-accent)" }}
+          >
             <Package className="h-4 w-4" />
-            <span>Flexible 3-Model Marketplace</span>
+            <span>
+              Flexible 3-Model Marketplace
+              {studentCountry ? ` · Isolated to ${studentCountry}` : ""}
+            </span>
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-white">
+          <h1 className="mt-1 font-serif text-2xl font-semibold" style={{ color: "var(--ps-text)" }}>
             Services &amp; Predefined Bundles
           </h1>
-          <p className="mt-1 text-xs text-slate-300">
-            Buy standalone individual services, curated predefined bundles, or design your own custom bundle.
+          <p className="mt-1 text-xs" style={{ color: "var(--ps-text-muted)" }}>
+            Choose featured Essential/Advanced/Premium bundles, individual services, or build your own custom bundle with automatic threshold discounts.
           </p>
         </div>
 
@@ -139,17 +201,19 @@ function PackagesContent() {
             value={couponCode}
             onChange={(e) => setCouponCode(e.target.value)}
             placeholder="Coupon code (optional)"
-            className="rounded-xl border border-white/15 bg-[#071426] px-3 py-2 text-xs text-white"
+            className="ps-input rounded-xl px-3 py-2 text-xs"
           />
-          <div className="inline-flex rounded-xl border border-white/15 bg-[#071426] p-1 text-xs">
+          <div className="ps-card-muted inline-flex rounded-xl p-1 text-xs">
             {(["INR", "USD"] as const).map((cur) => (
               <button
                 key={cur}
                 type="button"
                 onClick={() => setCurrency(cur)}
-                className={`rounded-lg px-3 py-1 font-semibold ${
-                  currency === cur ? "bg-[#D4AF37] text-[#071426]" : "text-slate-300"
-                }`}
+                className="rounded-lg px-3 py-1 font-semibold transition-colors"
+                style={{
+                  background: currency === cur ? "var(--ps-primary)" : "transparent",
+                  color: currency === cur ? "#FFFFFF" : "var(--ps-text-muted)",
+                }}
               >
                 {cur}
               </button>
@@ -157,7 +221,7 @@ function PackagesContent() {
           </div>
           <Link
             href="/student/custom-package/"
-            className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+            className="ps-btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
           >
             <PackagePlus className="h-3.5 w-3.5" />
             <span>Build Custom Package</span>
@@ -165,56 +229,115 @@ function PackagesContent() {
         </div>
       </div>
 
+      {/* Configurable Introductory Offer & Custom Bundle Banner */}
+      {featuredPromo && (
+        <div
+          className="flex flex-col justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center"
+          style={{
+            borderColor: "var(--ps-accent)",
+            background: "var(--ps-accent-soft)",
+          }}
+        >
+          <div className="space-y-1 text-xs">
+            <span
+              className="inline-flex items-center gap-1.5 font-bold uppercase"
+              style={{ color: "var(--ps-accent)" }}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Featured Student Offer · {featuredPromo.code}</span>
+            </span>
+            <h2 className="font-serif text-lg font-semibold" style={{ color: "var(--ps-text)" }}>
+              {featuredPromo.title}
+            </h2>
+            <p style={{ color: "var(--ps-text-muted)" }}>{featuredPromo.subtitle}</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <div className="text-right">
+              <p className="text-xs line-through" style={{ color: "var(--ps-text-muted)" }}>
+                {formatMoney(featuredPromo.originalPriceMinorUnits, featuredPromo.currency)}
+              </p>
+              <p className="font-mono text-xl font-bold" style={{ color: "var(--ps-emerald)" }}>
+                {formatMoney(featuredPromo.promoPriceMinorUnits, featuredPromo.currency)}
+              </p>
+            </div>
+            <Link
+              href={featuredPromo.targetHref}
+              className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+            >
+              <Calendar className="h-3.5 w-3.5" />
+              <span>Book Consultation Offer</span>
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Model Switch Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setTab("packages")}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold ${
-              tab === "packages"
-                ? "bg-[#D4AF37] text-[#071426]"
-                : "border border-white/15 bg-white/5 text-slate-300"
-            }`}
+            className="rounded-xl border px-4 py-2 text-xs font-semibold transition-colors"
+            style={{
+              borderColor: tab === "packages" ? "var(--ps-primary)" : "var(--ps-border)",
+              background: tab === "packages" ? "var(--ps-primary)" : "var(--ps-surface)",
+              color: tab === "packages" ? "#FFFFFF" : "var(--ps-text)",
+            }}
           >
             Predefined Packages ({visiblePackages.length})
           </button>
           <button
             type="button"
             onClick={() => setTab("services")}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold ${
-              tab === "services"
-                ? "bg-[#D4AF37] text-[#071426]"
-                : "border border-white/15 bg-white/5 text-slate-300"
-            }`}
+            className="rounded-xl border px-4 py-2 text-xs font-semibold transition-colors"
+            style={{
+              borderColor: tab === "services" ? "var(--ps-primary)" : "var(--ps-border)",
+              background: tab === "services" ? "var(--ps-primary)" : "var(--ps-surface)",
+              color: tab === "services" ? "#FFFFFF" : "var(--ps-text)",
+            }}
           >
-            Individual Standalone Services ({services.length})
+            Individual Standalone Services ({visibleServices.length})
           </button>
         </div>
 
         <Link
           href="/student/payments/"
-          className="text-xs font-semibold text-[#7DD3FC] underline hover:text-white"
+          className="text-xs font-semibold underline"
+          style={{ color: "var(--ps-blue)" }}
         >
           View My Purchases &amp; Orders →
         </Link>
       </div>
 
       {feedback && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/40 bg-emerald-950/40 p-4 text-xs text-emerald-200">
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-xs"
+          style={{
+            borderColor: "var(--ps-emerald)",
+            background: "var(--ps-emerald-soft)",
+            color: "var(--ps-emerald)",
+          }}
+        >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{feedback}</span>
           </div>
           {createdOrder && (
-            <Link href="/student/payments/" className="font-semibold text-[#FFE5A0] underline">
+            <Link href="/student/payments/" className="font-semibold underline">
               Manage Order {createdOrder.orderNumber} →
             </Link>
           )}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-rose-400/40 bg-rose-950/40 p-3.5 text-xs text-rose-200">
+        <div
+          className="rounded-xl border p-3.5 text-xs font-medium"
+          style={{
+            borderColor: "var(--ps-rose)",
+            background: "var(--ps-rose-soft)",
+            color: "var(--ps-rose)",
+          }}
+        >
           {error}
         </div>
       )}
@@ -222,20 +345,24 @@ function PackagesContent() {
       {tab === "packages" ? (
         <>
           <div className="flex flex-wrap gap-2">
-            {EXAM_FILTER_OPTIONS.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setExamFilter(cat)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-                  examFilter === cat
-                    ? "border-[#D4AF37] bg-[#D4AF37]/20 text-[#FFE5A0]"
-                    : "border-white/15 bg-white/5 text-slate-300"
-                }`}
-              >
-                {cat === "MULTI" ? "Multi-Service Bundles" : cat.replace("_", " ")}
-              </button>
-            ))}
+            {visibleExamFilters.map((cat) => {
+              const active = examFilter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setExamFilter(cat)}
+                  className="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors"
+                  style={{
+                    borderColor: active ? "var(--ps-accent)" : "var(--ps-border)",
+                    background: active ? "var(--ps-accent-soft)" : "var(--ps-surface)",
+                    color: active ? "var(--ps-accent)" : "var(--ps-text-muted)",
+                  }}
+                >
+                  {cat === "MULTI" ? "Multi-Service Bundles" : cat.replace("_", " ")}
+                </button>
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -245,39 +372,55 @@ function PackagesContent() {
               return (
                 <div
                   key={pkg.code}
-                  className="glass-obsidian flex flex-col justify-between rounded-3xl border border-white/10 p-6"
+                  className="ps-card flex flex-col justify-between rounded-2xl p-6"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-[#38BDF8]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#7DD3FC]">
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                        style={{
+                          background: "var(--ps-blue-soft)",
+                          color: "var(--ps-blue)",
+                        }}
+                      >
                         {pkg.countryCode ? `${pkg.countryCode} · ` : ""}
                         {pkg.examCategory || pkg.tier}
                       </span>
-                      <span className="text-xs text-slate-400">{pkg.validityDays} days</span>
+                      <span className="text-xs" style={{ color: "var(--ps-text-muted)" }}>
+                        Valid {pkg.validityDays}d
+                      </span>
                     </div>
-                    <h2 className="mt-3 font-serif text-lg font-semibold text-white">
+                    <h2
+                      className="mt-3 font-serif text-lg font-semibold"
+                      style={{ color: "var(--ps-text)" }}
+                    >
                       {pkg.name}
                     </h2>
-                    <p className="mt-2 font-mono text-2xl font-bold text-[#FFE5A0]">
+                    <p
+                      className="mt-2 font-mono text-2xl font-bold"
+                      style={{ color: "var(--ps-accent)" }}
+                    >
                       {priceObj
                         ? formatMoney(priceObj.amountMinorUnits, priceObj.currency)
                         : "—"}
                     </p>
-                    <ul className="mt-3 space-y-1 text-xs text-slate-300">
+                    <ul className="mt-3 space-y-1 text-xs" style={{ color: "var(--ps-text-muted)" }}>
                       {pkg.deliverables.map((d) => (
                         <li key={d}>• {d}</li>
                       ))}
                     </ul>
                     {pkg.exclusions[0] && (
-                      <p className="mt-3 text-[11px] text-amber-200/80">{pkg.exclusions[0]}</p>
+                      <p className="mt-3 text-[11px]" style={{ color: "var(--ps-amber)" }}>
+                        {pkg.exclusions[0]}
+                      </p>
                     )}
                   </div>
 
-                  <div className="mt-5 border-t border-white/10 pt-4">
+                  <div className="mt-5 border-t pt-4" style={{ borderColor: "var(--ps-border)" }}>
                     <button
                       type="button"
                       onClick={() => void handleCreateOrder("package", pkg.code)}
-                      className="btn-gold inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+                      className="ps-btn-accent inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
                     >
                       <CreditCard className="h-4 w-4" />
                       <span>Purchase Bundle</span>
@@ -290,40 +433,56 @@ function PackagesContent() {
         </>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((svc) => {
+          {visibleServices.map((svc) => {
             const priceObj = svc.prices.find((p) => p.currency === currency) || svc.prices[0];
             return (
               <div
                 key={svc.code}
-                className="glass-obsidian flex flex-col justify-between rounded-3xl border border-white/10 p-6"
+                className="ps-card flex flex-col justify-between rounded-2xl p-6"
               >
                 <div>
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#163D73] px-2.5 py-0.5 font-semibold text-[#7DD3FC]">
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold"
+                      style={{
+                        background: "var(--ps-blue-soft)",
+                        color: "var(--ps-blue)",
+                      }}
+                    >
                       <Briefcase className="h-3 w-3" />
                       {svc.countryCode || "Global"} · {svc.category}
                     </span>
-                    <span className="text-slate-400">Valid {svc.validityDays}d</span>
+                    <span style={{ color: "var(--ps-text-muted)" }}>
+                      Valid {svc.validityDays}d
+                    </span>
                   </div>
-                  <h2 className="mt-3 font-serif text-lg font-semibold text-white">
+                  <h2
+                    className="mt-3 font-serif text-lg font-semibold"
+                    style={{ color: "var(--ps-text)" }}
+                  >
                     {svc.name}
                   </h2>
-                  <p className="mt-1 text-xs text-slate-300">{svc.description}</p>
-                  <p className="mt-2 font-mono text-2xl font-bold text-[#FFE5A0]">
+                  <p className="mt-1 text-xs" style={{ color: "var(--ps-text-muted)" }}>
+                    {svc.description}
+                  </p>
+                  <p
+                    className="mt-2 font-mono text-2xl font-bold"
+                    style={{ color: "var(--ps-accent)" }}
+                  >
                     {priceObj ? formatMoney(priceObj.amountMinorUnits, priceObj.currency) : "—"}
                   </p>
-                  <ul className="mt-3 space-y-1 text-xs text-slate-300">
+                  <ul className="mt-3 space-y-1 text-xs" style={{ color: "var(--ps-text-muted)" }}>
                     {svc.deliverables.map((d) => (
                       <li key={d}>• {d}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-5 border-t border-white/10 pt-4">
+                <div className="mt-5 border-t pt-4" style={{ borderColor: "var(--ps-border)" }}>
                   <button
                     type="button"
                     onClick={() => void handleCreateOrder("service", svc.code)}
-                    className="btn-gold inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+                    className="ps-btn-accent inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
                   >
                     <CreditCard className="h-4 w-4" />
                     <span>Buy This Service Individually</span>
@@ -336,28 +495,37 @@ function PackagesContent() {
       )}
 
       {invoices.length > 0 && (
-        <div className="glass-obsidian space-y-3 rounded-3xl border border-white/10 p-6">
+        <div className="ps-card space-y-3 rounded-2xl p-6">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-              <Receipt className="h-5 w-5 text-[#D4AF37]" />
+            <h2
+              className="flex items-center gap-2 text-base font-semibold"
+              style={{ color: "var(--ps-text)" }}
+            >
+              <Receipt className="h-5 w-5" style={{ color: "var(--ps-accent)" }} />
               <span>Recent Invoices &amp; Receipts</span>
             </h2>
-            <Link href="/student/payments/" className="text-xs font-semibold text-[#38BDF8] hover:underline">
+            <Link
+              href="/student/payments/"
+              className="text-xs font-semibold hover:underline"
+              style={{ color: "var(--ps-blue)" }}
+            >
               Open Full Billing History →
             </Link>
           </div>
           {invoices.slice(0, 5).map((inv) => (
             <div
               key={inv.invoiceNumber}
-              className="flex items-center justify-between rounded-xl border border-white/10 bg-[#071426] p-3.5 text-xs"
+              className="ps-card-muted flex items-center justify-between rounded-xl p-3.5 text-xs"
             >
               <div>
-                <strong className="font-mono text-[#38BDF8]">{inv.invoiceNumber}</strong>
-                <p className="text-slate-400">
+                <strong className="font-mono" style={{ color: "var(--ps-blue)" }}>
+                  {inv.invoiceNumber}
+                </strong>
+                <p style={{ color: "var(--ps-text-muted)" }}>
                   {inv.lineItems.map((l) => l.description).join(", ")}
                 </p>
               </div>
-              <strong className="font-mono text-[#FFE5A0]">
+              <strong className="font-mono" style={{ color: "var(--ps-accent)" }}>
                 {formatMoney(inv.totalMinorUnits, inv.currency)}
               </strong>
             </div>
