@@ -4,10 +4,12 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from "react
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { useAuth } from "@/context/AuthContext";
 import { ApcPaperLayout } from "@/components/exams/ApcPaperLayout";
 import { CpteRisrLayout } from "@/components/exams/CpteRisrLayout";
 import { DhaPrometricLayout } from "@/components/exams/DhaPrometricLayout";
 import { DohPearsonVueLayout } from "@/components/exams/DohPearsonVueLayout";
+import { ExamSecurityGuard } from "@/components/exams/ExamSecurityGuard";
 import { MohapPrometricLayout } from "@/components/exams/MohapPrometricLayout";
 import { NpteExamLayout } from "@/components/exams/NpteExamLayout";
 import type {
@@ -29,6 +31,7 @@ interface AttemptStateApiResponse extends ExamAttemptPayload {
 function ExamAttemptClient() {
   const params = useSearchParams();
   const router = useRouter();
+  const { studentProfile } = useAuth();
   const attemptId = params.get("attemptId") || "";
 
   const [attempt, setAttempt] = useState<ExamAttemptPayload | null>(null);
@@ -362,7 +365,12 @@ function ExamAttemptClient() {
   };
 
   return (
-    <>
+    <ExamSecurityGuard
+      attemptId={attempt.id}
+      attemptCode={attempt.attemptCode}
+      studentId={attempt.studentId || studentProfile?.studentId || "CANDIDATE"}
+      sessionToken={attempt.activeSessionToken}
+    >
       {tabConflict && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="max-w-md rounded-xl bg-white p-6 text-slate-900 shadow-2xl">
@@ -395,7 +403,7 @@ function ExamAttemptClient() {
       {attempt.layoutProfile === "mohap_prometric" && (
         <MohapPrometricLayout {...workspaceProps} />
       )}
-    </>
+    </ExamSecurityGuard>
   );
 }
 

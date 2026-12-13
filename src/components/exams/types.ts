@@ -43,6 +43,7 @@ export interface AttemptSectionState {
 export interface ExamAttemptPayload {
   id: string;
   attemptCode: string;
+  studentId?: string;
   examCode: string;
   examCategory: string;
   layoutProfile:

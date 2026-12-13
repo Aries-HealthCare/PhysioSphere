@@ -4,10 +4,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
+  AlertTriangle,
   CheckCircle2,
   Clock,
   ExternalLink,
+  Lock,
   RefreshCcw,
+  ShieldAlert,
   ShieldCheck,
   Sliders,
   X,
@@ -35,6 +38,20 @@ interface ExamProfileRow {
   scopeNote: string;
 }
 
+interface ExamIntegritySummary {
+  tabSwitchCount: number;
+  focusLossCount: number;
+  fullscreenExitCount: number;
+  contentProtectionTriggers: number;
+  concurrentSessionCount: number;
+  warningCount: number;
+  flaggedForReview: boolean;
+  reviewStatus: "clean" | "under_review" | "cleared" | "flagged" | "invalidated" | string;
+  reviewerNotes?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+}
+
 interface AdminAttemptRow {
   _id: string;
   attemptCode: string;
@@ -49,6 +66,8 @@ interface AdminAttemptRow {
   startedAt: string;
   deadlineAt: string;
   submittedAt: string | null;
+  securityEventsCount?: number;
+  integritySummary?: ExamIntegritySummary;
 }
 
 interface AttemptsSummary {
@@ -56,6 +75,8 @@ interface AttemptsSummary {
   inProgress: number;
   submitted: number;
   expired: number;
+  flaggedCount?: number;
+  totalWarnings?: number;
 }
 
 const PROFILE_COUNTRY_BADGE: Record<string, string> = {
@@ -75,11 +96,19 @@ export default function AdminExamConfigurationsPage() {
     inProgress: 0,
     submitted: 0,
     expired: 0,
+    flaggedCount: 0,
+    totalWarnings: 0,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [reconciling, setReconciling] = useState(false);
+
+  // Integrity review modal state
+  const [selectedReviewAttempt, setSelectedReviewAttempt] = useState<AdminAttemptRow | null>(null);
+  const [reviewStatus, setReviewStatus] = useState<"cleared" | "under_review" | "flagged" | "invalidated">("cleared");
+  const [reviewerNotes, setReviewerNotes] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
   // Edit profile modal state
   const [editingProfile, setEditingProfile] = useState<ExamProfileRow | null>(null);
@@ -104,12 +133,14 @@ export default function AdminExamConfigurationsPage() {
         apiClient
           .get<{ summary: AttemptsSummary; attempts: AdminAttemptRow[] }>("/exam-attempts/admin/list")
           .catch(() => ({
-            summary: { total: 0, inProgress: 0, submitted: 0, expired: 0 },
+            summary: { total: 0, inProgress: 0, submitted: 0, expired: 0, flaggedCount: 0, totalWarnings: 0 },
             attempts: [],
           })),
       ]);
       setProfiles(profRes.profiles || []);
-      setAttemptsSummary(attRes.summary || { total: 0, inProgress: 0, submitted: 0, expired: 0 });
+      setAttemptsSummary(
+        attRes.summary || { total: 0, inProgress: 0, submitted: 0, expired: 0, flaggedCount: 0, totalWarnings: 0 }
+      );
       setAttempts(attRes.attempts || []);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "Failed to load examination profiles.");
@@ -180,6 +211,49 @@ export default function AdminExamConfigurationsPage() {
       setError(err instanceof ApiClientError ? err.message : "Failed to reconcile expired attempts.");
     } finally {
       setReconciling(false);
+    }
+  };
+
+  const openIntegrityReview = (attempt: AdminAttemptRow) => {
+    setSelectedReviewAttempt(attempt);
+    const currentStatus = attempt.integritySummary?.reviewStatus;
+    if (
+      currentStatus === "cleared" ||
+      currentStatus === "under_review" ||
+      currentStatus === "flagged" ||
+      currentStatus === "invalidated"
+    ) {
+      setReviewStatus(currentStatus);
+    } else {
+      setReviewStatus("cleared");
+    }
+    setReviewerNotes(attempt.integritySummary?.reviewerNotes || "");
+    setError(null);
+  };
+
+  const handleSubmitIntegrityReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedReviewAttempt) return;
+    setReviewSubmitting(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const res = await apiClient.post<{ attemptCode: string; integritySummary: ExamIntegritySummary }>(
+        `/exam-attempts/admin/${selectedReviewAttempt._id}/integrity-review`,
+        {
+          reviewStatus,
+          reviewerNotes: reviewerNotes.trim(),
+        }
+      );
+      setFeedback(
+        `Integrity review saved for ${res.attemptCode}: marked ${res.integritySummary.reviewStatus.toUpperCase()}.`
+      );
+      setSelectedReviewAttempt(null);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Failed to save examination integrity review.");
+    } finally {
+      setReviewSubmitting(false);
     }
   };
 
@@ -438,6 +512,142 @@ export default function AdminExamConfigurationsPage() {
             </div>
           )}
         </PortalCard>
+
+        {/* Examination Integrity & Security Desk (Module 16) */}
+        <PortalCard className="p-5">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[var(--ps-text-primary)] flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 text-[var(--ps-accent)]" />
+                <span>Examination Integrity &amp; Security Desk</span>
+              </h2>
+              <p className="text-xs text-[var(--ps-text-secondary)]">
+                Monitors tab switches, focus loss, fullscreen exits, content-protection triggers, and concurrent sessions without auto-condemning benign events.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="ps-card-muted rounded-lg px-2.5 py-1 font-semibold text-[var(--ps-text-primary)]">
+                Total Attempts: {attemptsSummary.total}
+              </span>
+              <span className="ps-card-muted rounded-lg px-2.5 py-1 font-semibold text-rose-600">
+                Flagged for Review: {attemptsSummary.flaggedCount ?? 0}
+              </span>
+              <span className="ps-card-muted rounded-lg px-2.5 py-1 font-semibold text-amber-600">
+                Security Events Logged: {attemptsSummary.totalWarnings ?? 0}
+              </span>
+            </div>
+          </div>
+
+          <div className="mb-4 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] p-3.5 text-xs text-[var(--ps-text-secondary)]">
+            <div className="flex items-start gap-2.5">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ps-accent)]" />
+              <div className="space-y-1">
+                <p className="font-semibold text-[var(--ps-text-primary)]">
+                  Technical Scope &amp; Browser Capture Disclosure
+                </p>
+                <p>
+                  Web sessions enforce dynamic identity watermarks, disabled copy/context-menu/print/drag, server-side answer-key isolation,{" "}
+                  <code>Cache-Control: no-store</code>, and single-active-session tokens. Standard web browsers cannot prevent OS-level screenshots or external camera capture; high-stakes capture blocking requires open-source{" "}
+                  <strong>Safe Exam Browser (SEB)</strong> or native Android <code>FLAG_SECURE</code> / iOS{" "}
+                  <code>UIScreen.isCaptured</code> enforcement.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {attempts.length === 0 ? (
+            <p className="text-xs text-[var(--ps-text-secondary)]">
+              No examination integrity telemetry logged yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-[var(--ps-border)]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[var(--ps-surface-muted)] text-[10px] font-bold uppercase text-[var(--ps-text-secondary)] border-b border-[var(--ps-border)]">
+                  <tr>
+                    <th className="px-3 py-2.5">Attempt / Student</th>
+                    <th className="px-3 py-2.5">Tab</th>
+                    <th className="px-3 py-2.5">Focus</th>
+                    <th className="px-3 py-2.5">FS Exit</th>
+                    <th className="px-3 py-2.5">Copy/Print</th>
+                    <th className="px-3 py-2.5">Concurrent</th>
+                    <th className="px-3 py-2.5">Warnings</th>
+                    <th className="px-3 py-2.5">Review Status</th>
+                    <th className="px-3 py-2.5 text-right">Human Review</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--ps-border)]">
+                  {attempts.map((a) => {
+                    const summary = a.integritySummary ?? {
+                      tabSwitchCount: 0,
+                      focusLossCount: 0,
+                      fullscreenExitCount: 0,
+                      contentProtectionTriggers: 0,
+                      concurrentSessionCount: 0,
+                      warningCount: 0,
+                      flaggedForReview: false,
+                      reviewStatus: "clean",
+                    };
+                    const reviewBadgeStatus =
+                      summary.reviewStatus === "cleared" || summary.reviewStatus === "clean"
+                        ? "completed"
+                        : summary.reviewStatus === "flagged" || summary.reviewStatus === "invalidated"
+                          ? "rejected"
+                          : "pending";
+                    return (
+                      <tr key={`${a._id}-integrity`}>
+                        <td className="px-3 py-2.5">
+                          <div className="font-mono font-semibold text-[var(--ps-accent)]">{a.attemptCode}</div>
+                          <div className="font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                            {a.studentId} · {a.examCode}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">{summary.tabSwitchCount}</td>
+                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">{summary.focusLossCount}</td>
+                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">{summary.fullscreenExitCount}</td>
+                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">
+                          {summary.contentProtectionTriggers}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">
+                          {summary.concurrentSessionCount}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span
+                            className={`inline-flex items-center gap-1 font-mono font-semibold ${
+                              summary.flaggedForReview ? "text-rose-600" : "text-[var(--ps-text-primary)]"
+                            }`}
+                          >
+                            {summary.flaggedForReview && <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />}
+                            <span>{summary.warningCount}</span>
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <StatusBadge
+                            status={reviewBadgeStatus}
+                            customLabel={summary.reviewStatus.toUpperCase()}
+                          />
+                          {summary.reviewerNotes && (
+                            <p className="mt-1 max-w-[200px] truncate text-[10px] text-[var(--ps-text-secondary)]">
+                              {summary.reviewerNotes}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => openIntegrityReview(a)}
+                            className="ps-btn-secondary px-2.5 py-1 text-[11px] font-semibold"
+                          >
+                            Review
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PortalCard>
       </div>
 
       {/* Configure Rules Modal */}
@@ -578,6 +788,99 @@ export default function AdminExamConfigurationsPage() {
                   className="ps-btn-primary px-5 py-2 font-semibold"
                 >
                   {editSaving ? "Saving..." : "Save Configuration"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Human Integrity Review Modal */}
+      {selectedReviewAttempt && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="integrity-review-modal-title"
+        >
+          <div className="ps-card w-full max-w-lg rounded-2xl p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between border-b border-[var(--ps-border)] pb-3">
+              <div>
+                <h3 id="integrity-review-modal-title" className="text-base font-bold text-[var(--ps-text-primary)]">
+                  Human Integrity Review — {selectedReviewAttempt.attemptCode}
+                </h3>
+                <p className="text-xs text-[var(--ps-text-secondary)]">
+                  Student {selectedReviewAttempt.studentId} ·{" "}
+                  {selectedReviewAttempt.securityEventsCount ?? selectedReviewAttempt.integritySummary?.warningCount ?? 0} telemetry event(s)
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close integrity review modal"
+                onClick={() => setSelectedReviewAttempt(null)}
+                className="rounded-lg p-1 text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={(e) => void handleSubmitIntegrityReview(e)} className="space-y-4 text-xs">
+              <div>
+                <label
+                  htmlFor="integrity-review-status"
+                  className="mb-1 block font-semibold text-[var(--ps-text-primary)]"
+                >
+                  Review Outcome
+                </label>
+                <select
+                  id="integrity-review-status"
+                  value={reviewStatus}
+                  onChange={(e) =>
+                    setReviewStatus(e.target.value as "cleared" | "under_review" | "flagged" | "invalidated")
+                  }
+                  className="ps-input w-full"
+                >
+                  <option value="cleared">Cleared — Benign Focus / Practice Event</option>
+                  <option value="under_review">Under Review — Awaiting Follow-up</option>
+                  <option value="flagged">Flagged — Confirm Integrity Concern</option>
+                  <option value="invalidated">Invalidated — Void Attempt Score</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="integrity-reviewer-notes"
+                  className="mb-1 block font-semibold text-[var(--ps-text-primary)]"
+                >
+                  Reviewer Audit Notes
+                </label>
+                <textarea
+                  id="integrity-reviewer-notes"
+                  required
+                  minLength={2}
+                  maxLength={2000}
+                  rows={3}
+                  value={reviewerNotes}
+                  onChange={(e) => setReviewerNotes(e.target.value)}
+                  placeholder="Document evidence reviewed and justification for decision..."
+                  className="ps-input w-full"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedReviewAttempt(null)}
+                  className="ps-btn-secondary px-4 py-2 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={reviewSubmitting}
+                  className="ps-btn-primary px-5 py-2 font-semibold"
+                >
+                  {reviewSubmitting ? "Saving..." : "Save Integrity Decision"}
                 </button>
               </div>
             </form>
