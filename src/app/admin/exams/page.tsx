@@ -371,7 +371,7 @@ function AdminExamsContent() {
   const [moodleExams, setMoodleExams] = useState<string[]>(["NPTE"]);
   const [moodleCountry, setMoodleCountry] = useState("US");
   const [moodleSubject, setMoodleSubject] = useState("Musculoskeletal");
-  const [moodleTopic, setMoodleTopic] = useState("General Physiotherapy");
+  const [moodleTopic] = useState("General Physiotherapy");
   const [moodleSystem, setMoodleSystem] = useState("Musculoskeletal");
   const [moodleLoading, setMoodleLoading] = useState(false);
   const [moodleReport, setMoodleReport] = useState<MoodleImportReport | null>(null);

@@ -138,6 +138,8 @@ export function PerformanceReadinessView({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
+            id="performance-exam-category"
+            name="examCategory"
             aria-label="Filter by Examination Category"
             value={selectedCategory}
             onChange={(e) => {

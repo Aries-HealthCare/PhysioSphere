@@ -702,7 +702,7 @@ body {
   color: var(--ps-text-primary);
 }
 
-.ps-portal[data-theme="light"] :where(.bg-\[\#142D4C\], .bg-\[\#071426\], .btn-cerulean, .btn-emerald, .ps-btn-primary, .ps-btn-accent) .text-white,
+.ps-portal[data-theme="light"] :where(.bg-\[\#142D4C\], .btn-cerulean, .btn-emerald, .ps-btn-primary, .ps-btn-accent) .text-white,
 .ps-portal[data-theme="light"] .ps-preserve-white,
 .ps-portal[data-theme="light"] .ps-preserve-white .text-white {
   color: #FFFFFF;
@@ -789,6 +789,40 @@ body {
 
 .ps-portal[data-theme="light"] :where(.text-\[\#38BDF8\]) {
   color: #1D4ED8;
+}
+
+.ps-portal[data-theme="light"] :where(.text-emerald-200, .text-emerald-300, .text-emerald-400) {
+  color: #065F46;
+}
+
+.ps-portal[data-theme="light"] :where([class*="bg-emerald-950"]) {
+  background-color: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
+
+.ps-portal[data-theme="light"] :where(.text-sky-100, .text-sky-200) {
+  color: #0C4A6E;
+}
+
+.ps-portal[data-theme="light"] :where([class*="bg-sky-950"]) {
+  background-color: #F0F9FF;
+  border-color: #BAE6FD;
+  color: #0C4A6E;
+}
+
+.ps-portal[data-theme="light"] :where(.text-amber-100, .text-amber-200, .text-amber-300) {
+  color: #92400E;
+}
+
+.ps-portal[data-theme="light"] :where([class*="bg-amber-950"]) {
+  background-color: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.ps-portal[data-theme="light"] .ps-dark-surface :where(.text-emerald-200, .text-emerald-300) {
+  color: #6EE7B7;
 }
 
 .ps-portal[data-theme="dark"] :where(.text-\[\#38BDF8\]) {

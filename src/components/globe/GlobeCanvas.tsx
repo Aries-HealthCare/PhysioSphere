@@ -56,6 +56,7 @@ export function GlobeCanvas({
   onWebGLStatusChange,
 }: GlobeCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const mumbaiBadgeRef = useRef<HTMLDivElement>(null);
   const [webglReady, setWebglReady] = useState(false);
   const [contextLost, setContextLost] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -169,9 +170,17 @@ export function GlobeCanvas({
               onSelectPathway={onSelectPathway}
               reducedMotion={reducedMotion}
               isTouchDevice={isTouchDevice}
+              mumbaiBadgeRef={mumbaiBadgeRef}
             />
           </Canvas>
         </Suspense>
+        <div
+          ref={mumbaiBadgeRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 z-10 whitespace-nowrap rounded-full border border-[#E5C16C]/70 bg-[#050D1A]/85 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#F5DF9E] opacity-0 shadow-lg backdrop-blur-md transition-opacity duration-200"
+        >
+          Mumbai
+        </div>
       </div>
     </WebGLErrorBoundary>
   );

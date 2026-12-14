@@ -364,6 +364,8 @@ export function CustomPackageBuilderView({
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <select
+              id="custom-pkg-country-filter"
+              name="countryFilter"
               value={countryCode}
               onChange={(e) => {
                 setCountryCode(e.target.value);
@@ -646,10 +648,15 @@ export function CustomPackageBuilderView({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-slate-300 uppercase">
+              <label
+                htmlFor="custom-pkg-title"
+                className="mb-1 block text-[11px] font-semibold text-slate-300 uppercase"
+              >
                 Custom Package Title
               </label>
               <input
+                id="custom-pkg-title"
+                name="customPackageTitle"
                 type="text"
                 value={packageName}
                 onChange={(e) => setPackageName(e.target.value)}
@@ -783,7 +790,7 @@ export function CustomPackageBuilderView({
                     </span>
                   </div>
                   {calculation.bundleDiscountMinorUnits > 0 && (
-                    <div className="flex justify-between text-emerald-300">
+                    <div className="flex justify-between font-medium text-emerald-300">
                       <span>
                         Server Bundle Discount ({calculation.bundleDiscountPercent}%)
                         {calculation.appliedDiscountRule?.name

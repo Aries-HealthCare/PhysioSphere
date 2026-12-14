@@ -83,7 +83,10 @@ describe("M5: Frontend API Config, Accessibility (WCAG) & Hardening", () => {
       />
     );
 
-    expect(screen.getByLabelText("Filter by Examination Category")).toBeInTheDocument();
+    const categorySelect = screen.getByLabelText("Filter by Examination Category");
+    expect(categorySelect).toBeInTheDocument();
+    expect(categorySelect).toHaveAttribute("id", "performance-exam-category");
+    expect(categorySelect).toHaveAttribute("name", "examCategory");
     expect(screen.getByRole("note")).toHaveTextContent(/not an official pass probability/i);
   });
 });

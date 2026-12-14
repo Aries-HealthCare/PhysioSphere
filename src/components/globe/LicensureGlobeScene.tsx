@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, Line, OrbitControls } from "@react-three/drei";
+import { Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import {
   ORIGIN_MUMBAI,
@@ -20,6 +20,7 @@ interface LicensureGlobeSceneProps {
   onSelectPathway: (pathwayId: string) => void;
   reducedMotion: boolean;
   isTouchDevice: boolean;
+  mumbaiBadgeRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 const atmosphereVertexShader = `
@@ -372,10 +373,10 @@ export function LicensureGlobeScene({
   onSelectPathway,
   reducedMotion,
   isTouchDevice,
+  mumbaiBadgeRef,
 }: LicensureGlobeSceneProps) {
   const globeGroupRef = useRef<THREE.Group>(null);
   const mumbaiBeaconRef = useRef<THREE.Group>(null);
-  const mumbaiBadgeRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null);
   const userDraggingRef = useRef(false);
   const idleTimerRef = useRef(0);
@@ -421,19 +422,27 @@ export function LicensureGlobeScene({
     []
   );
 
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera, size }, delta) => {
     const group = globeGroupRef.current;
     if (!group) return;
 
-    // Occlude Mumbai HTML badge whenever Mumbai rotates behind the sphere
-    if (mumbaiBeaconRef.current && mumbaiBadgeRef.current) {
+    // Occlude & position DOM Mumbai badge without spawning nested R3F <Html> React roots
+    if (mumbaiBeaconRef.current && mumbaiBadgeRef?.current) {
       mumbaiBeaconRef.current.getWorldPosition(worldPosVec);
       const visible = isPointOnFrontHemisphere(
         [worldPosVec.x, worldPosVec.y, worldPosVec.z],
         [camera.position.x, camera.position.y, camera.position.z],
         [0, 0.28, 0]
       );
-      mumbaiBadgeRef.current.style.opacity = visible ? "1" : "0";
+      if (visible && size.width > 0 && size.height > 0) {
+        const projected = worldPosVec.clone().project(camera);
+        const px = (projected.x * 0.5 + 0.5) * size.width;
+        const py = (-projected.y * 0.5 + 0.5) * size.height;
+        mumbaiBadgeRef.current.style.transform = `translate3d(${(px + 28).toFixed(1)}px, ${(py + 16).toFixed(1)}px, 0) translate(-50%, -50%)`;
+        mumbaiBadgeRef.current.style.opacity = "1";
+      } else {
+        mumbaiBadgeRef.current.style.opacity = "0";
+      }
     }
 
     if (userDraggingRef.current) {
@@ -498,25 +507,12 @@ export function LicensureGlobeScene({
           <MeridianGrid />
           <DotMatrixContinents />
 
-          {/* Mumbai Origin Hub Beacon & Glass Pill */}
+          {/* Mumbai Origin Hub Beacon */}
           <group ref={mumbaiBeaconRef} position={mumbaiPos}>
             <mesh>
               <sphereGeometry args={[0.075, 16, 16]} />
               <meshBasicMaterial color="#FFF4CC" toneMapped={false} />
             </mesh>
-            <Html
-              position={[0.14, -0.16, 0.08]}
-              center
-              distanceFactor={7.5}
-              style={{ pointerEvents: "none" }}
-            >
-              <div
-                ref={mumbaiBadgeRef}
-                className="whitespace-nowrap rounded-full border border-[#E5C16C]/70 bg-[#050D1A]/85 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#F5DF9E] shadow-lg backdrop-blur-md transition-opacity duration-200"
-              >
-                Mumbai
-              </div>
-            </Html>
           </group>
 
           {/* 7 Regional Beacons & Geodesic Flight Arcs serving all 9 pathways */}

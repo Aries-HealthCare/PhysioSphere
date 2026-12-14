@@ -8,7 +8,6 @@ import {
   Bookmark,
   BookmarkCheck,
   Calendar,
-  CheckCircle2,
   Compass,
   CreditCard,
   ExternalLink,
@@ -451,13 +450,6 @@ export function StudentDashboardView({
   const countryMeta = student.targetCountryCode
     ? COUNTRY_META[student.targetCountryCode]
     : null;
-
-  const actionBorder =
-    nextRecommendedAction.priority === "urgent"
-      ? "border-rose-400/50 bg-rose-950/20"
-      : nextRecommendedAction.priority === "high"
-      ? "border-[#D4AF37]/60 bg-[#D4AF37]/10"
-      : "border-[#38BDF8]/40 bg-[#102B50]/60";
 
   const heroSubtitleByVariant: Record<string, string> = {
     destination_undecided:
