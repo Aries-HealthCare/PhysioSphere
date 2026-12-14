@@ -22,6 +22,11 @@ function StudentProfileContent() {
   const [residentialAddress, setResidentialAddress] = useState(
     studentProfile?.residentialAddress || ""
   );
+  const [addressLine1, setAddressLine1] = useState(studentProfile?.addressLine1 || "");
+  const [streetAddress, setStreetAddress] = useState(studentProfile?.streetAddress || "");
+  const [stateProvince, setStateProvince] = useState(studentProfile?.state || "");
+  const [city, setCity] = useState(studentProfile?.city || "");
+  const [pinCode, setPinCode] = useState(studentProfile?.pinCode || "");
   const [residentialCountry, setResidentialCountry] = useState(
     studentProfile?.residentialCountry || ""
   );
@@ -81,6 +86,11 @@ function StudentProfileContent() {
         setFullName(p.fullName);
         setAge(String(p.age));
         setResidentialAddress(p.residentialAddress);
+        setAddressLine1(p.addressLine1 || "");
+        setStreetAddress(p.streetAddress || "");
+        setStateProvince(p.state || "");
+        setCity(p.city || "");
+        setPinCode(p.pinCode || "");
         setResidentialCountry(p.residentialCountry);
         setPhoneNumber(p.phoneNumber);
         setTargetState(p.targetState || "");
@@ -109,12 +119,26 @@ function StudentProfileContent() {
     setFeedback(null);
     setError(null);
     try {
+      const composedSummary = [
+        addressLine1.trim(),
+        streetAddress.trim(),
+        city.trim(),
+        stateProvince.trim(),
+        pinCode.trim(),
+      ]
+        .filter(Boolean)
+        .join(", ");
       const res = await apiClient.patch<{ profile: StudentProfile }>(
         "/students/me/profile",
         {
           fullName: fullName.trim(),
           age: Number(age),
-          residentialAddress: residentialAddress.trim(),
+          residentialAddress: composedSummary || residentialAddress.trim(),
+          addressLine1: addressLine1.trim() || null,
+          streetAddress: streetAddress.trim() || null,
+          city: city.trim() || null,
+          state: stateProvince.trim() || null,
+          pinCode: pinCode.trim() || null,
           residentialCountry: residentialCountry.trim(),
           phoneNumber: phoneNumber.trim(),
           targetState: targetState.trim() || null,
@@ -257,22 +281,36 @@ function StudentProfileContent() {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="prof-address" className="block text-xs font-semibold text-slate-300 uppercase">
-                  Residential Address
+                <label htmlFor="prof-address-line1" className="block text-xs font-semibold text-slate-300 uppercase">
+                  Address
                 </label>
                 <input
-                  id="prof-address"
+                  id="prof-address-line1"
                   type="text"
-                  required
-                  value={residentialAddress}
-                  onChange={(e) => setResidentialAddress(e.target.value)}
+                  value={addressLine1}
+                  onChange={(e) => setAddressLine1(e.target.value)}
+                  placeholder="Flat / House No., Building"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="prof-street-address" className="block text-xs font-semibold text-slate-300 uppercase">
+                  Street Address
+                </label>
+                <input
+                  id="prof-street-address"
+                  type="text"
+                  value={streetAddress}
+                  onChange={(e) => setStreetAddress(e.target.value)}
+                  placeholder="Street, Road, Locality"
                   className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label htmlFor="prof-country" className="block text-xs font-semibold text-slate-300 uppercase">
-                  Residential Country
+                  Country
                 </label>
                 <input
                   id="prof-country"
@@ -280,6 +318,59 @@ function StudentProfileContent() {
                   required
                   value={residentialCountry}
                   onChange={(e) => setResidentialCountry(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="prof-res-state" className="block text-xs font-semibold text-slate-300 uppercase">
+                  State / Province
+                </label>
+                <input
+                  id="prof-res-state"
+                  type="text"
+                  value={stateProvince}
+                  onChange={(e) => setStateProvince(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="prof-city" className="block text-xs font-semibold text-slate-300 uppercase">
+                  City
+                </label>
+                <input
+                  id="prof-city"
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="prof-pin-code" className="block text-xs font-semibold text-slate-300 uppercase">
+                  PIN / Postal Code
+                </label>
+                <input
+                  id="prof-pin-code"
+                  type="text"
+                  value={pinCode}
+                  onChange={(e) => setPinCode(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="prof-address" className="block text-xs font-semibold text-slate-300 uppercase">
+                  Full Address Summary
+                </label>
+                <input
+                  id="prof-address"
+                  type="text"
+                  required
+                  value={residentialAddress}
+                  onChange={(e) => setResidentialAddress(e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>

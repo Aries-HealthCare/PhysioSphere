@@ -40,6 +40,11 @@ export interface StudentProfile {
   age: number;
   gender: string;
   residentialAddress: string;
+  addressLine1?: string | null;
+  streetAddress?: string | null;
+  city?: string | null;
+  state?: string | null;
+  pinCode?: string | null;
   residentialCountry: string;
   billingCountry?: string | null;
   phoneCountryCode: string;

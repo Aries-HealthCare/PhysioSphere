@@ -49,7 +49,14 @@ const RESIDENTIAL_COUNTRIES = [
   "Canada",
   "Australia",
   "Ireland",
+  "New Zealand",
   "Singapore",
+  "Saudi Arabia",
+  "Qatar",
+  "Oman",
+  "Kuwait",
+  "Bahrain",
+  "Germany",
   "Other",
 ] as const;
 
@@ -67,8 +74,13 @@ export function StudentRegistrationForm() {
   const [fullName, setFullName] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("female");
-  const [residentialAddress, setResidentialAddress] = useState("");
+  const [addressLine1, setAddressLine1] = useState("");
+  const [streetAddress, setStreetAddress] = useState("");
   const [residentialCountry, setResidentialCountry] = useState("India");
+  const [customResidentialCountry, setCustomResidentialCountry] = useState("");
+  const [stateProvince, setStateProvince] = useState("");
+  const [city, setCity] = useState("");
+  const [pinCode, setPinCode] = useState("");
   const [phoneCountryCode, setPhoneCountryCode] = useState("+91");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
@@ -180,13 +192,63 @@ export function StudentRegistrationForm() {
     setSubmitting(true);
 
     try {
+      const resolvedCountry =
+        residentialCountry === "Other"
+          ? customResidentialCountry.trim()
+          : residentialCountry;
+      const clientAddressErrors: Record<string, string[]> = {};
+      if (addressLine1.trim().length < 2) {
+        clientAddressErrors.addressLine1 = ["Address (flat / house / building) is required."];
+      }
+      if (streetAddress.trim().length < 2) {
+        clientAddressErrors.streetAddress = ["Street address is required."];
+      }
+      if (!resolvedCountry || resolvedCountry.length < 2) {
+        clientAddressErrors.residentialCountry = ["Please specify your country."];
+      }
+      if (stateProvince.trim().length < 2) {
+        clientAddressErrors.state = ["State / Province is required."];
+      }
+      if (city.trim().length < 2) {
+        clientAddressErrors.city = ["City is required."];
+      }
+      const trimmedPin = pinCode.trim();
+      if (!/^[A-Za-z0-9\s-]{3,12}$/.test(trimmedPin)) {
+        clientAddressErrors.pinCode = ["Enter a valid PIN / Postal code."];
+      } else if (
+        resolvedCountry.toLowerCase() === "india" &&
+        !/^\d{6}$/.test(trimmedPin)
+      ) {
+        clientAddressErrors.pinCode = ["Enter a valid 6-digit Indian PIN code."];
+      }
+
+      if (Object.keys(clientAddressErrors).length > 0) {
+        setFieldErrors(clientAddressErrors);
+        setErrorMessage("Please complete all required residential address fields accurately.");
+        setSubmitting(false);
+        return;
+      }
+
+      const composedResidentialAddress = [
+        addressLine1.trim(),
+        streetAddress.trim(),
+        city.trim(),
+        stateProvince.trim(),
+        trimmedPin,
+      ].join(", ");
+
       const regAttr = peekRegistrationUniverseAttribution();
       const payload = {
         fullName: fullName.trim(),
         age: Number(age),
         gender,
-        residentialAddress: residentialAddress.trim(),
-        residentialCountry,
+        residentialAddress: composedResidentialAddress,
+        addressLine1: addressLine1.trim(),
+        streetAddress: streetAddress.trim(),
+        city: city.trim(),
+        state: stateProvince.trim(),
+        pinCode: trimmedPin,
+        residentialCountry: resolvedCountry,
         phoneCountryCode,
         phoneNumber: phoneNumber.trim(),
         email: email.trim().toLowerCase(),
@@ -429,40 +491,134 @@ export function StudentRegistrationForm() {
             </select>
           </div>
 
+          {/* Structured Full Residential Address */}
+          <div className="sm:col-span-2 rounded-2xl border border-white/12 bg-[#061120]/75 p-4 sm:p-5">
+            <p className="text-xs font-semibold tracking-wider text-[#D4AF37] uppercase">
+              Full Residential Address *
+            </p>
+            <p className="mt-1 text-[11px] text-slate-400">
+              Used for verified student records and regional fee currency accuracy (never shares with public marketing).
+            </p>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="reg-address-line1" className="block text-xs font-semibold tracking-wide text-[#E5E7EB] uppercase">
+                  Address *
+                </label>
+                <input
+                  id="reg-address-line1"
+                  type="text"
+                  autoComplete="address-line1"
+                  required
+                  value={addressLine1}
+                  onChange={(e) => setAddressLine1(e.target.value)}
+                  placeholder="Flat / House No., Building / Apartment Name"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="reg-street-address" className="block text-xs font-semibold tracking-wide text-[#E5E7EB] uppercase">
+                  Street Address *
+                </label>
+                <input
+                  id="reg-street-address"
+                  type="text"
+                  autoComplete="address-line2"
+                  required
+                  value={streetAddress}
+                  onChange={(e) => setStreetAddress(e.target.value)}
+                  placeholder="Street Name, Road, Area / Locality"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="reg-res-country" className="block text-xs font-semibold tracking-wide text-[#E5E7EB] uppercase">
+                  Country *
+                </label>
+                <select
+                  id="reg-res-country"
+                  autoComplete="country-name"
+                  value={residentialCountry}
+                  onChange={(e) => setResidentialCountry(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+                >
+                  {RESIDENTIAL_COUNTRIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                {residentialCountry === "Other" && (
+                  <input
+                    id="reg-res-country-other"
+                    type="text"
+                    required
+                    value={customResidentialCountry}
+                    onChange={(e) => setCustomResidentialCountry(e.target.value)}
+                    placeholder="Enter your country name"
+                    className="mt-2 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="reg-state" className="block text-xs font-semibold tracking-wide text-[#E5E7EB] uppercase">
+                  State / Province *
+                </label>
+                <input
+                  id="reg-state"
+                  type="text"
+                  autoComplete="address-level1"
+                  required
+                  value={stateProvince}
+                  onChange={(e) => setStateProvince(e.target.value)}
+                  placeholder="e.g., Maharashtra, Gujarat, Ontario"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="reg-city" className="block text-xs font-semibold tracking-wide text-[#E5E7EB] uppercase">
+                  City *
+                </label>
+                <input
+                  id="reg-city"
+                  type="text"
+                  autoComplete="address-level2"
+                  required
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="e.g., Pune, Mumbai, Toronto"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="reg-pin-code" className="block text-xs font-semibold tracking-wide text-[#E5E7EB] uppercase">
+                  PIN / Postal Code *
+                </label>
+                <input
+                  id="reg-pin-code"
+                  type="text"
+                  autoComplete="postal-code"
+                  inputMode={residentialCountry === "India" ? "numeric" : "text"}
+                  required
+                  value={pinCode}
+                  onChange={(e) => setPinCode(e.target.value)}
+                  placeholder={
+                    residentialCountry === "India"
+                      ? "e.g., 411001"
+                      : "e.g., M5V 2T6 / SW1A 1AA"
+                  }
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
           <div className="sm:col-span-2">
-            <label htmlFor="reg-address" className="block text-xs font-semibold tracking-wide text-[#E5E7EB] uppercase">
-              Residential Address *
-            </label>
-            <input
-              id="reg-address"
-              type="text"
-              required
-              value={residentialAddress}
-              onChange={(e) => setResidentialAddress(e.target.value)}
-              placeholder="Street, City, State / Province, Postal Code"
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="reg-res-country" className="block text-xs font-semibold tracking-wide text-[#E5E7EB] uppercase">
-              Residential Country *
-            </label>
-            <select
-              id="reg-res-country"
-              value={residentialCountry}
-              onChange={(e) => setResidentialCountry(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071426] px-4 py-3 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
-            >
-              {RESIDENTIAL_COUNTRIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
             <label htmlFor="reg-mobile" className="block text-xs font-semibold tracking-wide text-[#E5E7EB] uppercase">
               Mobile Number *
             </label>
