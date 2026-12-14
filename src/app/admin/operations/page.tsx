@@ -131,7 +131,7 @@ function OperationsContent() {
     await loadAll();
   };
 
-  const handleSendNotification = async (e: React.FormEvent) => {
+  const handleSendNotification = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!notifRecipient.trim() || !notifTitle.trim() || !notifBody.trim()) return;
     await apiClient.post("/notifications/send", {
@@ -146,7 +146,7 @@ function OperationsContent() {
     setStatusMsg("Transactional notification dispatched.");
   };
 
-  const handleSendTestEmail = async (e: React.FormEvent) => {
+  const handleSendTestEmail = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setTestEmailSending(true);
     setTestEmailResult(null);
@@ -420,9 +420,9 @@ function OperationsContent() {
               <p className="text-slate-400">Loading backend email configuration status...</p>
             )}
 
-            {emailStatus?.warnings.map((w, idx) => (
+            {emailStatus?.warnings.map((w) => (
               <div
-                key={idx}
+                key={w}
                 className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-amber-200"
               >
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -439,7 +439,7 @@ function OperationsContent() {
                 placeholder="Recipient email (leave blank to send to your admin email)"
                 value={testEmailTo}
                 onChange={(e) => setTestEmailTo(e.target.value)}
-                className="flex-1 min-w-[240px] rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2 text-white"
+                className="flex-1 min-w-60 rounded-xl border border-white/15 bg-[#050E1D] px-3 py-2 text-white"
               />
               <button
                 type="submit"

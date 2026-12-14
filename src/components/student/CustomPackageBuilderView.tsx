@@ -667,23 +667,23 @@ export function CustomPackageBuilderView({
                                 </button>
 
                                 {isSelected && (svc.maxQuantity || 1) > 1 && (
-                                  <div className="flex items-center gap-2 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] px-2.5 py-1 text-[var(--ps-text-primary)]">
+                                  <div className="flex items-center gap-2 rounded-xl border border-(--ps-border) bg-(--ps-surface-muted) px-2.5 py-1 text-(--ps-text-primary)">
                                     <button
                                       type="button"
                                       aria-label={`Decrease quantity for ${svc.code}`}
                                       onClick={() => adjustQuantity(svc, -1)}
                                       disabled={qty <= (svc.minQuantity || 1)}
-                                      className="p-0.5 text-[var(--ps-text-secondary)] disabled:opacity-40"
+                                      className="p-0.5 text-(--ps-text-secondary) disabled:opacity-40"
                                     >
                                       <Minus className="h-3.5 w-3.5" />
                                     </button>
-                                    <span className="font-mono text-xs font-bold text-[var(--ps-text-primary)]">{qty}</span>
+                                    <span className="font-mono text-xs font-bold text-(--ps-text-primary)">{qty}</span>
                                     <button
                                       type="button"
                                       aria-label={`Increase quantity for ${svc.code}`}
                                       onClick={() => adjustQuantity(svc, 1)}
                                       disabled={qty >= (svc.maxQuantity || 10)}
-                                      className="p-0.5 text-[var(--ps-text-secondary)] disabled:opacity-40"
+                                      className="p-0.5 text-(--ps-text-secondary) disabled:opacity-40"
                                     >
                                       <Plus className="h-3.5 w-3.5" />
                                     </button>
@@ -764,8 +764,8 @@ export function CustomPackageBuilderView({
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
                           calculation.nextMilestone.unlocked
-                            ? "bg-gradient-to-r from-emerald-400 to-teal-300"
-                            : "bg-gradient-to-r from-[#D4AF37] to-[#38BDF8]"
+                            ? "bg-linear-to-r from-emerald-400 to-teal-300"
+                            : "bg-linear-to-r from-[#D4AF37] to-[#38BDF8]"
                         }`}
                         style={{
                           width: `${Math.min(100, Math.max(4, calculation.nextMilestone.progressPercent))}%`,

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
@@ -372,7 +373,7 @@ export function StudentPortalLayout({
     .join("")
     .toUpperCase();
 
-  const handleQuickJump = (e: React.FormEvent) => {
+  const handleQuickJump = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const q = searchQuery.trim().toLowerCase();
     if (!q) return;
@@ -409,7 +410,7 @@ export function StudentPortalLayout({
                 onClick={onNavigate}
                 className={`group flex flex-1 items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium transition-all ${
                   isDirectActive
-                    ? "border border-[#D4AF37]/70 bg-gradient-to-r from-[#C7AA68] to-[#B89A58] font-semibold text-[#0F172A] shadow-sm"
+                    ? "border border-[#D4AF37]/70 bg-linear-to-r from-[#C7AA68] to-[#B89A58] font-semibold text-[#0F172A] shadow-sm"
                     : childActive
                     ? "border border-white/20 bg-white/10 text-white"
                     : "border border-transparent text-slate-300 hover:bg-white/5 hover:text-white"
@@ -504,7 +505,7 @@ export function StudentPortalLayout({
       {!isCountryPending && (
         <aside
           className={`ps-dark-surface ps-preserve-white sticky top-0 hidden h-screen shrink-0 flex-col border-r transition-all duration-200 lg:flex ${
-            collapsed ? "w-[76px]" : "w-[276px]"
+            collapsed ? "w-19" : "w-69"
           }`}
           style={{
             backgroundColor: "var(--ps-sidebar-bg)",
@@ -543,9 +544,12 @@ export function StudentPortalLayout({
           <div className="border-b border-white/10 px-4 py-3.5">
             <div className="flex items-center gap-3">
               {studentProfile?.avatarDataUrl ? (
-                <img
+                <Image
                   src={studentProfile.avatarDataUrl}
                   alt={studentProfile.fullName}
+                  width={40}
+                  height={40}
+                  unoptimized
                   className="h-10 w-10 rounded-full border border-[#D4AF37]/60 object-cover"
                 />
               ) : (
@@ -594,7 +598,7 @@ export function StudentPortalLayout({
                 </div>
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#D4AF37]"
+                    className="h-full rounded-full bg-linear-to-r from-[#38BDF8] to-[#D4AF37]"
                     style={{ width: `${completionPercent}%` }}
                   />
                 </div>
@@ -712,7 +716,7 @@ export function StudentPortalLayout({
                     className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                       active
                         ? "ps-btn-primary"
-                        : "text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)] hover:text-[var(--ps-text-primary)]"
+                        : "text-(--ps-text-secondary) hover:bg-(--ps-surface-muted) hover:text-(--ps-text-primary)"
                     }`}
                   >
                     {navItem.label}
@@ -773,7 +777,7 @@ export function StudentPortalLayout({
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">
                   {unreadCount}
                 </span>
               )}
@@ -795,7 +799,7 @@ export function StudentPortalLayout({
                 {initials}
               </span>
               <span
-                className="hidden max-w-[110px] truncate font-semibold sm:inline"
+                className="hidden max-w-27.5 truncate font-semibold sm:inline"
                 style={{ color: "var(--ps-text-primary)" }}
               >
                 {studentProfile?.fullName?.split(" ")[0] || "Account"}
@@ -863,7 +867,7 @@ export function StudentPortalLayout({
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-360 flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>

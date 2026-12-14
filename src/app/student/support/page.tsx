@@ -48,7 +48,7 @@ function SupportContent() {
     void loadTickets();
   }, [loadTickets]);
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!subject.trim() || !message.trim()) return;
     setFeedback(null);
@@ -81,25 +81,25 @@ function SupportContent() {
     <div className="space-y-6">
       <div className="ps-card rounded-2xl p-6 space-y-4">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-[var(--ps-accent)] uppercase">
+          <p className="text-xs font-semibold tracking-wider text-(--ps-accent) uppercase">
             Help &amp; Support Desk
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-[var(--ps-text-primary)]">
+          <h1 className="mt-1 font-serif text-2xl font-semibold text-(--ps-text-primary)">
             Student Support Tickets
           </h1>
-          <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+          <p className="mt-1 text-xs text-(--ps-text-secondary)">
             Raise pathway, documentation, payment, or examination enquiries and track administrator replies.
           </p>
         </div>
 
         {feedback && (
-          <div className="flex items-center gap-2 rounded-xl border border-[var(--ps-badge-emerald-border)] bg-[var(--ps-badge-emerald-bg)] p-3 text-xs text-[var(--ps-badge-emerald-text)]">
+          <div className="flex items-center gap-2 rounded-xl border border-(--ps-badge-emerald-border) bg-(--ps-badge-emerald-bg) p-3 text-xs text-(--ps-badge-emerald-text)">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{feedback}</span>
           </div>
         )}
         {error && (
-          <div className="rounded-xl border border-[var(--ps-badge-rose-border)] bg-[var(--ps-badge-rose-bg)] p-3 text-xs text-[var(--ps-badge-rose-text)]">
+          <div className="rounded-xl border border-(--ps-badge-rose-border) bg-(--ps-badge-rose-bg) p-3 text-xs text-(--ps-badge-rose-text)">
             {error}
           </div>
         )}
@@ -153,7 +153,7 @@ function SupportContent() {
 
       <div className="space-y-4">
         {tickets.length === 0 ? (
-          <div className="ps-card rounded-2xl p-8 text-center text-xs text-[var(--ps-text-secondary)]">
+          <div className="ps-card rounded-2xl p-8 text-center text-xs text-(--ps-text-secondary)">
             No support tickets submitted yet.
           </div>
         ) : (
@@ -161,20 +161,20 @@ function SupportContent() {
             <div key={t._id} className="ps-card rounded-2xl p-6 text-xs space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <HelpCircle className="h-4 w-4 text-[var(--ps-blue)]" />
-                  <span className="font-mono font-bold text-[var(--ps-accent)]">
+                  <HelpCircle className="h-4 w-4 text-(--ps-blue)" />
+                  <span className="font-mono font-bold text-(--ps-accent)">
                     {t.ticketNumber}
                   </span>
-                  <strong className="text-sm text-[var(--ps-text-primary)]">{t.subject}</strong>
+                  <strong className="text-sm text-(--ps-text-primary)">{t.subject}</strong>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {t.slaResponseDueAt && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-badge-slate-bg)] px-2.5 py-0.5 text-[10px] text-[var(--ps-badge-slate-text)]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-(--ps-badge-slate-bg) px-2.5 py-0.5 text-[10px] text-(--ps-badge-slate-text)">
                       <Clock className="h-3 w-3" /> Response Due:{" "}
                       {new Date(t.slaResponseDueAt).toLocaleString()}
                     </span>
                   )}
-                  <span className="rounded-full bg-[var(--ps-badge-blue-bg)] px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[var(--ps-badge-blue-text)]">
+                  <span className="rounded-full bg-(--ps-badge-blue-bg) px-2.5 py-0.5 text-[11px] font-semibold uppercase text-(--ps-badge-blue-text)">
                     {t.status.replace(/_/g, " ")}
                   </span>
                 </div>
@@ -185,19 +185,19 @@ function SupportContent() {
                     key={m._id}
                     className={`rounded-xl border p-3 ${
                       m.senderAccountType === "admin"
-                        ? "border-[var(--ps-badge-blue-border)] bg-[var(--ps-badge-blue-bg)]"
+                        ? "border-(--ps-badge-blue-border) bg-(--ps-badge-blue-bg)"
                         : "ps-card-muted"
                     }`}
                   >
-                    <p className="font-semibold text-[var(--ps-text-primary)]">
+                    <p className="font-semibold text-(--ps-text-primary)">
                       {m.senderName}
                       {m.senderAccountType === "admin" && (
-                        <span className="ml-2 text-[10px] font-semibold uppercase text-[var(--ps-blue)]">
+                        <span className="ml-2 text-[10px] font-semibold uppercase text-(--ps-blue)">
                           PhysioSphere Team
                         </span>
                       )}
                     </p>
-                    <p className="mt-1 text-[var(--ps-text-secondary)]">{m.body}</p>
+                    <p className="mt-1 text-(--ps-text-secondary)">{m.body}</p>
                   </div>
                 ))}
               </div>

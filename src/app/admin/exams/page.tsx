@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
@@ -234,7 +234,7 @@ function statusPillClasses(status: string): string {
     case "retired":
       return "border-rose-500/30 bg-rose-500/15 text-rose-600";
     default:
-      return "border-[var(--ps-border)] bg-[var(--ps-surface-muted)] text-[var(--ps-text-secondary)]";
+      return "border-(--ps-border) bg-(--ps-surface-muted) text-(--ps-text-secondary)";
   }
 }
 
@@ -381,35 +381,52 @@ function AdminExamsContent() {
     if (t) setTab(normalizeExamTab(t));
   }, [searchParams]);
 
-  const loadQuestionsPage = async (opts?: {
-    page?: number;
-    search?: string;
-    examCategory?: string;
-    approvalStatus?: string;
-  }) => {
-    const page = opts?.page ?? qPage;
-    const search = (opts?.search ?? qSearch).trim();
-    const examCategory = opts?.examCategory ?? qFilterExam;
-    const approvalStatus = opts?.approvalStatus ?? qFilterStatus;
-
-    const params = new URLSearchParams();
-    if (examCategory !== "ALL") params.set("examCategory", examCategory);
-    if (approvalStatus !== "ALL") params.set("approvalStatus", approvalStatus);
-    if (search) params.set("search", search);
-    if (page > 1) params.set("page", String(page));
-    const qs = params.toString();
-    const qPath = qs ? `/question-bank?${qs}` : "/question-bank";
-
-    const qRes = await apiClient
-      .get<QuestionBankListResponse>(qPath)
-      .catch((): QuestionBankListResponse => ({ questions: [] }));
-    setQuestions(qRes.questions || []);
-    setQTotal(typeof qRes.total === "number" ? qRes.total : null);
-    setQApprovedTotal(typeof qRes.approvedTotal === "number" ? qRes.approvedTotal : null);
-    setQTotalPages(typeof qRes.totalPages === "number" ? qRes.totalPages : 1);
+  const qFiltersRef = useRef({
+    page: qPage,
+    search: qSearch,
+    examCategory: qFilterExam,
+    approvalStatus: qFilterStatus,
+  });
+  qFiltersRef.current = {
+    page: qPage,
+    search: qSearch,
+    examCategory: qFilterExam,
+    approvalStatus: qFilterStatus,
   };
 
-  const loadData = async () => {
+  const loadQuestionsPage = useCallback(
+    async (opts?: {
+      page?: number;
+      search?: string;
+      examCategory?: string;
+      approvalStatus?: string;
+    }) => {
+      const currentFilters = qFiltersRef.current;
+      const page = opts?.page ?? currentFilters.page;
+      const search = (opts?.search ?? currentFilters.search).trim();
+      const examCategory = opts?.examCategory ?? currentFilters.examCategory;
+      const approvalStatus = opts?.approvalStatus ?? currentFilters.approvalStatus;
+
+      const params = new URLSearchParams();
+      if (examCategory !== "ALL") params.set("examCategory", examCategory);
+      if (approvalStatus !== "ALL") params.set("approvalStatus", approvalStatus);
+      if (search) params.set("search", search);
+      if (page > 1) params.set("page", String(page));
+      const qs = params.toString();
+      const qPath = qs ? `/question-bank?${qs}` : "/question-bank";
+
+      const qRes = await apiClient
+        .get<QuestionBankListResponse>(qPath)
+        .catch((): QuestionBankListResponse => ({ questions: [] }));
+      setQuestions(qRes.questions || []);
+      setQTotal(typeof qRes.total === "number" ? qRes.total : null);
+      setQApprovedTotal(typeof qRes.approvedTotal === "number" ? qRes.approvedTotal : null);
+      setQTotalPages(typeof qRes.totalPages === "number" ? qRes.totalPages : 1);
+    },
+    []
+  );
+
+  const loadData = useCallback(async () => {
     const [, cRes, eRes, pRes, bRes] = await Promise.all([
       loadQuestionsPage(),
       apiClient.get<{ clinicalCases: ClinicalCaseItem[] }>("/clinical-cases").catch(() => ({ clinicalCases: [] })),
@@ -421,13 +438,13 @@ function AdminExamsContent() {
     setExams(eRes.examinations);
     setPackages(pRes.packages);
     setImportBatches(bRes.batches);
-  };
+  }, [loadQuestionsPage]);
 
   const qFilterMounted = useRef(false);
 
   useEffect(() => {
     void loadData();
-  }, []);
+  }, [loadData]);
 
   useEffect(() => {
     if (!qFilterMounted.current) {
@@ -443,7 +460,7 @@ function AdminExamsContent() {
       });
     }, 150);
     return () => clearTimeout(timer);
-  }, [qPage, qFilterExam, qFilterStatus, qSearch]);
+  }, [qPage, qFilterExam, qFilterStatus, qSearch, loadQuestionsPage]);
 
   useEffect(() => {
     if (!showExamWizard || wizardStep !== 2) return;
@@ -467,11 +484,14 @@ function AdminExamsContent() {
     };
   }, [showExamWizard, wizardStep, examForm.examCategory, wizardQSearch]);
 
+  const editingExamId = editingExam?._id ?? null;
+  const editingExamCategory = editingExam?.examCategory ?? null;
+
   useEffect(() => {
-    if (!editingExam) return;
+    if (!editingExamId || !editingExamCategory) return;
     let active = true;
     const params = new URLSearchParams({
-      examCategory: editingExam.examCategory,
+      examCategory: editingExamCategory,
       approvalStatus: "approved",
       limit: "100",
     });
@@ -487,7 +507,7 @@ function AdminExamsContent() {
     return () => {
       active = false;
     };
-  }, [editingExam?.examCategory, editingExam?._id, editExamBankSearch]);
+  }, [editingExamId, editingExamCategory, editExamBankSearch]);
 
   const clearAlerts = () => {
     setFeedback(null);
@@ -579,7 +599,7 @@ function AdminExamsContent() {
     }
   };
 
-  const handleCreateQuestion = async (e: React.FormEvent) => {
+  const handleCreateQuestion = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setActionBusy("create-q");
     clearAlerts();
@@ -639,7 +659,7 @@ function AdminExamsContent() {
     }
   };
 
-  const handleCreateCase = async (e: React.FormEvent) => {
+  const handleCreateCase = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setActionBusy("create-case");
     clearAlerts();
@@ -713,7 +733,7 @@ function AdminExamsContent() {
     });
   };
 
-  const handleSaveEditQuestion = async (e: React.FormEvent) => {
+  const handleSaveEditQuestion = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingQuestion) return;
     setActionBusy("save-q-edit");
@@ -807,7 +827,7 @@ function AdminExamsContent() {
     }
   };
 
-  const handleSaveEditExam = async (e: React.FormEvent) => {
+  const handleSaveEditExam = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingExam) return;
     if (editingExam.priceInr <= 0 || editingExam.priceUsd <= 0) {
@@ -1124,10 +1144,10 @@ function AdminExamsContent() {
       {/* KPI Summary Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="ps-card rounded-2xl p-4">
-          <p className="text-[11px] font-semibold text-[var(--ps-text-secondary)] uppercase">
+          <p className="text-[11px] font-semibold text-(--ps-text-secondary) uppercase">
             Questions in Bank
           </p>
-          <p className="mt-1 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
+          <p className="mt-1 font-serif text-2xl font-bold text-(--ps-text-primary)">
             {displayQuestionTotal}
           </p>
           <p className="mt-1 text-[11px] text-emerald-600 font-medium">
@@ -1135,35 +1155,35 @@ function AdminExamsContent() {
           </p>
         </div>
         <div className="ps-card rounded-2xl p-4">
-          <p className="text-[11px] font-semibold text-[var(--ps-text-secondary)] uppercase">
+          <p className="text-[11px] font-semibold text-(--ps-text-secondary) uppercase">
             Clinical Case Vignettes
           </p>
-          <p className="mt-1 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
+          <p className="mt-1 font-serif text-2xl font-bold text-(--ps-text-primary)">
             {cases.length}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--ps-accent)] font-medium">
+          <p className="mt-1 text-[11px] text-(--ps-accent) font-medium">
             {cases.filter((c) => c.approvalStatus === "approved").length} approved cases
           </p>
         </div>
         <div className="ps-card rounded-2xl p-4">
-          <p className="text-[11px] font-semibold text-[var(--ps-text-secondary)] uppercase">
+          <p className="text-[11px] font-semibold text-(--ps-text-secondary) uppercase">
             Paid Mock Tests
           </p>
-          <p className="mt-1 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
+          <p className="mt-1 font-serif text-2xl font-bold text-(--ps-text-primary)">
             {exams.length}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--ps-blue)] font-medium">
+          <p className="mt-1 text-[11px] text-(--ps-blue) font-medium">
             {exams.filter((e) => e.status === "published").length} published · Zero free mocks
           </p>
         </div>
         <div className="ps-card rounded-2xl p-4">
-          <p className="text-[11px] font-semibold text-[var(--ps-text-secondary)] uppercase">
+          <p className="text-[11px] font-semibold text-(--ps-text-secondary) uppercase">
             XML Import Batches
           </p>
-          <p className="mt-1 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
+          <p className="mt-1 font-serif text-2xl font-bold text-(--ps-text-primary)">
             {importBatches.length}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--ps-text-secondary)]">
+          <p className="mt-1 text-[11px] text-(--ps-text-secondary)">
             SHA-256 verified · XXE hardened
           </p>
         </div>
@@ -1213,11 +1233,11 @@ function AdminExamsContent() {
         <div className="ps-card rounded-2xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <ClipboardList className="h-5 w-5 text-[var(--ps-blue)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <ClipboardList className="h-5 w-5 text-(--ps-blue)" />
                 <span>Enterprise Question Bank ({filteredQuestions.length})</span>
               </h2>
-              <p className="mt-0.5 text-xs text-[var(--ps-text-secondary)]">
+              <p className="mt-0.5 text-xs text-(--ps-text-secondary)">
                 Authoring enters strictly as Draft. Clinical review approval is required before exam publication.
               </p>
             </div>
@@ -1233,7 +1253,7 @@ function AdminExamsContent() {
 
           {showCreateQuestion && (
             <form onSubmit={handleCreateQuestion} className="ps-card-muted rounded-xl p-4 space-y-3 text-xs">
-              <p className="font-semibold text-[var(--ps-text-primary)]">
+              <p className="font-semibold text-(--ps-text-primary)">
                 New Clinical MCQ (Enters as Draft)
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1339,7 +1359,7 @@ function AdminExamsContent() {
           {/* Filter Strip */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-(--ps-text-muted)" />
               <input
                 value={qSearch}
                 onChange={(e) => {
@@ -1383,19 +1403,19 @@ function AdminExamsContent() {
             {filteredQuestions.map((q) => (
               <div key={q._id} className="ps-card-muted rounded-xl p-3.5 text-xs space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong className="font-mono text-[var(--ps-accent)]">{q.questionCode}</strong>
+                  <strong className="font-mono text-(--ps-accent)">{q.questionCode}</strong>
                   <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${statusPillClasses(q.approvalStatus)}`}>
                     {q.approvalStatus}
                   </span>
                 </div>
                 {q.questionText && (
-                  <p className="line-clamp-2 text-[var(--ps-text-primary)]">{q.questionText}</p>
+                  <p className="line-clamp-2 text-(--ps-text-primary)">{q.questionText}</p>
                 )}
-                <p className="text-[var(--ps-text-secondary)]">
+                <p className="text-(--ps-text-secondary)">
                   {q.subject} · {q.topic} ({q.difficulty}) · Exams: {q.examCategories.join(", ")}
                 </p>
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--ps-border)]">
-                  <span className="text-[11px] text-[var(--ps-text-muted)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-(--ps-border)">
+                  <span className="text-[11px] text-(--ps-text-muted)">
                     Type: {q.questionType || "standalone"} · Media: {q.mediaUrls?.length || 0}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -1444,8 +1464,8 @@ function AdminExamsContent() {
           </div>
 
           {qTotalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ps-border)] pt-3 text-xs">
-              <span className="text-[var(--ps-text-secondary)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--ps-border) pt-3 text-xs">
+              <span className="text-(--ps-text-secondary)">
                 Showing page {qPage} of {qTotalPages} ({displayQuestionTotal} matching questions)
               </span>
               <div className="flex items-center gap-2">
@@ -1476,11 +1496,11 @@ function AdminExamsContent() {
         <div className="ps-card rounded-2xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <FileSpreadsheet className="h-5 w-5 text-[var(--ps-accent)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <FileSpreadsheet className="h-5 w-5 text-(--ps-accent)" />
                 <span>Clinical Case Vignette Bank ({cases.length})</span>
               </h2>
-              <p className="mt-0.5 text-xs text-[var(--ps-text-secondary)]">
+              <p className="mt-0.5 text-xs text-(--ps-text-secondary)">
                 Shared multi-question patient vignettes (APC Written cases & custom case scenarios).
               </p>
             </div>
@@ -1563,7 +1583,7 @@ function AdminExamsContent() {
 
           <div className="space-y-2.5">
             {cases.length === 0 ? (
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 No clinical cases saved yet. Run the 22-XML import (APC Written extracts shared patient cases automatically) or create a new case above.
               </p>
             ) : (
@@ -1574,12 +1594,12 @@ function AdminExamsContent() {
                 >
                   <div className="space-y-1 max-w-3xl">
                     <div>
-                      <span className="font-mono font-semibold text-[var(--ps-accent)]">{c.caseCode}</span>
-                      <strong className="ml-2 text-[var(--ps-text-primary)]">{c.title}</strong>
-                      <span className="ml-2 text-[var(--ps-text-secondary)]">({c.examCategory})</span>
+                      <span className="font-mono font-semibold text-(--ps-accent)">{c.caseCode}</span>
+                      <strong className="ml-2 text-(--ps-text-primary)">{c.title}</strong>
+                      <span className="ml-2 text-(--ps-text-secondary)">({c.examCategory})</span>
                     </div>
                     {c.clinicalVignette && (
-                      <p className="line-clamp-2 text-[11px] text-[var(--ps-text-secondary)]">
+                      <p className="line-clamp-2 text-[11px] text-(--ps-text-secondary)">
                         {c.clinicalVignette}
                       </p>
                     )}
@@ -1611,11 +1631,11 @@ function AdminExamsContent() {
         <div className="ps-card rounded-2xl p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <Award className="h-5 w-5 text-[var(--ps-blue)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <Award className="h-5 w-5 text-(--ps-blue)" />
                 <span>Paid Mock Examinations &amp; Builder ({exams.length})</span>
               </h2>
-              <p className="mt-0.5 text-xs text-[var(--ps-text-secondary)]">
+              <p className="mt-0.5 text-xs text-(--ps-text-secondary)">
                 Paid-only policy enforced: positive INR/USD price, country tag, validity days, and 100% approved questions required.
               </p>
             </div>
@@ -1649,10 +1669,10 @@ function AdminExamsContent() {
           {exams.length < 22 && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs">
               <div className="space-y-0.5">
-                <p className="font-semibold text-[var(--ps-text-primary)]">
+                <p className="font-semibold text-(--ps-text-primary)">
                   Missing some of your 22 XML mock examinations?
                 </p>
-                <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                <p className="text-[11px] text-(--ps-text-secondary)">
                   Select all 22 `.xml` files at once via <strong>Upload XML Mock Test(s)</strong> above, or run the server bundled importer if available.
                 </p>
               </div>
@@ -1670,7 +1690,7 @@ function AdminExamsContent() {
           {/* Filter Bar for Mock Tests */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-(--ps-text-muted)" />
               <input
                 value={examSearch}
                 onChange={(e) => setExamSearch(e.target.value)}
@@ -1702,8 +1722,8 @@ function AdminExamsContent() {
 
           {showExamWizard && (
             <div className="ps-card-muted rounded-xl p-5 space-y-4 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ps-border)] pb-3">
-                <strong className="text-[var(--ps-text-primary)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--ps-border) pb-3">
+                <strong className="text-(--ps-text-primary)">
                   Examination Authoring Wizard — Step {wizardStep} of 3
                 </strong>
                 <div className="flex gap-1.5">
@@ -1725,7 +1745,7 @@ function AdminExamsContent() {
               {wizardStep === 1 && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="space-y-1">
-                    <span className="font-semibold text-[var(--ps-text-secondary)]">Exam Code</span>
+                    <span className="font-semibold text-(--ps-text-secondary)">Exam Code</span>
                     <input
                       value={examForm.examCode}
                       onChange={(e) => setExamForm((p) => ({ ...p, examCode: e.target.value }))}
@@ -1734,7 +1754,7 @@ function AdminExamsContent() {
                     />
                   </label>
                   <label className="space-y-1 sm:col-span-2">
-                    <span className="font-semibold text-[var(--ps-text-secondary)]">Title</span>
+                    <span className="font-semibold text-(--ps-text-secondary)">Title</span>
                     <input
                       value={examForm.title}
                       onChange={(e) => setExamForm((p) => ({ ...p, title: e.target.value }))}
@@ -1743,7 +1763,7 @@ function AdminExamsContent() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="font-semibold text-[var(--ps-text-secondary)]">Country / Blueprint</span>
+                    <span className="font-semibold text-(--ps-text-secondary)">Country / Blueprint</span>
                     <select
                       value={examForm.examCategory}
                       onChange={(e) => {
@@ -1762,7 +1782,7 @@ function AdminExamsContent() {
                     </select>
                   </label>
                   <label className="space-y-1">
-                    <span className="font-semibold text-[var(--ps-text-secondary)]">Authentic Layout Profile</span>
+                    <span className="font-semibold text-(--ps-text-secondary)">Authentic Layout Profile</span>
                     <select
                       value={examForm.layoutProfile}
                       onChange={(e) => setExamForm((p) => ({ ...p, layoutProfile: e.target.value }))}
@@ -1774,7 +1794,7 @@ function AdminExamsContent() {
                     </select>
                   </label>
                   <label className="space-y-1">
-                    <span className="font-semibold text-[var(--ps-text-secondary)]">Difficulty Tier</span>
+                    <span className="font-semibold text-(--ps-text-secondary)">Difficulty Tier</span>
                     <select
                       value={examForm.difficultyTier}
                       onChange={(e) =>
@@ -1829,7 +1849,7 @@ function AdminExamsContent() {
                     />
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[var(--ps-text-secondary)]">
+                    <span className="font-semibold text-(--ps-text-secondary)">
                       Select Approved Questions ({examForm.selectedQuestionIds.length} selected of {approvedQuestionsForWizard.length} matching {examForm.examCategory})
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -1879,7 +1899,7 @@ function AdminExamsContent() {
                     </div>
                   </div>
                   <div className="relative">
-                    <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+                    <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-(--ps-text-muted)" />
                     <input
                       value={wizardQSearch}
                       onChange={(e) => setWizardQSearch(e.target.value)}
@@ -1887,7 +1907,7 @@ function AdminExamsContent() {
                       className="ps-input w-full py-2 pr-3 pl-8"
                     />
                   </div>
-                  <div className="max-h-56 overflow-y-auto space-y-1.5 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2.5">
+                  <div className="max-h-56 overflow-y-auto space-y-1.5 rounded-xl border border-(--ps-border) bg-(--ps-surface) p-2.5">
                     {approvedQuestionsForWizard.map((q) => {
                       const checked = examForm.selectedQuestionIds.includes(q._id);
                       return (
@@ -1904,13 +1924,13 @@ function AdminExamsContent() {
                               }))
                             }
                           />
-                          <span className="font-mono text-[11px] text-[var(--ps-accent)] shrink-0">{q.questionCode}</span>
-                          <span className="truncate text-[var(--ps-text-primary)]">{q.subject} · {q.topic}</span>
+                          <span className="font-mono text-[11px] text-(--ps-accent) shrink-0">{q.questionCode}</span>
+                          <span className="truncate text-(--ps-text-primary)">{q.subject} · {q.topic}</span>
                         </label>
                       );
                     })}
                     {approvedQuestionsForWizard.length === 0 && (
-                      <p className="text-[var(--ps-text-secondary)]">
+                      <p className="text-(--ps-text-secondary)">
                         No approved questions found for {examForm.examCategory}. Approve draft questions in the Question Bank tab first.
                       </p>
                     )}
@@ -1930,7 +1950,7 @@ function AdminExamsContent() {
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                     <label className="space-y-1">
-                      <span className="font-semibold text-[var(--ps-text-secondary)]">INR Price (&gt; 0)</span>
+                      <span className="font-semibold text-(--ps-text-secondary)">INR Price (&gt; 0)</span>
                       <input
                         type="number"
                         min={1}
@@ -1940,7 +1960,7 @@ function AdminExamsContent() {
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="font-semibold text-[var(--ps-text-secondary)]">USD Price (&gt; 0)</span>
+                      <span className="font-semibold text-(--ps-text-secondary)">USD Price (&gt; 0)</span>
                       <input
                         type="number"
                         min={1}
@@ -1950,7 +1970,7 @@ function AdminExamsContent() {
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="font-semibold text-[var(--ps-text-secondary)]">Validity (Days)</span>
+                      <span className="font-semibold text-(--ps-text-secondary)">Validity (Days)</span>
                       <input
                         type="number"
                         min={1}
@@ -1960,7 +1980,7 @@ function AdminExamsContent() {
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="font-semibold text-[var(--ps-text-secondary)]">Pass Benchmark %</span>
+                      <span className="font-semibold text-(--ps-text-secondary)">Pass Benchmark %</span>
                       <input
                         type="number"
                         min={1}
@@ -1973,7 +1993,7 @@ function AdminExamsContent() {
                       />
                     </label>
                   </div>
-                  <label className="flex items-center gap-2 text-[var(--ps-text-primary)] cursor-pointer">
+                  <label className="flex items-center gap-2 text-(--ps-text-primary) cursor-pointer">
                     <input
                       type="checkbox"
                       checked={wizardCreateAndPublish}
@@ -2007,10 +2027,10 @@ function AdminExamsContent() {
             {filteredExams.map((ex) => (
               <div key={ex._id} className="ps-card-muted rounded-xl p-4 text-xs space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <strong className="font-mono text-[var(--ps-accent)]">{ex.examCode}</strong>
+                  <strong className="font-mono text-(--ps-accent)">{ex.examCode}</strong>
                   <div className="flex items-center gap-2">
                     {ex.countryCode && (
-                      <span className="rounded-md bg-[var(--ps-blue-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--ps-blue)]">
+                      <span className="rounded-md bg-(--ps-blue-soft) px-2 py-0.5 text-[10px] font-bold text-(--ps-blue)">
                         {ex.countryCode}
                       </span>
                     )}
@@ -2019,16 +2039,16 @@ function AdminExamsContent() {
                     </span>
                   </div>
                 </div>
-                <p className="font-semibold text-[var(--ps-text-primary)]">{ex.title}</p>
-                <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                <p className="font-semibold text-(--ps-text-primary)">{ex.title}</p>
+                <p className="text-[11px] text-(--ps-text-secondary)">
                   Category: {ex.examCategory} · Layout: {ex.layoutProfile} ·{" "}
                   {ex.totalQuestions ?? 0} questions ·{" "}
                   {Math.max(1, Math.round((ex.totalDurationSeconds ?? 3600) / 60))}m ·{" "}
                   {ex.validityDays ?? 90}d validity
                 </p>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ps-border)] pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--ps-border) pt-2">
                   {ex.prices && ex.prices.length > 0 ? (
-                    <span className="text-[11px] font-bold text-[var(--ps-accent)]">
+                    <span className="text-[11px] font-bold text-(--ps-accent)">
                       {ex.prices
                         .map((p) => `${p.currency} ${(p.amountMinorUnits / 100).toLocaleString()}`)
                         .join(" / ")}
@@ -2082,7 +2102,7 @@ function AdminExamsContent() {
               </div>
             ))}
             {filteredExams.length === 0 && (
-              <div className="md:col-span-2 rounded-xl border border-dashed border-[var(--ps-border)] p-6 text-center text-xs text-[var(--ps-text-secondary)]">
+              <div className="md:col-span-2 rounded-xl border border-dashed border-(--ps-border) p-6 text-center text-xs text-(--ps-text-secondary)">
                 No mock tests match the current filters. Upload your `.xml` files using <strong>Upload XML Mock Test(s)</strong> or create one with <strong>New Paid Mock Test</strong>.
               </div>
             )}
@@ -2095,11 +2115,11 @@ function AdminExamsContent() {
         <div className="ps-card rounded-2xl p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <Database className="h-5 w-5 text-[var(--ps-blue)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <Database className="h-5 w-5 text-(--ps-blue)" />
                 <span>22-File Moodle XML Import Centre &amp; Reconciliation ({importBatches.length})</span>
               </h2>
-              <p className="mt-0.5 text-xs text-[var(--ps-text-secondary)]">
+              <p className="mt-0.5 text-xs text-(--ps-text-secondary)">
                 XXE-protected importer reconciling all 22 XML attachments with SHA-256 checksums, cross-file deduplication, APC case linking, image extraction, paid INR/USD pricing, and batch rollback.
               </p>
             </div>
@@ -2147,10 +2167,10 @@ function AdminExamsContent() {
             <div className="ps-card-muted rounded-2xl p-4 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <strong className="font-mono text-[var(--ps-accent)]">
+                  <strong className="font-mono text-(--ps-accent)">
                     {activeReconcileBatch.batchCode}
                   </strong>
-                  <span className="rounded-md bg-[var(--ps-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ps-text-secondary)] border border-[var(--ps-border)]">
+                  <span className="rounded-md bg-(--ps-surface) px-2 py-0.5 text-[10px] font-semibold text-(--ps-text-secondary) border border-(--ps-border)">
                     {activeReconcileBatch.importType}
                   </span>
                   <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${statusPillClasses(activeReconcileBatch.status)}`}>
@@ -2172,30 +2192,30 @@ function AdminExamsContent() {
               </div>
 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-6 text-[11px]">
-                <div className="rounded-lg bg-[var(--ps-surface)] p-2 border border-[var(--ps-border)] font-semibold text-[var(--ps-text-primary)]">
+                <div className="rounded-lg bg-(--ps-surface) p-2 border border-(--ps-border) font-semibold text-(--ps-text-primary)">
                   Files: {activeReconcileBatch.summary.filesProcessed}
                 </div>
-                <div className="rounded-lg bg-[var(--ps-surface)] p-2 border border-[var(--ps-border)] font-semibold text-[var(--ps-text-primary)]">
+                <div className="rounded-lg bg-(--ps-surface) p-2 border border-(--ps-border) font-semibold text-(--ps-text-primary)">
                   Parsed Qs: {activeReconcileBatch.summary.questionsParsed}
                 </div>
-                <div className="rounded-lg bg-[var(--ps-surface)] p-2 border border-[var(--ps-border)] font-semibold text-emerald-600">
+                <div className="rounded-lg bg-(--ps-surface) p-2 border border-(--ps-border) font-semibold text-emerald-600">
                   Unique Inserted: {activeReconcileBatch.summary.questionsInserted}
                 </div>
-                <div className="rounded-lg bg-[var(--ps-surface)] p-2 border border-[var(--ps-border)] font-semibold text-amber-600">
+                <div className="rounded-lg bg-(--ps-surface) p-2 border border-(--ps-border) font-semibold text-amber-600">
                   Deduplicated: {activeReconcileBatch.summary.questionsDeduplicated}
                 </div>
-                <div className="rounded-lg bg-[var(--ps-surface)] p-2 border border-[var(--ps-border)] font-semibold text-[var(--ps-blue)]">
+                <div className="rounded-lg bg-(--ps-surface) p-2 border border-(--ps-border) font-semibold text-(--ps-blue)">
                   Paid Exams: {activeReconcileBatch.summary.examsUpserted}
                 </div>
-                <div className="rounded-lg bg-[var(--ps-surface)] p-2 border border-[var(--ps-border)] font-semibold text-[var(--ps-text-primary)]">
+                <div className="rounded-lg bg-(--ps-surface) p-2 border border-(--ps-border) font-semibold text-(--ps-text-primary)">
                   Errors: {activeReconcileBatch.summary.errorCount}
                 </div>
               </div>
 
               {/* Complete 22-File Reconciliation Table */}
-              <div className="overflow-x-auto max-h-[420px] rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface)]">
+              <div className="overflow-x-auto max-h-105 rounded-xl border border-(--ps-border) bg-(--ps-surface)">
                 <table className="w-full text-left text-[11px]">
-                  <thead className="sticky top-0 bg-[var(--ps-surface-muted)] text-[10px] font-bold uppercase text-[var(--ps-text-secondary)] border-b border-[var(--ps-border)]">
+                  <thead className="sticky top-0 bg-(--ps-surface-muted) text-[10px] font-bold uppercase text-(--ps-text-secondary) border-b border-(--ps-border)">
                     <tr>
                       <th className="px-3 py-2">#</th>
                       <th className="px-3 py-2">Filename</th>
@@ -2208,29 +2228,29 @@ function AdminExamsContent() {
                       <th className="px-3 py-2">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--ps-border)]">
+                  <tbody className="divide-y divide-(--ps-border)">
                     {activeReconcileBatch.fileLogs.map((fl, idx) => (
                       <tr key={`${activeReconcileBatch.batchCode}-${fl.fileName}-${idx}`}>
-                        <td className="px-3 py-2 text-[var(--ps-text-muted)]">{idx + 1}</td>
-                        <td className="px-3 py-2 font-medium text-[var(--ps-text-primary)]">{fl.fileName}</td>
-                        <td className="px-3 py-2 font-mono text-[var(--ps-text-secondary)]">
+                        <td className="px-3 py-2 text-(--ps-text-muted)">{idx + 1}</td>
+                        <td className="px-3 py-2 font-medium text-(--ps-text-primary)">{fl.fileName}</td>
+                        <td className="px-3 py-2 font-mono text-(--ps-text-secondary)">
                           {fl.fileChecksum ? fl.fileChecksum.slice(0, 12) : "—"}
                         </td>
-                        <td className="px-3 py-2 text-[var(--ps-text-primary)]">
+                        <td className="px-3 py-2 text-(--ps-text-primary)">
                           {fl.countryCode || "—"} / {fl.authorityCode || fl.examCategory || "—"}
                         </td>
-                        <td className="px-3 py-2 font-mono text-[var(--ps-accent)]">{fl.examCode || "—"}</td>
+                        <td className="px-3 py-2 font-mono text-(--ps-accent)">{fl.examCode || "—"}</td>
                         <td className="px-3 py-2">
-                          <span className="font-semibold text-[var(--ps-text-primary)]">{fl.questionsFound}</span>
+                          <span className="font-semibold text-(--ps-text-primary)">{fl.questionsFound}</span>
                           {" / "}
                           <span className="text-emerald-600">{fl.questionsInserted}</span>
                           {" / "}
                           <span className="text-amber-600">{fl.duplicatesSkipped}</span>
                         </td>
-                        <td className="px-3 py-2 text-[var(--ps-text-secondary)]">
+                        <td className="px-3 py-2 text-(--ps-text-secondary)">
                           {fl.embeddedImagesCount ?? 0} imgs · {fl.clinicalCasesUpserted ?? 0} cases
                         </td>
-                        <td className="px-3 py-2 font-semibold text-[var(--ps-text-primary)]">
+                        <td className="px-3 py-2 font-semibold text-(--ps-text-primary)">
                           {fl.priceInrMinor ? `₹${(fl.priceInrMinor / 100).toLocaleString("en-IN")}` : "—"}
                         </td>
                         <td className="px-3 py-2">
@@ -2247,7 +2267,7 @@ function AdminExamsContent() {
           )}
 
           {importBatches.length === 0 && !previewBatch && (
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               No normalized import batches logged yet. Click <strong>Dry-Run Preview (22 XMLs)</strong> or <strong>Import &amp; Publish 22 Paid Mocks</strong> above.
             </p>
           )}
@@ -2258,18 +2278,18 @@ function AdminExamsContent() {
       {tab === "moodle" && (
         <div className="ps-card space-y-5 rounded-2xl p-6 text-xs">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-              <UploadCloud className="h-5 w-5 text-[var(--ps-accent)]" />
+            <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+              <UploadCloud className="h-5 w-5 text-(--ps-accent)" />
               <span>Single-File Moodle Migration (XML &amp; GIFT)</span>
             </h2>
-            <p className="mt-1 text-[var(--ps-text-secondary)]">
+            <p className="mt-1 text-(--ps-text-secondary)">
               All imported Moodle questions enter strictly as <strong>draft</strong> items and require clinical approval before publication. Unsafe XXE DOCTYPE/ENTITY declarations are rejected automatically.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
             <div>
-              <label className="mb-1 block font-semibold text-[var(--ps-text-secondary)]">Format</label>
+              <label className="mb-1 block font-semibold text-(--ps-text-secondary)">Format</label>
               <select
                 value={moodleFormat}
                 onChange={(e) => setMoodleFormat(e.target.value as "moodle_xml" | "moodle_gift")}
@@ -2280,7 +2300,7 @@ function AdminExamsContent() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[var(--ps-text-secondary)]">Default Country</label>
+              <label className="mb-1 block font-semibold text-(--ps-text-secondary)">Default Country</label>
               <input
                 value={moodleCountry}
                 onChange={(e) => setMoodleCountry(e.target.value.toUpperCase())}
@@ -2288,7 +2308,7 @@ function AdminExamsContent() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[var(--ps-text-secondary)]">Fallback Subject</label>
+              <label className="mb-1 block font-semibold text-(--ps-text-secondary)">Fallback Subject</label>
               <input
                 value={moodleSubject}
                 onChange={(e) => setMoodleSubject(e.target.value)}
@@ -2296,7 +2316,7 @@ function AdminExamsContent() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[var(--ps-text-secondary)]">Clinical System</label>
+              <label className="mb-1 block font-semibold text-(--ps-text-secondary)">Clinical System</label>
               <input
                 value={moodleSystem}
                 onChange={(e) => setMoodleSystem(e.target.value)}
@@ -2306,7 +2326,7 @@ function AdminExamsContent() {
           </div>
 
           <div>
-            <p className="mb-1.5 font-semibold text-[var(--ps-text-secondary)]">Target Exam Blueprints</p>
+            <p className="mb-1.5 font-semibold text-(--ps-text-secondary)">Target Exam Blueprints</p>
             <div className="flex flex-wrap gap-2">
               {MOODLE_EXAM_CATS.map((cat) => {
                 const active = moodleExams.includes(cat);
@@ -2336,14 +2356,14 @@ function AdminExamsContent() {
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="font-semibold text-[var(--ps-text-secondary)]">
+              <label className="font-semibold text-(--ps-text-secondary)">
                 Upload File or Paste Moodle XML / GIFT Source
               </label>
               <input
                 type="file"
                 accept=".xml,.txt,.gift"
                 onChange={(e) => void handleMoodleFile(e)}
-                className="text-[11px] text-[var(--ps-text-secondary)]"
+                className="text-[11px] text-(--ps-text-secondary)"
               />
             </div>
             <textarea
@@ -2376,7 +2396,7 @@ function AdminExamsContent() {
 
           {moodleReport && (
             <div className="ps-card-muted space-y-2 rounded-xl p-4">
-              <p className="font-semibold text-[var(--ps-text-primary)]">
+              <p className="font-semibold text-(--ps-text-primary)">
                 {moodleReport.dryRun ? "Dry-Run Preview" : "Import Summary"} — Parsed:{" "}
                 {moodleReport.summary.totalParsed} · Imported: {moodleReport.summary.importedCount} ·
                 Duplicates Skipped: {moodleReport.summary.duplicateCount} · Parse Errors:{" "}
@@ -2384,8 +2404,8 @@ function AdminExamsContent() {
               </p>
               {moodleReport.errors.length > 0 && (
                 <div className="space-y-1 text-rose-600">
-                  {moodleReport.errors.map((errItem, idx) => (
-                    <p key={idx}>
+                  {moodleReport.errors.map((errItem) => (
+                    <p key={`${errItem.index}-${errItem.reason}`}>
                       Item #{errItem.index}: {errItem.reason}
                     </p>
                   ))}
@@ -2399,8 +2419,8 @@ function AdminExamsContent() {
       {/* TAB 6: PACKAGES */}
       {tab === "packages" && (
         <div className="ps-card rounded-2xl p-6 space-y-4">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-            <Package className="h-5 w-5 text-[var(--ps-accent)]" />
+          <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+            <Package className="h-5 w-5 text-(--ps-accent)" />
             <span>Mock Packages &amp; Clinical Publish Gate ({packages.length})</span>
           </h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -2410,8 +2430,8 @@ function AdminExamsContent() {
                 className="ps-card-muted flex items-center justify-between gap-2 rounded-xl p-3.5 text-xs"
               >
                 <div>
-                  <strong className="text-[var(--ps-text-primary)]">{p.name}</strong>
-                  <p className="text-[var(--ps-text-secondary)]">
+                  <strong className="text-(--ps-text-primary)">{p.name}</strong>
+                  <p className="text-(--ps-text-secondary)">
                     {p.status} · {p.validityDays}d ·{" "}
                     {p.prices
                       .map((pr) => `${pr.currency} ${(pr.amountMinorUnits / 100).toLocaleString()}`)
@@ -2437,20 +2457,20 @@ function AdminExamsContent() {
       {inspectedExam && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
           <div className="ps-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ps-border)] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--ps-border) px-6 py-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <strong className="font-mono text-xs text-[var(--ps-accent)]">
+                  <strong className="font-mono text-xs text-(--ps-accent)">
                     {inspectedExam.examination.examCode}
                   </strong>
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${statusPillClasses(inspectedExam.examination.status)}`}>
                     {inspectedExam.examination.status}
                   </span>
                 </div>
-                <h3 className="mt-0.5 text-base font-semibold text-[var(--ps-text-primary)]">
+                <h3 className="mt-0.5 text-base font-semibold text-(--ps-text-primary)">
                   {inspectedExam.examination.title}
                 </h3>
-                <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                <p className="text-[11px] text-(--ps-text-secondary)">
                   {inspectedExam.examination.examCategory} · {inspectedExam.examination.countryCode} ·{" "}
                   {inspectedExam.examination.totalQuestions ?? 0} questions ·{" "}
                   {Math.max(1, Math.round((inspectedExam.examination.totalDurationSeconds ?? 3600) / 60))} mins ·{" "}
@@ -2479,9 +2499,9 @@ function AdminExamsContent() {
               </div>
             </div>
 
-            <div className="border-b border-[var(--ps-border)] px-6 py-3">
+            <div className="border-b border-(--ps-border) px-6 py-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+                <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-(--ps-text-muted)" />
                 <input
                   value={inspectorSearch}
                   onChange={(e) => setInspectorSearch(e.target.value)}
@@ -2506,10 +2526,10 @@ function AdminExamsContent() {
                 return (
                   <div key={sec.sectionIndex} className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-[var(--ps-text-primary)]">
+                      <h4 className="font-semibold text-(--ps-text-primary)">
                         {sec.title} ({visibleQs.length} of {sec.questions.length})
                       </h4>
-                      <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] text-(--ps-text-secondary)">
                         {Math.round(sec.durationSeconds / 60)} min
                       </span>
                     </div>
@@ -2518,13 +2538,13 @@ function AdminExamsContent() {
                         <div key={q._id} className="ps-card-muted rounded-xl p-4 space-y-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded bg-[var(--ps-surface)] px-2 py-0.5 font-bold text-[var(--ps-text-primary)] border border-[var(--ps-border)]">
+                              <span className="rounded bg-(--ps-surface) px-2 py-0.5 font-bold text-(--ps-text-primary) border border-(--ps-border)">
                                 Q{idx + 1}
                               </span>
-                              <span className="font-mono font-semibold text-[var(--ps-accent)]">
+                              <span className="font-mono font-semibold text-(--ps-accent)">
                                 {q.questionCode}
                               </span>
-                              <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                              <span className="text-[11px] text-(--ps-text-secondary)">
                                 {q.subject} · {q.topic} ({q.difficulty})
                               </span>
                             </div>
@@ -2549,19 +2569,19 @@ function AdminExamsContent() {
                           </div>
 
                           {q.clinicalCase && (
-                            <div className="rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2.5 text-[11px]">
-                              <strong className="text-[var(--ps-blue)]">
+                            <div className="rounded-lg border border-(--ps-border) bg-(--ps-surface) p-2.5 text-[11px]">
+                              <strong className="text-(--ps-blue)">
                                 {q.clinicalCase.caseCode} — {q.clinicalCase.title}
                               </strong>
                               {q.clinicalCase.clinicalVignette && (
-                                <p className="mt-1 whitespace-pre-wrap text-[var(--ps-text-secondary)]">
+                                <p className="mt-1 whitespace-pre-wrap text-(--ps-text-secondary)">
                                   {q.clinicalCase.clinicalVignette}
                                 </p>
                               )}
                             </div>
                           )}
 
-                          <p className="font-medium whitespace-pre-wrap text-[var(--ps-text-primary)]">
+                          <p className="font-medium whitespace-pre-wrap text-(--ps-text-primary)">
                             {q.questionText}
                           </p>
 
@@ -2577,7 +2597,7 @@ function AdminExamsContent() {
                                     className={`rounded-lg border px-2.5 py-1.5 ${
                                       isCorrect
                                         ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 font-semibold"
-                                        : "border-[var(--ps-border)] bg-[var(--ps-surface)] text-[var(--ps-text-secondary)]"
+                                        : "border-(--ps-border) bg-(--ps-surface) text-(--ps-text-secondary)"
                                     }`}
                                   >
                                     <span className="font-mono font-bold mr-1.5">{opt.key}.</span>
@@ -2589,8 +2609,8 @@ function AdminExamsContent() {
                           )}
 
                           {q.correctRationale && (
-                            <p className="text-[11px] text-[var(--ps-text-secondary)]">
-                              <strong className="text-[var(--ps-text-primary)]">Rationale:</strong>{" "}
+                            <p className="text-[11px] text-(--ps-text-secondary)">
+                              <strong className="text-(--ps-text-primary)">Rationale:</strong>{" "}
                               {q.correctRationale}
                             </p>
                           )}
@@ -2612,10 +2632,10 @@ function AdminExamsContent() {
             onSubmit={handleSaveEditExam}
             className="ps-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl text-xs"
           >
-            <div className="flex items-center justify-between border-b border-[var(--ps-border)] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-(--ps-border) px-6 py-4">
               <div>
-                <strong className="font-mono text-[var(--ps-accent)]">{editingExam.examCode}</strong>
-                <h3 className="text-base font-semibold text-[var(--ps-text-primary)]">
+                <strong className="font-mono text-(--ps-accent)">{editingExam.examCode}</strong>
+                <h3 className="text-base font-semibold text-(--ps-text-primary)">
                   Edit Paid Mock Examination
                 </h3>
               </div>
@@ -2632,7 +2652,7 @@ function AdminExamsContent() {
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Exam Code</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Exam Code</span>
                   <input
                     required
                     value={editingExam.examCode}
@@ -2641,7 +2661,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1 sm:col-span-2">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Title</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Title</span>
                   <input
                     required
                     value={editingExam.title}
@@ -2650,7 +2670,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Blueprint</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Blueprint</span>
                   <select
                     value={editingExam.examCategory}
                     onChange={(e) => {
@@ -2672,7 +2692,7 @@ function AdminExamsContent() {
                   </select>
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Layout Profile</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Layout Profile</span>
                   <select
                     value={editingExam.layoutProfile}
                     onChange={(e) => setEditingExam((p) => p && { ...p, layoutProfile: e.target.value })}
@@ -2684,7 +2704,7 @@ function AdminExamsContent() {
                   </select>
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Status</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Status</span>
                   <select
                     value={editingExam.status}
                     onChange={(e) =>
@@ -2704,7 +2724,7 @@ function AdminExamsContent() {
                   </select>
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">INR Price (&gt; 0)</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">INR Price (&gt; 0)</span>
                   <input
                     type="number"
                     min={1}
@@ -2716,7 +2736,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">USD Price (&gt; 0)</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">USD Price (&gt; 0)</span>
                   <input
                     type="number"
                     min={1}
@@ -2728,7 +2748,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Validity (Days)</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Validity (Days)</span>
                   <input
                     type="number"
                     min={1}
@@ -2741,7 +2761,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1 sm:col-span-2">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Section Title</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Section Title</span>
                   <input
                     required
                     value={editingExam.sectionTitle}
@@ -2750,7 +2770,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Duration (Minutes)</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Duration (Minutes)</span>
                   <input
                     type="number"
                     min={1}
@@ -2765,11 +2785,11 @@ function AdminExamsContent() {
 
               <div className="ps-card-muted rounded-xl p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong className="text-[var(--ps-text-primary)]">
+                  <strong className="text-(--ps-text-primary)">
                     Assigned Questions ({editingExam.selectedQuestionIds.length})
                   </strong>
                   <div className="relative w-full sm:w-72">
-                    <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+                    <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-(--ps-text-muted)" />
                     <input
                       value={editExamBankSearch}
                       onChange={(e) => setEditExamBankSearch(e.target.value)}
@@ -2780,13 +2800,13 @@ function AdminExamsContent() {
                 </div>
 
                 {editExamBankPool.length > 0 && (
-                  <div className="max-h-36 overflow-y-auto space-y-1 rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2">
+                  <div className="max-h-36 overflow-y-auto space-y-1 rounded-lg border border-(--ps-border) bg-(--ps-surface) p-2">
                     {editExamBankPool.map((q) => {
                       const alreadyIn = editingExam.selectedQuestionIds.includes(q._id);
                       return (
                         <div key={q._id} className="flex items-center justify-between gap-2 py-0.5">
-                          <span className="truncate text-[var(--ps-text-primary)]">
-                            <strong className="font-mono text-[var(--ps-accent)] mr-1.5">{q.questionCode}</strong>
+                          <span className="truncate text-(--ps-text-primary)">
+                            <strong className="font-mono text-(--ps-accent) mr-1.5">{q.questionCode}</strong>
                             {q.questionText || `${q.subject} · ${q.topic}`}
                           </span>
                           <button
@@ -2824,12 +2844,12 @@ function AdminExamsContent() {
                   </div>
                 )}
 
-                <div className="max-h-40 overflow-y-auto space-y-1 rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2">
+                <div className="max-h-40 overflow-y-auto space-y-1 rounded-lg border border-(--ps-border) bg-(--ps-surface) p-2">
                   {editingExam.selectedQuestionsPreview.map((q, idx) => (
                     <div key={q._id} className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="truncate text-[var(--ps-text-secondary)]">
-                        <strong className="text-[var(--ps-text-primary)] mr-1.5">#{idx + 1}</strong>
-                        <span className="font-mono text-[var(--ps-accent)] mr-1.5">{q.questionCode}</span>
+                      <span className="truncate text-(--ps-text-secondary)">
+                        <strong className="text-(--ps-text-primary) mr-1.5">#{idx + 1}</strong>
+                        <span className="font-mono text-(--ps-accent) mr-1.5">{q.questionCode}</span>
                         {q.questionText || `${q.subject} · ${q.topic}`}
                       </span>
                       <button
@@ -2859,7 +2879,7 @@ function AdminExamsContent() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-[var(--ps-border)] px-6 py-4">
+            <div className="flex items-center justify-end gap-2 border-t border-(--ps-border) px-6 py-4">
               <button
                 type="button"
                 onClick={() => setEditingExam(null)}
@@ -2881,15 +2901,15 @@ function AdminExamsContent() {
 
       {/* MODAL 3: CHECK / EDIT QUESTION */}
       {editingQuestion && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
           <form
             onSubmit={handleSaveEditQuestion}
             className="ps-card flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl text-xs"
           >
-            <div className="flex items-center justify-between border-b border-[var(--ps-border)] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-(--ps-border) px-6 py-4">
               <div>
-                <strong className="font-mono text-[var(--ps-accent)]">{editingQuestion.questionCode}</strong>
-                <h3 className="text-base font-semibold text-[var(--ps-text-primary)]">
+                <strong className="font-mono text-(--ps-accent)">{editingQuestion.questionCode}</strong>
+                <h3 className="text-base font-semibold text-(--ps-text-primary)">
                   Inspect &amp; Edit Question
                 </h3>
               </div>
@@ -2906,7 +2926,7 @@ function AdminExamsContent() {
             <div className="flex-1 overflow-y-auto p-6 space-y-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Subject</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Subject</span>
                   <input
                     required
                     value={editingQuestion.subject}
@@ -2915,7 +2935,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Topic</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Topic</span>
                   <input
                     required
                     value={editingQuestion.topic}
@@ -2924,7 +2944,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Difficulty</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Difficulty</span>
                   <select
                     value={editingQuestion.difficulty}
                     onChange={(e) =>
@@ -2946,7 +2966,7 @@ function AdminExamsContent() {
               </div>
 
               <label className="block space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)]">Question Stem</span>
+                <span className="font-semibold text-(--ps-text-secondary)">Question Stem</span>
                 <textarea
                   required
                   minLength={10}
@@ -2961,7 +2981,7 @@ function AdminExamsContent() {
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Option A</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Option A</span>
                   <input
                     required
                     value={editingQuestion.optA}
@@ -2970,7 +2990,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Option B</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Option B</span>
                   <input
                     required
                     value={editingQuestion.optB}
@@ -2979,7 +2999,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Option C</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Option C</span>
                   <input
                     value={editingQuestion.optC}
                     onChange={(e) => setEditingQuestion((p) => p && { ...p, optC: e.target.value })}
@@ -2987,7 +3007,7 @@ function AdminExamsContent() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Option D</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Option D</span>
                   <input
                     value={editingQuestion.optD}
                     onChange={(e) => setEditingQuestion((p) => p && { ...p, optD: e.target.value })}
@@ -2998,7 +3018,7 @@ function AdminExamsContent() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Correct Option</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Correct Option</span>
                   <select
                     value={editingQuestion.correctOptionKey}
                     onChange={(e) =>
@@ -3013,7 +3033,7 @@ function AdminExamsContent() {
                   </select>
                 </label>
                 <label className="space-y-1 sm:col-span-2">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Clinical System</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Clinical System</span>
                   <input
                     required
                     value={editingQuestion.clinicalSystem}
@@ -3026,7 +3046,7 @@ function AdminExamsContent() {
               </div>
 
               <label className="block space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)]">Clinical Rationale</span>
+                <span className="font-semibold text-(--ps-text-secondary)">Clinical Rationale</span>
                 <textarea
                   required
                   minLength={5}
@@ -3040,7 +3060,7 @@ function AdminExamsContent() {
               </label>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-[var(--ps-border)] px-6 py-4">
+            <div className="flex items-center justify-end gap-2 border-t border-(--ps-border) px-6 py-4">
               <button
                 type="button"
                 onClick={() => setEditingQuestion(null)}
@@ -3069,7 +3089,7 @@ export default function AdminExamsPage() {
       title="Mock Tests, Question Bank & XML Import"
       subtitle="22-XML Reconciliation, Clinical Cases, Paid Exam Builder & Review Governance"
     >
-      <Suspense fallback={<div className="text-xs text-[var(--ps-text-secondary)]">Loading examination workspace...</div>}>
+      <Suspense fallback={<div className="text-xs text-(--ps-text-secondary)">Loading examination workspace...</div>}>
         <AdminExamsContent />
       </Suspense>
     </AdminPortalShell>

@@ -1203,7 +1203,7 @@ export function AdminServiceCataloguePanel({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setBusy(true);
     setFeedback(null);
@@ -1311,13 +1311,13 @@ export function AdminServiceCataloguePanel({
   return (
     <div className="ps-card rounded-2xl p-6 text-xs space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--ps-border)] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-(--ps-border) pb-4">
         <div>
-          <h2 className="flex items-center gap-2.5 font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+          <h2 className="flex items-center gap-2.5 font-serif text-lg font-bold text-(--ps-text-primary)">
             {pricingMatrixMode ? (
-              <Tag className="h-5 w-5 text-[var(--ps-accent)]" />
+              <Tag className="h-5 w-5 text-(--ps-accent)" />
             ) : (
-              <Briefcase className="h-5 w-5 text-[var(--ps-blue)]" />
+              <Briefcase className="h-5 w-5 text-(--ps-blue)" />
             )}
             <span>
               {pricingMatrixMode
@@ -1326,7 +1326,7 @@ export function AdminServiceCataloguePanel({
               ({filtered.length})
             </span>
           </h2>
-          <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+          <p className="mt-1 text-xs text-(--ps-text-secondary)">
             Category-driven service builder with regional India (INR) & International (USD) pricing, promotional eligibility rules, validity policies, and live 3-persona student preview.
           </p>
         </div>
@@ -1368,8 +1368,8 @@ export function AdminServiceCataloguePanel({
 
       {/* Search & Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[230px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ps-text-muted)]" />
+        <div className="relative min-w-57.5 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--ps-text-muted)" />
           <input
             type="text"
             value={search}
@@ -1425,14 +1425,14 @@ export function AdminServiceCataloguePanel({
           onSubmit={handleSubmit}
           className="ps-card-muted rounded-2xl border p-5 space-y-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ps-border)] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--ps-border) pb-3">
             <div>
-              <h3 className="font-serif text-base font-bold text-[var(--ps-text-primary)]">
+              <h3 className="font-serif text-base font-bold text-(--ps-text-primary)">
                 {editingCode
                   ? `Edit Service: ${editingCode}`
                   : "Create Service — Dynamic Category Builder"}
               </h3>
-              <p className="text-[11px] text-[var(--ps-text-secondary)]">
+              <p className="text-[11px] text-(--ps-text-secondary)">
                 Select a service category to automatically tailor pricing options, workflow rules, and portal access.
               </p>
             </div>
@@ -1452,7 +1452,7 @@ export function AdminServiceCataloguePanel({
               {/* SECTION 1: Basic Service Information & Category Picker */}
               <section className="ps-card rounded-xl p-4 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-[var(--ps-text-primary)]">
+                  <h4 className="font-semibold text-(--ps-text-primary)">
                     1. Basic Service Information
                   </h4>
                   <span
@@ -1468,7 +1468,7 @@ export function AdminServiceCataloguePanel({
 
                 {/* Category Cards Grid */}
                 <div>
-                  <label className="mb-2 block text-[11px] font-medium text-[var(--ps-text-secondary)]">
+                  <label className="mb-2 block text-[11px] font-medium text-(--ps-text-secondary)">
                     Select Service Category *
                   </label>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -1481,17 +1481,17 @@ export function AdminServiceCataloguePanel({
                           onClick={() => handleCategorySelect(cat.id)}
                           className={`rounded-xl border p-2.5 text-left transition ${
                             selected
-                              ? "border-[var(--ps-accent)] bg-[var(--ps-accent-soft)]"
-                              : "border-[var(--ps-border)] bg-[var(--ps-surface-muted)] hover:border-[var(--ps-border-strong)]"
+                              ? "border-(--ps-accent) bg-(--ps-accent-soft)"
+                              : "border-(--ps-border) bg-(--ps-surface-muted) hover:border-(--ps-border-strong)"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1">
-                            <span className="font-semibold text-[var(--ps-text-primary)]">
+                            <span className="font-semibold text-(--ps-text-primary)">
                               {cat.label}
                             </span>
-                            {selected && <Check className="h-3.5 w-3.5 text-[var(--ps-accent)]" />}
+                            {selected && <Check className="h-3.5 w-3.5 text-(--ps-accent)" />}
                           </div>
-                          <p className="mt-0.5 text-[10px] text-[var(--ps-text-muted)] line-clamp-1">
+                          <p className="mt-0.5 text-[10px] text-(--ps-text-muted) line-clamp-1">
                             {cat.subtitle}
                           </p>
                         </button>
@@ -1502,7 +1502,7 @@ export function AdminServiceCataloguePanel({
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <label className="space-y-1 md:col-span-2">
-                    <span className="text-[11px] font-medium text-[var(--ps-text-secondary)]">
+                    <span className="text-[11px] font-medium text-(--ps-text-secondary)">
                       Service Name *
                     </span>
                     <input
@@ -1531,7 +1531,7 @@ export function AdminServiceCataloguePanel({
                   </label>
 
                   <label className="space-y-1">
-                    <span className="text-[11px] font-medium text-[var(--ps-text-secondary)]">
+                    <span className="text-[11px] font-medium text-(--ps-text-secondary)">
                       Service Code * {editingCode ? "(Locked)" : "(Auto-editable)"}
                     </span>
                     <input
@@ -1555,7 +1555,7 @@ export function AdminServiceCataloguePanel({
                 {/* Searchable Country / Destination Applicability */}
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div className="space-y-1 md:col-span-2">
-                    <span className="text-[11px] font-medium text-[var(--ps-text-secondary)]">
+                    <span className="text-[11px] font-medium text-(--ps-text-secondary)">
                       Applicable Career Destination
                     </span>
                     <div className="flex flex-col gap-1.5 sm:flex-row">
@@ -1594,7 +1594,7 @@ export function AdminServiceCataloguePanel({
 
                   <div className="grid grid-cols-2 gap-2">
                     <label className="space-y-1">
-                      <span className="text-[11px] font-medium text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] font-medium text-(--ps-text-secondary)">
                         Licensing Board
                       </span>
                       <input
@@ -1608,7 +1608,7 @@ export function AdminServiceCataloguePanel({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] font-medium text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] font-medium text-(--ps-text-secondary)">
                         Target Exam
                       </span>
                       <input
@@ -1625,7 +1625,7 @@ export function AdminServiceCataloguePanel({
                 </div>
 
                 <div>
-                  <span className="mb-1.5 block text-[11px] font-medium text-[var(--ps-text-secondary)]">
+                  <span className="mb-1.5 block text-[11px] font-medium text-(--ps-text-secondary)">
                     Applicable Student Goals
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -1638,8 +1638,8 @@ export function AdminServiceCataloguePanel({
                           onClick={() => toggleGoal(g.key)}
                           className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
                             active
-                              ? "border-[var(--ps-accent)] bg-[var(--ps-accent-soft)] text-[var(--ps-accent)]"
-                              : "border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-hover)]"
+                              ? "border-(--ps-accent) bg-(--ps-accent-soft) text-(--ps-accent)"
+                              : "border-(--ps-border) text-(--ps-text-secondary) hover:bg-(--ps-surface-hover)"
                           }`}
                         >
                           {g.label}
@@ -1650,7 +1650,7 @@ export function AdminServiceCataloguePanel({
                 </div>
 
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-medium text-[var(--ps-text-secondary)]">
+                  <span className="text-[11px] font-medium text-(--ps-text-secondary)">
                     Student-Facing Description *
                   </span>
                   <textarea
@@ -1668,10 +1668,10 @@ export function AdminServiceCataloguePanel({
               <section className="ps-card rounded-xl p-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="font-semibold text-[var(--ps-text-primary)]">
+                    <h4 className="font-semibold text-(--ps-text-primary)">
                       2. Regional Pricing (India INR & International USD)
                     </h4>
-                    <p className="text-[11px] text-[var(--ps-text-muted)]">
+                    <p className="text-[11px] text-(--ps-text-muted)">
                       Prices are resolved by the student&apos;s validated billing country — never converted from INR to USD automatically.
                     </p>
                   </div>
@@ -1681,17 +1681,17 @@ export function AdminServiceCataloguePanel({
                   {/* India Card */}
                   <div className="ps-card-muted rounded-xl p-3.5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[var(--ps-text-primary)]">
+                      <span className="font-semibold text-(--ps-text-primary)">
                         India Billing Price (INR ₹)
                       </span>
-                      <span className="text-[10px] font-medium text-[var(--ps-text-muted)]">
+                      <span className="text-[10px] font-medium text-(--ps-text-muted)">
                         Billing Country = IN
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Original Price (₹) *
                         </span>
                         <input
@@ -1705,7 +1705,7 @@ export function AdminServiceCataloguePanel({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Promotional Offer Price (₹)
                         </span>
                         <input
@@ -1723,7 +1723,7 @@ export function AdminServiceCataloguePanel({
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Discount Method
                         </span>
                         <select
@@ -1741,7 +1741,7 @@ export function AdminServiceCataloguePanel({
                         </select>
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Discount Value
                         </span>
                         <input
@@ -1759,7 +1759,7 @@ export function AdminServiceCataloguePanel({
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           India Tax Rate (%)
                         </span>
                         <select
@@ -1786,7 +1786,7 @@ export function AdminServiceCataloguePanel({
                         </select>
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Tax Display Mode
                         </span>
                         <select
@@ -1809,17 +1809,17 @@ export function AdminServiceCataloguePanel({
                   {/* International Card */}
                   <div className="ps-card-muted rounded-xl p-3.5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[var(--ps-text-primary)]">
+                      <span className="font-semibold text-(--ps-text-primary)">
                         International Flat Price (USD $)
                       </span>
-                      <span className="text-[10px] font-medium text-[var(--ps-text-muted)]">
+                      <span className="text-[10px] font-medium text-(--ps-text-muted)">
                         Outside India
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Standard USD Price ($) *
                         </span>
                         <input
@@ -1831,7 +1831,7 @@ export function AdminServiceCataloguePanel({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Optional USD Promo ($)
                         </span>
                         <input
@@ -1847,7 +1847,7 @@ export function AdminServiceCataloguePanel({
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           International Tax Rate (%)
                         </span>
                         <input
@@ -1861,7 +1861,7 @@ export function AdminServiceCataloguePanel({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           International Tax Mode
                         </span>
                         <select
@@ -1881,21 +1881,21 @@ export function AdminServiceCataloguePanel({
                     </div>
 
                     {/* Country-Specific Pricing Overrides */}
-                    <div className="border-t border-[var(--ps-border)] pt-2.5 space-y-2">
+                    <div className="border-t border-(--ps-border) pt-2.5 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-medium text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] font-medium text-(--ps-text-secondary)">
                           Country-Specific Price Overrides
                         </span>
                         <button
                           type="button"
                           onClick={addCountryOverride}
-                          className="text-[11px] font-semibold text-[var(--ps-blue)] hover:underline"
+                          className="text-[11px] font-semibold text-(--ps-blue) hover:underline"
                         >
                           + Add Country Override
                         </button>
                       </div>
                       {form.countryOverrides.length === 0 ? (
-                        <p className="text-[10px] text-[var(--ps-text-muted)]">
+                        <p className="text-[10px] text-(--ps-text-muted)">
                           Optional: Add independent billing-country overrides (GBP, CAD, AUD, EUR, AED, USD) with optional effective date windows.
                         </p>
                       ) : (
@@ -1903,7 +1903,7 @@ export function AdminServiceCataloguePanel({
                           {form.countryOverrides.map((ov, idx) => (
                             <div
                               key={`${ov.countryCode}-${idx}`}
-                              className="space-y-1.5 rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2"
+                              className="space-y-1.5 rounded-lg border border-(--ps-border) bg-(--ps-surface) p-2"
                             >
                               <div className="grid grid-cols-12 items-center gap-1.5">
                                 <select
@@ -1955,7 +1955,7 @@ export function AdminServiceCataloguePanel({
                                       ),
                                     }))
                                   }
-                                  className="col-span-1 flex justify-center text-[var(--ps-rose)]"
+                                  className="col-span-1 flex justify-center text-(--ps-rose)"
                                   aria-label="Remove override"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -2019,29 +2019,29 @@ export function AdminServiceCataloguePanel({
               <section className="ps-card rounded-xl p-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="font-semibold text-[var(--ps-text-primary)]">
+                    <h4 className="font-semibold text-(--ps-text-primary)">
                       3. Promotional Offers & Eligibility
                     </h4>
-                    <p className="text-[11px] text-[var(--ps-text-muted)]">
+                    <p className="text-[11px] text-(--ps-text-muted)">
                       Synchronises directly with PhysioSphere&apos;s Coupons & Promotions engine for atomic redemption tracking.
                     </p>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[var(--ps-text-primary)]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-(--ps-text-primary)">
                     <input
                       type="checkbox"
                       checked={form.promoEnabled}
                       onChange={(e) => setForm({ ...form, promoEnabled: e.target.checked })}
-                      className="h-4 w-4 accent-[var(--ps-accent)]"
+                      className="h-4 w-4 accent-(--ps-accent)"
                     />
                     <span>Enable Promotional Offer</span>
                   </label>
                 </div>
 
                 {form.promoEnabled && (
-                  <div className="space-y-3 border-t border-[var(--ps-border)] pt-3">
+                  <div className="space-y-3 border-t border-(--ps-border) pt-3">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Eligible Student Audience
                         </span>
                         <select
@@ -2065,7 +2065,7 @@ export function AdminServiceCataloguePanel({
                       </label>
 
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Application Method
                         </span>
                         <select
@@ -2084,7 +2084,7 @@ export function AdminServiceCataloguePanel({
                       </label>
 
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Synced Coupon Reference
                         </span>
                         <input
@@ -2101,7 +2101,7 @@ export function AdminServiceCataloguePanel({
 
                     {form.promoAudience === "segments" && (
                       <label className="block space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Target Student Segment Tags (comma-separated)
                         </span>
                         <input
@@ -2116,7 +2116,7 @@ export function AdminServiceCataloguePanel({
 
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Eligibility Window (Days)
                         </span>
                         <input
@@ -2131,7 +2131,7 @@ export function AdminServiceCataloguePanel({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Max Uses / Student
                         </span>
                         <input
@@ -2144,7 +2144,7 @@ export function AdminServiceCataloguePanel({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Offer Badge Label
                         </span>
                         <input
@@ -2156,7 +2156,7 @@ export function AdminServiceCataloguePanel({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Offer Start Date
                         </span>
                         <input
@@ -2167,7 +2167,7 @@ export function AdminServiceCataloguePanel({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Offer End Date
                         </span>
                         <input
@@ -2179,8 +2179,8 @@ export function AdminServiceCataloguePanel({
                       </label>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-[var(--ps-text-secondary)]">
-                      <span className="font-medium text-[var(--ps-text-primary)]">
+                    <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-(--ps-text-secondary)">
+                      <span className="font-medium text-(--ps-text-primary)">
                         Applies To Currencies:
                       </span>
                       {(["INR", "USD"] as const).map((cur) => (
@@ -2247,7 +2247,7 @@ export function AdminServiceCataloguePanel({
 
               {/* SECTION 4: Content Mapping & Category-Specific Configuration */}
               <section className="ps-card rounded-xl p-4 space-y-4">
-                <h4 className="font-semibold text-[var(--ps-text-primary)]">
+                <h4 className="font-semibold text-(--ps-text-primary)">
                   4. {activeCategoryDef.label} Content Mapping &amp; Configuration
                 </h4>
 
@@ -2286,7 +2286,7 @@ export function AdminServiceCataloguePanel({
                 {activeCategoryDef.isConsultation ? (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <label className="space-y-1">
-                      <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] text-(--ps-text-secondary)">
                         Session Duration (Minutes)
                       </span>
                       <input
@@ -2301,7 +2301,7 @@ export function AdminServiceCataloguePanel({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] text-(--ps-text-secondary)">
                         Number of Sessions Included
                       </span>
                       <input
@@ -2317,7 +2317,7 @@ export function AdminServiceCataloguePanel({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] text-(--ps-text-secondary)">
                         Consultation Platform
                       </span>
                       <select
@@ -2338,7 +2338,7 @@ export function AdminServiceCataloguePanel({
                       </select>
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] text-(--ps-text-secondary)">
                         Consultation Credit Deduction Rule
                       </span>
                       <select
@@ -2363,7 +2363,7 @@ export function AdminServiceCataloguePanel({
                         ))}
                       </select>
                     </label>
-                    <label className="inline-flex items-center gap-2 text-[11px] text-[var(--ps-text-secondary)] md:col-span-2">
+                    <label className="inline-flex items-center gap-2 text-[11px] text-(--ps-text-secondary) md:col-span-2">
                       <input
                         type="checkbox"
                         checked={form.allowSubsequentPurchases}
@@ -2379,7 +2379,7 @@ export function AdminServiceCataloguePanel({
                 ) : activeCategoryDef.isExam ? (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <label className="space-y-1">
-                      <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] text-(--ps-text-secondary)">
                         Included Examination Attempts / Credits
                       </span>
                       <input
@@ -2391,15 +2391,15 @@ export function AdminServiceCataloguePanel({
                         className="ps-input w-full rounded-xl px-3 py-2"
                       />
                     </label>
-                    <div className="ps-card-muted flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] text-[var(--ps-text-secondary)]">
-                      <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--ps-emerald)]" />
+                    <div className="ps-card-muted flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] text-(--ps-text-secondary)">
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-(--ps-emerald)" />
                       <span>Paid-only examination enforcement active automatically.</span>
                     </div>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <label className="space-y-1">
-                      <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] text-(--ps-text-secondary)">
                         Estimated Delivery Turnaround (Days)
                       </span>
                       <input
@@ -2414,7 +2414,7 @@ export function AdminServiceCataloguePanel({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                      <span className="text-[11px] text-(--ps-text-secondary)">
                         Required Student Documents (one per line)
                       </span>
                       <textarea
@@ -2433,12 +2433,12 @@ export function AdminServiceCataloguePanel({
 
               {/* SECTION 5: Service Validity */}
               <section className="ps-card rounded-xl p-4 space-y-3">
-                <h4 className="font-semibold text-[var(--ps-text-primary)]">
+                <h4 className="font-semibold text-(--ps-text-primary)">
                   5. Service Validity & Access Lifecycle
                 </h4>
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                   <label className="space-y-1">
-                    <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                    <span className="text-[11px] text-(--ps-text-secondary)">
                       Validity Period (Days)
                     </span>
                     <input
@@ -2451,7 +2451,7 @@ export function AdminServiceCataloguePanel({
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                    <span className="text-[11px] text-(--ps-text-secondary)">
                       Validity Type
                     </span>
                     <select
@@ -2467,7 +2467,7 @@ export function AdminServiceCataloguePanel({
                     </select>
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                    <span className="text-[11px] text-(--ps-text-secondary)">
                       Validity Starts From
                     </span>
                     <select
@@ -2483,7 +2483,7 @@ export function AdminServiceCataloguePanel({
                     </select>
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                    <span className="text-[11px] text-(--ps-text-secondary)">
                       Included Credits / Uses
                     </span>
                     <input
@@ -2497,7 +2497,7 @@ export function AdminServiceCataloguePanel({
                   </label>
                 </div>
 
-                <div className="flex flex-wrap gap-5 pt-1 text-[11px] text-[var(--ps-text-secondary)]">
+                <div className="flex flex-wrap gap-5 pt-1 text-[11px] text-(--ps-text-secondary)">
                   <label className="inline-flex items-center gap-1.5">
                     <input
                       type="checkbox"
@@ -2519,10 +2519,10 @@ export function AdminServiceCataloguePanel({
 
               {/* SECTION 6: Package Eligibility */}
               <section className="ps-card rounded-xl p-4 space-y-3">
-                <h4 className="font-semibold text-[var(--ps-text-primary)]">
+                <h4 className="font-semibold text-(--ps-text-primary)">
                   6. Package & Standalone Purchase Eligibility
                 </h4>
-                <div className="flex flex-wrap gap-5 text-[11px] text-[var(--ps-text-secondary)]">
+                <div className="flex flex-wrap gap-5 text-[11px] text-(--ps-text-secondary)">
                   <label className="inline-flex items-center gap-1.5">
                     <input
                       type="checkbox"
@@ -2584,7 +2584,7 @@ export function AdminServiceCataloguePanel({
 
                 <div className="grid grid-cols-2 gap-3 md:w-64">
                   <label className="space-y-1">
-                    <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                    <span className="text-[11px] text-(--ps-text-secondary)">
                       Min Order Quantity
                     </span>
                     <input
@@ -2597,7 +2597,7 @@ export function AdminServiceCataloguePanel({
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                    <span className="text-[11px] text-(--ps-text-secondary)">
                       Max Order Quantity
                     </span>
                     <input
@@ -2614,7 +2614,7 @@ export function AdminServiceCataloguePanel({
 
               {/* SECTION 7: Student Portal Access */}
               <section className="ps-card rounded-xl p-4 space-y-3">
-                <h4 className="font-semibold text-[var(--ps-text-primary)]">
+                <h4 className="font-semibold text-(--ps-text-primary)">
                   7. Student Portal Features Unlocked After Purchase
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -2627,8 +2627,8 @@ export function AdminServiceCataloguePanel({
                         onClick={() => togglePortalFeature(opt.key)}
                         className={`rounded-xl border px-3 py-1.5 text-[11px] font-medium transition ${
                           active
-                            ? "border-[var(--ps-emerald)] bg-[var(--ps-emerald-soft)] text-[var(--ps-emerald)]"
-                            : "border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-hover)]"
+                            ? "border-(--ps-emerald) bg-(--ps-emerald-soft) text-(--ps-emerald)"
+                            : "border-(--ps-border) text-(--ps-text-secondary) hover:bg-(--ps-surface-hover)"
                         }`}
                       >
                         {active ? "✓ " : ""}
@@ -2644,21 +2644,21 @@ export function AdminServiceCataloguePanel({
                 <button
                   type="button"
                   onClick={() => setAdvancedOpen((v) => !v)}
-                  className="flex w-full items-center justify-between px-4 py-3 text-left font-semibold text-[var(--ps-text-primary)] hover:bg-[var(--ps-surface-hover)]"
+                  className="flex w-full items-center justify-between px-4 py-3 text-left font-semibold text-(--ps-text-primary) hover:bg-(--ps-surface-hover)"
                 >
                   <span>8. Advanced Settings (Deliverables, Exclusions, Prerequisites & Operations)</span>
                   {advancedOpen ? (
-                    <ChevronDown className="h-4 w-4 text-[var(--ps-text-muted)]" />
+                    <ChevronDown className="h-4 w-4 text-(--ps-text-muted)" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 text-[var(--ps-text-muted)]" />
+                    <ChevronRight className="h-4 w-4 text-(--ps-text-muted)" />
                   )}
                 </button>
 
                 {advancedOpen && (
-                  <div className="border-t border-[var(--ps-border)] p-4 space-y-3">
+                  <div className="border-t border-(--ps-border) p-4 space-y-3">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Included Deliverables (one per line)
                         </span>
                         <textarea
@@ -2669,7 +2669,7 @@ export function AdminServiceCataloguePanel({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Service Exclusions (one per line)
                         </span>
                         <textarea
@@ -2683,7 +2683,7 @@ export function AdminServiceCataloguePanel({
 
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Prerequisite Service Codes (comma-separated)
                         </span>
                         <input
@@ -2695,7 +2695,7 @@ export function AdminServiceCataloguePanel({
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Incompatible Service Codes (comma-separated)
                         </span>
                         <input
@@ -2711,7 +2711,7 @@ export function AdminServiceCataloguePanel({
 
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Operational Delivery Workflow
                         </span>
                         <select
@@ -2729,7 +2729,7 @@ export function AdminServiceCataloguePanel({
                         </select>
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="text-[11px] text-(--ps-text-secondary)">
                           Assigned Department
                         </span>
                         <input
@@ -2771,22 +2771,22 @@ export function AdminServiceCataloguePanel({
             <aside className="xl:col-span-4">
               <div className="ps-card sticky top-20 rounded-2xl border p-4 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="flex items-center gap-1.5 font-semibold text-[var(--ps-text-primary)]">
-                    <Sparkles className="h-4 w-4 text-[var(--ps-accent)]" />
+                  <h4 className="flex items-center gap-1.5 font-semibold text-(--ps-text-primary)">
+                    <Sparkles className="h-4 w-4 text-(--ps-accent)" />
                     <span>9. Live Student-Facing Preview</span>
                   </h4>
                   <button
                     type="button"
                     disabled={previewLoading}
                     onClick={() => void handleFetchBackendPreview()}
-                    className="text-[11px] font-semibold text-[var(--ps-blue)] hover:underline disabled:opacity-50"
+                    className="text-[11px] font-semibold text-(--ps-blue) hover:underline disabled:opacity-50"
                   >
                     {previewLoading ? "Checking..." : "Verify via Backend"}
                   </button>
                 </div>
 
                 {/* 3 Persona Toggle */}
-                <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[var(--ps-surface-muted)] p-1">
+                <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-(--ps-surface-muted) p-1">
                   {[
                     { key: "new_verified_india" as const, label: "New India" },
                     { key: "existing_india" as const, label: "Existing India" },
@@ -2798,8 +2798,8 @@ export function AdminServiceCataloguePanel({
                       onClick={() => setPreviewPersona(tab.key)}
                       className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
                         previewPersona === tab.key
-                          ? "bg-[var(--ps-surface)] text-[var(--ps-text-primary)] shadow-sm"
-                          : "text-[var(--ps-text-muted)] hover:text-[var(--ps-text-primary)]"
+                          ? "bg-(--ps-surface) text-(--ps-text-primary) shadow-sm"
+                          : "text-(--ps-text-muted) hover:text-(--ps-text-primary)"
                       }`}
                     >
                       {tab.label}
@@ -2808,7 +2808,7 @@ export function AdminServiceCataloguePanel({
                 </div>
 
                 {/* Simulated Student Card */}
-                <div className="rounded-2xl border border-[var(--ps-accent)]/40 bg-[var(--ps-surface-muted)] p-4 space-y-3">
+                <div className="rounded-2xl border border-(--ps-accent)/40 bg-(--ps-surface-muted) p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase"
@@ -2825,32 +2825,32 @@ export function AdminServiceCataloguePanel({
                         ? form.promoBadgeLabel || "Special Offer"
                         : activeCategoryDef.label}
                     </span>
-                    <span className="text-[10px] text-[var(--ps-text-muted)]">
+                    <span className="text-[10px] text-(--ps-text-muted)">
                       {form.validityDays || 30}d validity
                     </span>
                   </div>
 
                   <div>
-                    <h5 className="font-serif text-base font-bold text-[var(--ps-text-primary)]">
+                    <h5 className="font-serif text-base font-bold text-(--ps-text-primary)">
                       {form.name || "Untitled PhysioSphere Service"}
                     </h5>
-                    <p className="mt-1 text-[11px] text-[var(--ps-text-secondary)]">
+                    <p className="mt-1 text-[11px] text-(--ps-text-secondary)">
                       {form.description || "Student description appears here..."}
                     </p>
                   </div>
 
                   {/* Price Block */}
-                  <div className="rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface)] p-3 space-y-1.5">
+                  <div className="rounded-xl border border-(--ps-border) bg-(--ps-surface) p-3 space-y-1.5">
                     <div className="flex flex-wrap items-baseline gap-2">
                       {liveClientPreview.promoApplies && liveClientPreview.savingsMinor > 0 && (
-                        <span className="text-xs text-[var(--ps-text-muted)] line-through">
+                        <span className="text-xs text-(--ps-text-muted) line-through">
                           {formatMoney(
                             liveClientPreview.currency,
                             liveClientPreview.origMinor
                           )}
                         </span>
                       )}
-                      <span className="font-serif text-2xl font-bold text-[var(--ps-accent)]">
+                      <span className="font-serif text-2xl font-bold text-(--ps-accent)">
                         {formatMoney(liveClientPreview.currency, liveClientPreview.finalMinor)}
                       </span>
                       {liveClientPreview.promoApplies && liveClientPreview.savingsMinor > 0 && (
@@ -2870,7 +2870,7 @@ export function AdminServiceCataloguePanel({
                       )}
                     </div>
 
-                    <div className="text-[10px] text-[var(--ps-text-muted)]">
+                    <div className="text-[10px] text-(--ps-text-muted)">
                       {liveClientPreview.taxBps > 0
                         ? liveClientPreview.taxInc
                           ? `Includes ${Math.round(liveClientPreview.taxBps / 100)}% tax (${formatMoney(liveClientPreview.currency, liveClientPreview.taxMinor)}) · Checkout Total: ${formatMoney(liveClientPreview.currency, liveClientPreview.totalMinor)}`
@@ -2879,20 +2879,20 @@ export function AdminServiceCataloguePanel({
                     </div>
 
                     {!liveClientPreview.promoApplies && liveClientPreview.reason && (
-                      <div className="text-[10px] text-[var(--ps-text-secondary)]">
+                      <div className="text-[10px] text-(--ps-text-secondary)">
                         Note: {liveClientPreview.reason}
                       </div>
                     )}
                   </div>
 
                   {activeCategoryDef.isConsultation && (
-                    <div className="flex items-center gap-3 text-[11px] text-[var(--ps-text-secondary)]">
+                    <div className="flex items-center gap-3 text-[11px] text-(--ps-text-secondary)">
                       <span className="inline-flex items-center gap-1">
-                        <Video className="h-3.5 w-3.5 text-[var(--ps-blue)]" />
+                        <Video className="h-3.5 w-3.5 text-(--ps-blue)" />
                         Google Meet
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <CalendarClock className="h-3.5 w-3.5 text-[var(--ps-accent)]" />
+                        <CalendarClock className="h-3.5 w-3.5 text-(--ps-accent)" />
                         {form.sessionDurationMinutes} mins · {form.sessionsCount} session
                       </span>
                     </div>
@@ -2960,12 +2960,12 @@ export function AdminServiceCataloguePanel({
           return (
             <div
               key={s.code}
-              className="ps-card rounded-2xl p-4 flex flex-col justify-between gap-4 transition hover:border-[var(--ps-border-strong)]"
+              className="ps-card rounded-2xl p-4 flex flex-col justify-between gap-4 transition hover:border-(--ps-border-strong)"
             >
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[11px] font-bold text-[var(--ps-blue)]">
+                    <span className="font-mono text-[11px] font-bold text-(--ps-blue)">
                       {s.code}
                     </span>
                     <span
@@ -2984,7 +2984,7 @@ export function AdminServiceCataloguePanel({
                       {s.category}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] text-[var(--ps-text-muted)]">
+                  <div className="flex items-center gap-1 text-[10px] text-(--ps-text-muted)">
                     <Globe className="h-3 w-3" />
                     <span>
                       {s.countryCode
@@ -2995,8 +2995,8 @@ export function AdminServiceCataloguePanel({
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-bold text-[var(--ps-text-primary)]">{s.name}</h3>
-                  <p className="mt-0.5 text-[11px] text-[var(--ps-text-secondary)] line-clamp-2">
+                  <h3 className="text-sm font-bold text-(--ps-text-primary)">{s.name}</h3>
+                  <p className="mt-0.5 text-[11px] text-(--ps-text-secondary) line-clamp-2">
                     {s.description}
                   </p>
                 </div>
@@ -3004,16 +3004,16 @@ export function AdminServiceCataloguePanel({
                 {/* Regional Price Strip */}
                 <div className="ps-card-muted grid grid-cols-1 gap-2 rounded-xl p-3 sm:grid-cols-2">
                   <div>
-                    <div className="text-[10px] font-medium text-[var(--ps-text-muted)]">
+                    <div className="text-[10px] font-medium text-(--ps-text-muted)">
                       India Billing (INR)
                     </div>
                     <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
                       {inr && inrSavings > 0 && inrPromo !== null ? (
                         <>
-                          <span className="text-[11px] text-[var(--ps-text-muted)] line-through">
+                          <span className="text-[11px] text-(--ps-text-muted) line-through">
                             {formatMoney("INR", inr.amountMinorUnits)}
                           </span>
-                          <span className="text-sm font-bold text-[var(--ps-accent)]">
+                          <span className="text-sm font-bold text-(--ps-accent)">
                             {formatMoney("INR", inrPromo)}
                           </span>
                           <span
@@ -3027,13 +3027,13 @@ export function AdminServiceCataloguePanel({
                           </span>
                         </>
                       ) : (
-                        <span className="text-sm font-bold text-[var(--ps-text-primary)]">
+                        <span className="text-sm font-bold text-(--ps-text-primary)">
                           {inr ? formatMoney("INR", inr.amountMinorUnits) : "₹0"}
                         </span>
                       )}
                     </div>
                     {inr && (
-                      <div className="text-[10px] text-[var(--ps-text-muted)]">
+                      <div className="text-[10px] text-(--ps-text-muted)">
                         {Math.round(inr.taxRateBps / 100)}% GST ·{" "}
                         {inr.taxInclusive !== false ? "Tax Inclusive" : "Tax Extra"}
                       </div>
@@ -3041,13 +3041,13 @@ export function AdminServiceCataloguePanel({
                   </div>
 
                   <div>
-                    <div className="text-[10px] font-medium text-[var(--ps-text-muted)]">
+                    <div className="text-[10px] font-medium text-(--ps-text-muted)">
                       International Flat (USD)
                     </div>
-                    <div className="mt-0.5 text-sm font-bold text-[var(--ps-text-primary)]">
+                    <div className="mt-0.5 text-sm font-bold text-(--ps-text-primary)">
                       {usd ? formatMoney("USD", usd.amountMinorUnits) : "Not priced"}
                     </div>
-                    <div className="text-[10px] text-[var(--ps-text-muted)]">
+                    <div className="text-[10px] text-(--ps-text-muted)">
                       {usd && usd.taxRateBps > 0
                         ? `${Math.round(usd.taxRateBps / 100)}% tax`
                         : "Direct USD flat billing"}
@@ -3057,7 +3057,7 @@ export function AdminServiceCataloguePanel({
 
                 {/* Metadata & Eligibility Pills */}
                 <div className="flex flex-wrap gap-1.5 text-[10px]">
-                  <span className="rounded-lg border border-[var(--ps-border)] px-2 py-0.5 text-[var(--ps-text-secondary)]">
+                  <span className="rounded-lg border border-(--ps-border) px-2 py-0.5 text-(--ps-text-secondary)">
                     Validity: {s.validityDays}d from{" "}
                     {START_TRIGGER_LABELS[s.validityStartTrigger] || "activation"} ·{" "}
                     {s.usageLimit} credit{s.usageLimit === 1 ? "" : "s"}
@@ -3074,12 +3074,12 @@ export function AdminServiceCataloguePanel({
                     </span>
                   )}
                   {typeof s.activeStudentCount === "number" && (
-                    <span className="rounded-lg border border-[var(--ps-border)] px-2 py-0.5 text-[var(--ps-text-secondary)]">
+                    <span className="rounded-lg border border-(--ps-border) px-2 py-0.5 text-(--ps-text-secondary)">
                       {s.activeStudentCount} Active Student{s.activeStudentCount === 1 ? "" : "s"}
                     </span>
                   )}
                   {(s.countryOverrides?.length ?? 0) > 0 && (
-                    <span className="rounded-lg border border-[var(--ps-border)] px-2 py-0.5 text-[var(--ps-text-muted)]">
+                    <span className="rounded-lg border border-(--ps-border) px-2 py-0.5 text-(--ps-text-muted)">
                       +{s.countryOverrides!.length} Country Override(s)
                     </span>
                   )}
@@ -3097,7 +3097,7 @@ export function AdminServiceCataloguePanel({
                         : ""}
                     </span>
                   )}
-                  <span className="rounded-lg border border-[var(--ps-border)] px-2 py-0.5 text-[var(--ps-text-muted)]">
+                  <span className="rounded-lg border border-(--ps-border) px-2 py-0.5 text-(--ps-text-muted)">
                     {[
                       s.eligibleForIndividualPurchase && "Standalone",
                       s.eligibleForPredefinedPackage && "Packages",
@@ -3110,7 +3110,7 @@ export function AdminServiceCataloguePanel({
               </div>
 
               {/* Action Row */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ps-border)] pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--ps-border) pt-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
@@ -3152,11 +3152,11 @@ export function AdminServiceCataloguePanel({
                 </div>
 
                 {expandedInspectorCode === s.code && (
-                  <div className="mt-3 w-full rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] p-3 text-[11px]">
-                    <p className="font-semibold text-[var(--ps-text-primary)]">
+                  <div className="mt-3 w-full rounded-xl border border-(--ps-border) bg-(--ps-surface-muted) p-3 text-[11px]">
+                    <p className="font-semibold text-(--ps-text-primary)">
                       Mapped Content &amp; Entitlement Rules ({s.code})
                     </p>
-                    <p className="mt-1 text-[var(--ps-text-secondary)]">
+                    <p className="mt-1 text-(--ps-text-secondary)">
                       Mock Access Model:{" "}
                       <strong>{s.mockTestConfig?.accessModel || "none"}</strong> · Attempts per
                       Mock: <strong>{s.mockTestConfig?.attemptsPerExam ?? 1}</strong> · Mapped
@@ -3171,7 +3171,7 @@ export function AdminServiceCataloguePanel({
                       s.contentMapping?.studyMaterialIds?.length ||
                       s.contentMapping?.documentWorkflowTemplate ||
                       s.contentMapping?.combinedServiceCodes?.length) ? (
-                      <p className="mt-1 text-[var(--ps-text-muted)]">
+                      <p className="mt-1 text-(--ps-text-muted)">
                         Resources:{" "}
                         {[
                           s.contentMapping?.coachingProgrammeCodes?.length
@@ -3228,7 +3228,7 @@ export function AdminServiceCataloguePanel({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleStatusChange(s.code, "archived")}
-                      className="rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[var(--ps-text-muted)] hover:text-[var(--ps-rose)]"
+                      className="rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-(--ps-text-muted) hover:text-(--ps-rose)"
                     >
                       Archive
                     </button>
@@ -3241,7 +3241,7 @@ export function AdminServiceCataloguePanel({
       </div>
 
       {filtered.length === 0 && (
-        <div className="ps-card-muted rounded-2xl p-8 text-center text-xs text-[var(--ps-text-muted)]">
+        <div className="ps-card-muted rounded-2xl p-8 text-center text-xs text-(--ps-text-muted)">
           <Layers className="mx-auto mb-2 h-6 w-6 opacity-50" />
           No services match your active filters.
         </div>
@@ -3251,12 +3251,12 @@ export function AdminServiceCataloguePanel({
       {historyService && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
           <div className="ps-card max-w-lg w-full rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--ps-border)] pb-3">
+            <div className="flex items-center justify-between border-b border-(--ps-border) pb-3">
               <div>
-                <h3 className="font-serif text-base font-bold text-[var(--ps-text-primary)]">
+                <h3 className="font-serif text-base font-bold text-(--ps-text-primary)">
                   Pricing & Version History — {historyService.code}
                 </h3>
-                <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                <p className="text-[11px] text-(--ps-text-secondary)">
                   Current Version v{historyService.version} · Existing purchases retain their original transaction pricing.
                 </p>
               </div>
@@ -3271,7 +3271,7 @@ export function AdminServiceCataloguePanel({
 
             <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
               {(historyService.versionHistory || []).length === 0 ? (
-                <p className="text-xs text-[var(--ps-text-muted)]">
+                <p className="text-xs text-(--ps-text-muted)">
                   No recorded version changes yet.
                 </p>
               ) : (
@@ -3283,15 +3283,15 @@ export function AdminServiceCataloguePanel({
                     return (
                       <div key={v.version} className="ps-card-muted rounded-xl p-3 space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-[var(--ps-text-primary)]">
+                          <span className="font-semibold text-(--ps-text-primary)">
                             Version v{v.version}
                           </span>
-                          <span className="text-[10px] text-[var(--ps-text-muted)]">
+                          <span className="text-[10px] text-(--ps-text-muted)">
                             {new Date(v.updatedAt).toLocaleString()}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[var(--ps-text-secondary)]">{v.summary}</p>
-                        <div className="flex flex-wrap gap-3 text-[11px] text-[var(--ps-text-primary)]">
+                        <p className="text-[11px] text-(--ps-text-secondary)">{v.summary}</p>
+                        <div className="flex flex-wrap gap-3 text-[11px] text-(--ps-text-primary)">
                           <span>
                             INR:{" "}
                             {vInr ? formatMoney("INR", vInr.amountMinorUnits) : "N/A"}

@@ -367,7 +367,7 @@ export function StudentPathwayFlow({
           <h3 className="text-sm font-semibold" style={{ color: "var(--ps-text)" }}>
             Country-Specific Milestones ({sortedStages.length})
           </h3>
-          <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+          <div className="space-y-2.5 max-h-135 overflow-y-auto pr-1">
             {sortedStages.map((stage) => {
               const isSelected = selectedStage?.stageKey === stage.stageKey;
               const badgeStyle = getStatusBadgeStyle(stage.stageStatus);
@@ -491,10 +491,10 @@ export function StudentPathwayFlow({
                     Prerequisites
                   </p>
                   <ul className="mt-1 list-disc pl-4 space-y-0.5" style={{ color: "var(--ps-text-muted)" }}>
-                    {stageDeps.map((dep, idx) => {
+                    {stageDeps.map((dep) => {
                       const pre = sortedStages.find((s) => s.stageKey === dep.fromStageKey);
                       return (
-                        <li key={idx}>
+                        <li key={`${dep.fromStageKey}-${dep.toStageKey}-${dep.condition ?? ""}`}>
                           {pre ? `Step ${pre.order}: ${pre.name}` : dep.fromStageKey}
                           {dep.condition ? ` (${dep.condition})` : ""}
                         </li>

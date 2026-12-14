@@ -639,7 +639,7 @@ export function AdminShellFrame({
     setExpandedItems((prev) => ({ ...prev, [label]: !prev[label] }));
   };
 
-  const handleGlobalSearch = (e: React.FormEvent) => {
+  const handleGlobalSearch = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const q = globalSearch.trim();
     router.push(q ? `/admin/students/?search=${encodeURIComponent(q)}` : "/admin/students/");
@@ -773,7 +773,7 @@ export function AdminShellFrame({
                             className={`flex flex-1 items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium transition-all ${
                               active
                                 ? resolvedTheme === "light"
-                                  ? "bg-gradient-to-r from-[#C7A75E] to-[#B08E43] text-[#101B2B] font-semibold shadow-sm"
+                                  ? "bg-linear-to-r from-[#C7A75E] to-[#B08E43] text-[#101B2B] font-semibold shadow-sm"
                                   : "border border-[#C7AA68]/45 bg-[#20324B] text-[#F4DDA1] font-semibold shadow-[inset_3px_0_0_#C7AA68]"
                                 : "border border-transparent text-slate-300 hover:bg-white/8 hover:text-white"
                             }`}
@@ -917,7 +917,7 @@ export function AdminShellFrame({
       {/* Desktop Fixed Navy Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-30 hidden border-r transition-all duration-200 lg:block ${
-          collapsed ? "w-[76px]" : "w-[268px]"
+          collapsed ? "w-19" : "w-67"
         }`}
         style={{
           backgroundColor: "var(--ps-sidebar-bg)",
@@ -957,7 +957,7 @@ export function AdminShellFrame({
       {/* Main Content Region */}
       <div
         className={`flex min-h-screen flex-col transition-all duration-200 ${
-          collapsed ? "lg:pl-[76px]" : "lg:pl-[268px]"
+          collapsed ? "lg:pl-19" : "lg:pl-67"
         }`}
       >
         {/* Crisp Theme-Aware Global Top Header (White in Light Mode, Deep Slate in Dark Mode) */}
@@ -968,7 +968,7 @@ export function AdminShellFrame({
             borderColor: "var(--ps-border)",
           }}
         >
-          <div className="flex min-w-0 max-w-[260px] shrink items-center gap-3">
+          <div className="flex min-w-0 max-w-65 shrink items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -1007,7 +1007,7 @@ export function AdminShellFrame({
           </div>
 
           {/* Centered Global Search + Command Palette Trigger */}
-          <div className="hidden min-w-[220px] max-w-md flex-1 items-center gap-2 md:flex">
+          <div className="hidden min-w-55 max-w-md flex-1 items-center gap-2 md:flex">
             <form onSubmit={handleGlobalSearch} className="relative flex-1">
               <Search
                 className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5"
@@ -1088,7 +1088,7 @@ export function AdminShellFrame({
               >
                 <Bell className="h-4 w-4" />
                 {totalAlerts > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[9px] font-bold text-white">
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#DC2626] px-1 text-[9px] font-bold text-white">
                     {totalAlerts > 99 ? "99+" : totalAlerts}
                   </span>
                 )}
@@ -1244,18 +1244,18 @@ export function AdminShellFrame({
                 aria-label="Account menu"
                 className="ps-btn-secondary flex items-center gap-2 rounded-2xl px-2.5 py-1.5 text-left"
               >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#142D4C] to-[#264B7A] text-[11px] font-bold text-[#F4DDA1]">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[#142D4C] to-[#264B7A] text-[11px] font-bold text-[#F4DDA1]">
                   {initials}
                 </div>
                 <div className="hidden leading-tight sm:block">
                   <p
-                    className="max-w-[130px] truncate text-xs font-semibold"
+                    className="max-w-32.5 truncate text-xs font-semibold"
                     style={{ color: "var(--ps-text-primary)" }}
                   >
                     {displayName}
                   </p>
                   <p
-                    className="max-w-[130px] truncate text-[10px] capitalize"
+                    className="max-w-32.5 truncate text-[10px] capitalize"
                     style={{ color: "var(--ps-text-secondary)" }}
                   >
                     {designation} · {roleLabel}

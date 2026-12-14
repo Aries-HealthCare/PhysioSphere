@@ -466,7 +466,7 @@ function AnalyticsContent() {
                   onChange={(e) => setCustomStart(e.target.value)}
                   className="ps-input rounded-lg px-2.5 py-1"
                 />
-                <span className="text-[var(--ps-text-muted)]">to</span>
+                <span className="text-(--ps-text-muted)">to</span>
                 <input
                   type="date"
                   value={customEnd}
@@ -588,10 +588,10 @@ function AnalyticsContent() {
               ["Registered / Paid Students", `${enterprise.executive.studentRegistrations} / ${enterprise.executive.paidStudents}`],
             ].map(([label, val]) => (
               <div key={String(label)} className="ps-card rounded-2xl p-4">
-                <p className="text-[11px] font-medium text-[var(--ps-text-secondary)] uppercase">
+                <p className="text-[11px] font-medium text-(--ps-text-secondary) uppercase">
                   {label}
                 </p>
-                <p className="mt-1.5 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
+                <p className="mt-1.5 font-serif text-2xl font-bold text-(--ps-text-primary)">
                   {val}
                 </p>
               </div>
@@ -601,12 +601,12 @@ function AnalyticsContent() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Business Targets Progress */}
             <div className="ps-card rounded-2xl p-6 space-y-4 lg:col-span-7">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <TrendingUp className="h-5 w-5 text-[var(--ps-accent)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <TrendingUp className="h-5 w-5 text-(--ps-accent)" />
                 <span>Business Target Attainment ({enterprise.window.days}d window)</span>
               </h2>
               {enterprise.financeRestricted || !enterprise.finance ? (
-                <p className="text-[var(--ps-text-secondary)]">
+                <p className="text-(--ps-text-secondary)">
                   Financial target ratios require Finance or Revenue Analytics permissions.
                 </p>
               ) : (
@@ -622,16 +622,16 @@ function AnalyticsContent() {
                     const b = block as TargetBlock;
                     return (
                       <div key={String(title)} className="space-y-1">
-                        <div className="flex justify-between text-[var(--ps-text-primary)] font-medium">
+                        <div className="flex justify-between text-(--ps-text-primary) font-medium">
                           <span>{String(title)}</span>
                           <span>
                             {isCurrency ? formatInr(b.actual) : b.actual} /{" "}
                             {isCurrency ? formatInr(b.target) : b.target} ({b.achievementPercent}%)
                           </span>
                         </div>
-                        <div className="h-2.5 overflow-hidden rounded-full bg-[var(--ps-surface-muted)]">
+                        <div className="h-2.5 overflow-hidden rounded-full bg-(--ps-surface-muted)">
                           <div
-                            className="h-full rounded-full bg-[var(--ps-accent)]"
+                            className="h-full rounded-full bg-(--ps-accent)"
                             style={{ width: `${Math.min(100, Math.max(2, b.achievementPercent))}%` }}
                           />
                         </div>
@@ -644,12 +644,12 @@ function AnalyticsContent() {
 
             {/* Lead Sources Conversion */}
             <div className="ps-card rounded-2xl p-6 space-y-3 lg:col-span-5">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <Users className="h-5 w-5 text-[var(--ps-blue)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <Users className="h-5 w-5 text-(--ps-blue)" />
                 <span>Lead Source Performance</span>
               </h2>
               {enterprise.leadSources.length === 0 ? (
-                <p className="text-[var(--ps-text-secondary)]">No leads recorded in this date range.</p>
+                <p className="text-(--ps-text-secondary)">No leads recorded in this date range.</p>
               ) : (
                 <div className="space-y-2">
                   {enterprise.leadSources.map((ls) => (
@@ -657,10 +657,10 @@ function AnalyticsContent() {
                       key={ls.source}
                       className="ps-card-muted flex items-center justify-between rounded-xl px-3.5 py-2.5"
                     >
-                      <span className="font-semibold capitalize text-[var(--ps-text-primary)]">
+                      <span className="font-semibold capitalize text-(--ps-text-primary)">
                         {ls.source.replace(/_/g, " ")}
                       </span>
-                      <span className="text-[var(--ps-text-secondary)]">
+                      <span className="text-(--ps-text-secondary)">
                         {ls.totalLeads} leads · {ls.convertedLeads} converted ({ls.conversionRatePercent}%)
                       </span>
                     </div>
@@ -675,11 +675,11 @@ function AnalyticsContent() {
             <div className="ps-card rounded-2xl p-6 space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                    <BarChart3 className="h-5 w-5 text-[var(--ps-accent)]" />
+                  <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                    <BarChart3 className="h-5 w-5 text-(--ps-accent)" />
                     <span>Free Student Registration &amp; Registration Universe KPIs</span>
                   </h2>
-                  <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+                  <p className="mt-1 text-xs text-(--ps-text-secondary)">
                     Real-time organic, Registration Universe funnel, and conversion telemetry (targets are editable business objectives: Initial 50, Growth 100, Advanced 300/day).
                   </p>
                 </div>
@@ -697,8 +697,8 @@ function AnalyticsContent() {
                       onClick={() => void handleSaveDailyTarget(Number(targetVal))}
                       className={`rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
                         dailyTargetValue === Number(targetVal)
-                          ? "border-[var(--ps-accent)] bg-[var(--ps-accent-soft)] text-[var(--ps-accent)]"
-                          : "border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)]"
+                          ? "border-(--ps-accent) bg-(--ps-accent-soft) text-(--ps-accent)"
+                          : "border-(--ps-border) text-(--ps-text-secondary) hover:text-(--ps-text-primary)"
                       }`}
                     >
                       {label}
@@ -725,7 +725,7 @@ function AnalyticsContent() {
               </div>
 
               {dailyTargetStatus && (
-                <p className="text-[11px] font-semibold text-[var(--ps-emerald)]">
+                <p className="text-[11px] font-semibold text-(--ps-emerald)">
                   {dailyTargetStatus}
                 </p>
               )}
@@ -765,10 +765,10 @@ function AnalyticsContent() {
                   ],
                 ].map(([label, val]) => (
                   <div key={String(label)} className="ps-card-muted rounded-xl p-3">
-                    <p className="text-[10px] font-medium text-[var(--ps-text-secondary)] uppercase">
+                    <p className="text-[10px] font-medium text-(--ps-text-secondary) uppercase">
                       {label}
                     </p>
-                    <p className="mt-1 font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+                    <p className="mt-1 font-serif text-lg font-bold text-(--ps-text-primary)">
                       {val}
                     </p>
                   </div>
@@ -777,11 +777,11 @@ function AnalyticsContent() {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div className="ps-card-muted rounded-xl p-3.5 space-y-2">
-                  <p className="text-[11px] font-semibold text-[var(--ps-text-primary)]">
+                  <p className="text-[11px] font-semibold text-(--ps-text-primary)">
                     Registrations by Country Interest
                   </p>
                   {enterprise.marketingRegistrationKpis.registrationsByCountryInterest.length === 0 ? (
-                    <p className="text-[var(--ps-text-muted)]">No registrations in window.</p>
+                    <p className="text-(--ps-text-muted)">No registrations in window.</p>
                   ) : (
                     enterprise.marketingRegistrationKpis.registrationsByCountryInterest.slice(0, 6).map((c) => (
                       <div key={c.countryCode} className="flex justify-between">
@@ -793,11 +793,11 @@ function AnalyticsContent() {
                 </div>
 
                 <div className="ps-card-muted rounded-xl p-3.5 space-y-2">
-                  <p className="text-[11px] font-semibold text-[var(--ps-text-primary)]">
+                  <p className="text-[11px] font-semibold text-(--ps-text-primary)">
                     Registrations by Originating Page
                   </p>
                   {enterprise.marketingRegistrationKpis.registrationsByOriginatingPage.length === 0 ? (
-                    <p className="text-[var(--ps-text-muted)]">No attributed pages yet.</p>
+                    <p className="text-(--ps-text-muted)">No attributed pages yet.</p>
                   ) : (
                     enterprise.marketingRegistrationKpis.registrationsByOriginatingPage.slice(0, 6).map((p) => (
                       <div key={p.originatingPage} className="flex justify-between gap-2">
@@ -809,11 +809,11 @@ function AnalyticsContent() {
                 </div>
 
                 <div className="ps-card-muted rounded-xl p-3.5 space-y-2">
-                  <p className="text-[11px] font-semibold text-[var(--ps-text-primary)]">
+                  <p className="text-[11px] font-semibold text-(--ps-text-primary)">
                     Most Explored Service Spheres
                   </p>
                   {enterprise.marketingRegistrationKpis.mostExploredServiceSpheres.length === 0 ? (
-                    <p className="text-[var(--ps-text-muted)]">No sphere interactions recorded.</p>
+                    <p className="text-(--ps-text-muted)">No sphere interactions recorded.</p>
                   ) : (
                     enterprise.marketingRegistrationKpis.mostExploredServiceSpheres.slice(0, 6).map((s) => (
                       <div key={s.sphereKey} className="flex justify-between gap-2">
@@ -832,21 +832,21 @@ function AnalyticsContent() {
             <button
               type="button"
               onClick={() => setShowDefinitions((prev) => !prev)}
-              className="flex w-full items-center justify-between font-semibold text-[var(--ps-text-primary)]"
+              className="flex w-full items-center justify-between font-semibold text-(--ps-text-primary)"
             >
               <span className="flex items-center gap-2">
-                <Info className="h-4 w-4 text-[var(--ps-blue)]" />
+                <Info className="h-4 w-4 text-(--ps-blue)" />
                 Metric Calculation &amp; Database Source Definitions ({enterprise.metricDefinitions.length})
               </span>
-              <span className="text-[var(--ps-blue)]">{showDefinitions ? "Hide" : "Show Formulas"}</span>
+              <span className="text-(--ps-blue)">{showDefinitions ? "Hide" : "Show Formulas"}</span>
             </button>
             {showDefinitions && (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 pt-2">
                 {enterprise.metricDefinitions.map((m) => (
                   <div key={m.metric} className="ps-card-muted rounded-xl p-3 space-y-1">
-                    <strong className="text-[var(--ps-text-primary)]">{m.metric}</strong>
-                    <p className="text-[var(--ps-text-secondary)]">{m.formula}</p>
-                    <p className="text-[10px] font-mono text-[var(--ps-blue)]">{m.source}</p>
+                    <strong className="text-(--ps-text-primary)">{m.metric}</strong>
+                    <p className="text-(--ps-text-secondary)">{m.formula}</p>
+                    <p className="text-[10px] font-mono text-(--ps-blue)">{m.source}</p>
                   </div>
                 ))}
               </div>
@@ -858,19 +858,19 @@ function AnalyticsContent() {
       {/* TAB 2: COUNTRY INTELLIGENCE (RESIDENCE vs DESTINATION SEPARATED) */}
       {tab === "countries" && enterprise && (
         <div className="space-y-6 text-xs">
-          <div className="ps-card-muted flex items-center gap-2 rounded-2xl px-4 py-3 text-[var(--ps-text-primary)]">
-            <Globe2 className="h-4 w-4 shrink-0 text-[var(--ps-accent)]" />
+          <div className="ps-card-muted flex items-center gap-2 rounded-2xl px-4 py-3 text-(--ps-text-primary)">
+            <Globe2 className="h-4 w-4 shrink-0 text-(--ps-accent)" />
             <span>{enterprise.countries.separationNotice}</span>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="ps-card rounded-2xl p-6 space-y-3 overflow-x-auto">
-              <h2 className="text-base font-semibold text-[var(--ps-text-primary)]">
+              <h2 className="text-base font-semibold text-(--ps-text-primary)">
                 By Student Country of Residence
               </h2>
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--ps-border)] text-[var(--ps-text-secondary)]">
+                  <tr className="border-b border-(--ps-border) text-(--ps-text-secondary)">
                     <th className="py-2 pr-3">Residence Country</th>
                     <th className="py-2 pr-3">Registered</th>
                     <th className="py-2 pr-3">Email Verified</th>
@@ -880,14 +880,14 @@ function AnalyticsContent() {
                 <tbody>
                   {enterprise.countries.byResidenceCountry.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-4 text-[var(--ps-text-muted)]">
+                      <td colSpan={4} className="py-4 text-(--ps-text-muted)">
                         No student registrations in selected period.
                       </td>
                     </tr>
                   ) : (
                     enterprise.countries.byResidenceCountry.map((row) => (
-                      <tr key={row.country} className="border-b border-[var(--ps-border)]/50">
-                        <td className="py-2.5 pr-3 font-semibold text-[var(--ps-text-primary)]">
+                      <tr key={row.country} className="border-b border-(--ps-border)/50">
+                        <td className="py-2.5 pr-3 font-semibold text-(--ps-text-primary)">
                           {row.country}
                         </td>
                         <td className="py-2.5 pr-3">{row.registeredStudents}</td>
@@ -901,12 +901,12 @@ function AnalyticsContent() {
             </div>
 
             <div className="ps-card rounded-2xl p-6 space-y-3 overflow-x-auto">
-              <h2 className="text-base font-semibold text-[var(--ps-text-primary)]">
+              <h2 className="text-base font-semibold text-(--ps-text-primary)">
                 By Selected Career Destination
               </h2>
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--ps-border)] text-[var(--ps-text-secondary)]">
+                  <tr className="border-b border-(--ps-border) text-(--ps-text-secondary)">
                     <th className="py-2 pr-3">Destination</th>
                     <th className="py-2 pr-3">Students</th>
                     <th className="py-2 pr-3">Paid Orders</th>
@@ -916,19 +916,19 @@ function AnalyticsContent() {
                 <tbody>
                   {enterprise.countries.bySelectedDestination.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-4 text-[var(--ps-text-muted)]">
+                      <td colSpan={4} className="py-4 text-(--ps-text-muted)">
                         No destination activity in selected period.
                       </td>
                     </tr>
                   ) : (
                     enterprise.countries.bySelectedDestination.map((row) => (
-                      <tr key={row.destinationCode} className="border-b border-[var(--ps-border)]/50">
-                        <td className="py-2.5 pr-3 font-semibold text-[var(--ps-accent)]">
+                      <tr key={row.destinationCode} className="border-b border-(--ps-border)/50">
+                        <td className="py-2.5 pr-3 font-semibold text-(--ps-accent)">
                           {row.destinationCode}
                         </td>
                         <td className="py-2.5 pr-3">{row.students}</td>
                         <td className="py-2.5 pr-3">{row.paidOrders}</td>
-                        <td className="py-2.5 font-semibold text-[var(--ps-text-primary)]">
+                        <td className="py-2.5 font-semibold text-(--ps-text-primary)">
                           {formatInr(row.grossRevenueInr)}
                         </td>
                       </tr>
@@ -945,7 +945,7 @@ function AnalyticsContent() {
       {tab === "finance" && enterprise && (
         <div className="space-y-6 text-xs">
           {enterprise.financeRestricted || !enterprise.finance ? (
-            <div className="ps-card rounded-2xl p-6 flex items-center gap-3 text-[var(--ps-badge-amber-text)]">
+            <div className="ps-card rounded-2xl p-6 flex items-center gap-3 text-(--ps-badge-amber-text)">
               <ShieldAlert className="h-5 w-5" />
               <span>
                 Financial &amp; Profit-and-Loss figures are restricted by RBAC (requires Finance or
@@ -965,10 +965,10 @@ function AnalyticsContent() {
                 ["Outstanding Receivables", formatInr(enterprise.finance.outstandingReceivablesInr)],
               ].map(([label, val]) => (
                 <div key={String(label)} className="ps-card rounded-2xl p-4">
-                  <p className="text-[11px] font-medium text-[var(--ps-text-secondary)] uppercase">
+                  <p className="text-[11px] font-medium text-(--ps-text-secondary) uppercase">
                     {label}
                   </p>
-                  <p className="mt-1.5 font-serif text-xl font-bold text-[var(--ps-text-primary)]">
+                  <p className="mt-1.5 font-serif text-xl font-bold text-(--ps-text-primary)">
                     {val}
                   </p>
                 </div>
@@ -978,17 +978,17 @@ function AnalyticsContent() {
 
           <div className="ps-card rounded-2xl p-6 space-y-4 overflow-x-auto">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-[var(--ps-text-primary)]">
+              <h2 className="text-base font-semibold text-(--ps-text-primary)">
                 Service, Package &amp; Mock Examination Sales ({enterprise.commerce.totalPaidOrders} paid orders)
               </h2>
               <div className="flex flex-wrap gap-2 text-[11px]">
-                <span className="rounded-full px-3 py-1 bg-[var(--ps-badge-blue-bg)] text-[var(--ps-badge-blue-text)] font-semibold">
+                <span className="rounded-full px-3 py-1 bg-(--ps-badge-blue-bg) text-(--ps-badge-blue-text) font-semibold">
                   Mock Exams: {enterprise.commerce.mockExamSalesCount}
                 </span>
-                <span className="rounded-full px-3 py-1 bg-[var(--ps-badge-gold-bg)] text-[var(--ps-badge-gold-text)] font-semibold">
+                <span className="rounded-full px-3 py-1 bg-(--ps-badge-gold-bg) text-(--ps-badge-gold-text) font-semibold">
                   Predefined Packages: {enterprise.commerce.predefinedPackageSalesCount}
                 </span>
-                <span className="rounded-full px-3 py-1 bg-[var(--ps-badge-emerald-bg)] text-[var(--ps-badge-emerald-text)] font-semibold">
+                <span className="rounded-full px-3 py-1 bg-(--ps-badge-emerald-bg) text-(--ps-badge-emerald-text) font-semibold">
                   Custom Packages: {enterprise.commerce.customPackageSalesCount}
                 </span>
               </div>
@@ -996,7 +996,7 @@ function AnalyticsContent() {
 
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--ps-border)] text-[var(--ps-text-secondary)]">
+                <tr className="border-b border-(--ps-border) text-(--ps-text-secondary)">
                   <th className="py-2 pr-3">Code</th>
                   <th className="py-2 pr-3">Item Name</th>
                   <th className="py-2 pr-3">Type</th>
@@ -1007,15 +1007,15 @@ function AnalyticsContent() {
               <tbody>
                 {enterprise.commerce.byService.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-4 text-[var(--ps-text-muted)]">
+                    <td colSpan={5} className="py-4 text-(--ps-text-muted)">
                       No paid items recorded in this window.
                     </td>
                   </tr>
                 ) : (
                   enterprise.commerce.byService.map((item) => (
-                    <tr key={item.itemCode} className="border-b border-[var(--ps-border)]/50">
-                      <td className="py-2.5 pr-3 font-mono text-[var(--ps-blue)]">{item.itemCode}</td>
-                      <td className="py-2.5 pr-3 font-semibold text-[var(--ps-text-primary)]">
+                    <tr key={item.itemCode} className="border-b border-(--ps-border)/50">
+                      <td className="py-2.5 pr-3 font-mono text-(--ps-blue)">{item.itemCode}</td>
+                      <td className="py-2.5 pr-3 font-semibold text-(--ps-text-primary)">
                         {item.itemName}
                       </td>
                       <td className="py-2.5 pr-3 capitalize">{item.itemType}</td>
@@ -1035,12 +1035,12 @@ function AnalyticsContent() {
         <div className="space-y-6 text-xs">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="ps-card rounded-2xl p-6 space-y-3 overflow-x-auto">
-              <h2 className="text-base font-semibold text-[var(--ps-text-primary)]">
+              <h2 className="text-base font-semibold text-(--ps-text-primary)">
                 Pathway Completion by Country ({enterprise.pathways.totalAssigned} assigned)
               </h2>
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--ps-border)] text-[var(--ps-text-secondary)]">
+                  <tr className="border-b border-(--ps-border) text-(--ps-text-secondary)">
                     <th className="py-2 pr-3">Country</th>
                     <th className="py-2 pr-3">Students</th>
                     <th className="py-2 pr-3">Avg Progress</th>
@@ -1049,8 +1049,8 @@ function AnalyticsContent() {
                 </thead>
                 <tbody>
                   {enterprise.pathways.byCountry.map((pw) => (
-                    <tr key={pw.countryCode} className="border-b border-[var(--ps-border)]/50">
-                      <td className="py-2.5 pr-3 font-semibold text-[var(--ps-accent)]">
+                    <tr key={pw.countryCode} className="border-b border-(--ps-border)/50">
+                      <td className="py-2.5 pr-3 font-semibold text-(--ps-accent)">
                         {pw.countryCode}
                       </td>
                       <td className="py-2.5 pr-3">{pw.students}</td>
@@ -1063,12 +1063,12 @@ function AnalyticsContent() {
             </div>
 
             <div className="ps-card rounded-2xl p-6 space-y-3 overflow-x-auto">
-              <h2 className="text-base font-semibold text-[var(--ps-text-primary)]">
+              <h2 className="text-base font-semibold text-(--ps-text-primary)">
                 Employee Lead Conversion Performance
               </h2>
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--ps-border)] text-[var(--ps-text-secondary)]">
+                  <tr className="border-b border-(--ps-border) text-(--ps-text-secondary)">
                     <th className="py-2 pr-3">Employee</th>
                     <th className="py-2 pr-3">Assigned</th>
                     <th className="py-2 pr-3">Converted</th>
@@ -1077,13 +1077,13 @@ function AnalyticsContent() {
                 </thead>
                 <tbody>
                   {enterprise.operations.employeePerformance.map((emp) => (
-                    <tr key={emp.userId} className="border-b border-[var(--ps-border)]/50">
-                      <td className="py-2.5 pr-3 font-semibold text-[var(--ps-text-primary)]">
+                    <tr key={emp.userId} className="border-b border-(--ps-border)/50">
+                      <td className="py-2.5 pr-3 font-semibold text-(--ps-text-primary)">
                         {emp.fullName}
                       </td>
                       <td className="py-2.5 pr-3">{emp.assignedLeads}</td>
                       <td className="py-2.5 pr-3">{emp.convertedLeads}</td>
-                      <td className="py-2.5 font-semibold text-[var(--ps-emerald)]">
+                      <td className="py-2.5 font-semibold text-(--ps-emerald)">
                         {emp.conversionRatePercent}%
                       </td>
                     </tr>
@@ -1094,12 +1094,12 @@ function AnalyticsContent() {
           </div>
 
           <div className="ps-card rounded-2xl p-6 space-y-3 overflow-x-auto">
-            <h2 className="text-base font-semibold text-[var(--ps-text-primary)]">
+            <h2 className="text-base font-semibold text-(--ps-text-primary)">
               Professor &amp; Mentor Performance Report
             </h2>
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--ps-border)] text-[var(--ps-text-secondary)]">
+                <tr className="border-b border-(--ps-border) text-(--ps-text-secondary)">
                   <th className="py-2 pr-3">Faculty Member</th>
                   <th className="py-2 pr-3">Assigned Students</th>
                   <th className="py-2 pr-3">Scheduled</th>
@@ -1110,10 +1110,10 @@ function AnalyticsContent() {
               </thead>
               <tbody>
                 {enterprise.operations.professorPerformance.map((prof) => (
-                  <tr key={prof.userId} className="border-b border-[var(--ps-border)]/50">
-                    <td className="py-2.5 pr-3 font-semibold text-[var(--ps-text-primary)]">
+                  <tr key={prof.userId} className="border-b border-(--ps-border)/50">
+                    <td className="py-2.5 pr-3 font-semibold text-(--ps-text-primary)">
                       {prof.fullName}
-                      <span className="block text-[10px] font-normal text-[var(--ps-text-secondary)]">
+                      <span className="block text-[10px] font-normal text-(--ps-text-secondary)">
                         {prof.designation}
                       </span>
                     </td>
@@ -1144,8 +1144,8 @@ function AnalyticsContent() {
               ],
             ].map(([label, val]) => (
               <div key={label} className="ps-card rounded-2xl p-4">
-                <p className="text-[var(--ps-text-secondary)]">{label}</p>
-                <p className="mt-1.5 font-serif text-xl font-bold text-[var(--ps-text-primary)]">
+                <p className="text-(--ps-text-secondary)">{label}</p>
+                <p className="mt-1.5 font-serif text-xl font-bold text-(--ps-text-primary)">
                   {val}
                 </p>
               </div>
@@ -1154,8 +1154,8 @@ function AnalyticsContent() {
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="ps-card rounded-2xl p-6 space-y-3">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <BarChart3 className="h-5 w-5 text-[var(--ps-accent)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <BarChart3 className="h-5 w-5 text-(--ps-accent)" />
                 <span>Score Distribution ({report.scoreStats.evaluatedResults} evaluated)</span>
               </h2>
               {[
@@ -1169,15 +1169,15 @@ function AnalyticsContent() {
                 const pct = Math.round(((count as number) / denom) * 100);
                 return (
                   <div key={String(band)} className="space-y-1">
-                    <div className="flex justify-between text-[var(--ps-text-secondary)]">
+                    <div className="flex justify-between text-(--ps-text-secondary)">
                       <span>{band}</span>
                       <span>
                         {count} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-[var(--ps-surface-muted)]">
+                    <div className="h-2 overflow-hidden rounded-full bg-(--ps-surface-muted)">
                       <div
-                        className="h-full rounded-full bg-[var(--ps-blue)]"
+                        className="h-full rounded-full bg-(--ps-blue)"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -1187,26 +1187,26 @@ function AnalyticsContent() {
             </div>
 
             <div className="ps-card rounded-2xl p-6 space-y-3">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <TrendingUp className="h-5 w-5 text-[var(--ps-blue)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <TrendingUp className="h-5 w-5 text-(--ps-blue)" />
                 <span>Subject Accuracy Across Cohorts</span>
               </h2>
               {report.subjectDifficulty.length === 0 ? (
-                <p className="text-[var(--ps-text-secondary)]">
+                <p className="text-(--ps-text-secondary)">
                   No scored examination submissions recorded yet.
                 </p>
               ) : (
                 report.subjectDifficulty.map((s) => (
                   <div key={s.label} className="space-y-1">
-                    <div className="flex justify-between text-[var(--ps-text-secondary)]">
+                    <div className="flex justify-between text-(--ps-text-secondary)">
                       <span>{s.label}</span>
                       <span>
                         {s.correct}/{s.total} ({s.accuracyPercent}%)
                       </span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-[var(--ps-surface-muted)]">
+                    <div className="h-2 overflow-hidden rounded-full bg-(--ps-surface-muted)">
                       <div
-                        className="h-full rounded-full bg-[var(--ps-accent)]"
+                        className="h-full rounded-full bg-(--ps-accent)"
                         style={{ width: `${Math.max(3, s.accuracyPercent)}%` }}
                       />
                     </div>
@@ -1217,19 +1217,19 @@ function AnalyticsContent() {
           </div>
 
           <div className="ps-card rounded-2xl p-6 space-y-3">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-              <Activity className="h-5 w-5 text-[var(--ps-accent)]" />
+            <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+              <Activity className="h-5 w-5 text-(--ps-accent)" />
               <span>Question Item Analysis ({report.questionPerformance.length})</span>
             </h2>
             {report.questionPerformance.length === 0 ? (
-              <p className="text-[var(--ps-text-secondary)]">
+              <p className="text-(--ps-text-secondary)">
                 Item-level statistics appear after student submissions.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-[var(--ps-border)] text-[11px] text-[var(--ps-text-secondary)] uppercase">
+                    <tr className="border-b border-(--ps-border) text-[11px] text-(--ps-text-secondary) uppercase">
                       <th className="py-2 pr-3">Code</th>
                       <th className="py-2 pr-3">Subject / Topic</th>
                       <th className="py-2 pr-3">Attempts</th>
@@ -1237,24 +1237,24 @@ function AnalyticsContent() {
                       <th className="py-2">Review Flag</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--ps-border)]/50">
+                  <tbody className="divide-y divide-(--ps-border)/50">
                     {report.questionPerformance.slice(0, 25).map((q) => (
                       <tr key={q.questionCode}>
-                        <td className="py-2 pr-3 font-mono font-semibold text-[var(--ps-accent)]">
+                        <td className="py-2 pr-3 font-mono font-semibold text-(--ps-accent)">
                           {q.questionCode}
                         </td>
-                        <td className="py-2 pr-3 text-[var(--ps-text-secondary)]">
+                        <td className="py-2 pr-3 text-(--ps-text-secondary)">
                           {q.subject} · {q.topic}
                         </td>
-                        <td className="py-2 pr-3 text-[var(--ps-text-primary)]">{q.attempts}</td>
-                        <td className="py-2 pr-3 text-[var(--ps-blue)]">{q.successRatePercent}%</td>
+                        <td className="py-2 pr-3 text-(--ps-text-primary)">{q.attempts}</td>
+                        <td className="py-2 pr-3 text-(--ps-blue)">{q.successRatePercent}%</td>
                         <td className="py-2">
                           {q.requiresReview ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-badge-amber-bg)] px-2 py-0.5 text-[var(--ps-badge-amber-text)]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-(--ps-badge-amber-bg) px-2 py-0.5 text-(--ps-badge-amber-text)">
                               <AlertTriangle className="h-3 w-3" /> Needs Review
                             </span>
                           ) : (
-                            <span className="text-[var(--ps-text-muted)]">OK</span>
+                            <span className="text-(--ps-text-muted)">OK</span>
                           )}
                         </td>
                       </tr>
@@ -1272,11 +1272,11 @@ function AnalyticsContent() {
         <div className="ps-card rounded-2xl p-6 text-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <AlertTriangle className="h-5 w-5 text-[var(--ps-accent)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <AlertTriangle className="h-5 w-5 text-(--ps-accent)" />
                 <span>Student Intervention Centre ({interventions.length})</span>
               </h2>
-              <p className="mt-0.5 text-[var(--ps-text-secondary)]">
+              <p className="mt-0.5 text-(--ps-text-secondary)">
                 Supportive outreach queue for low scores, timed-out attempts, document corrections,
                 and missed study goals.
               </p>
@@ -1292,7 +1292,7 @@ function AnalyticsContent() {
           </div>
 
           {scanResultMsg && (
-            <p className="rounded-xl border border-[var(--ps-badge-emerald-border)] bg-[var(--ps-badge-emerald-bg)] px-4 py-2 text-[var(--ps-badge-emerald-text)]">
+            <p className="rounded-xl border border-(--ps-badge-emerald-border) bg-(--ps-badge-emerald-bg) px-4 py-2 text-(--ps-badge-emerald-text)">
               {scanResultMsg}
             </p>
           )}
@@ -1313,7 +1313,7 @@ function AnalyticsContent() {
           </div>
 
           {interventions.length === 0 ? (
-            <p className="text-[var(--ps-text-secondary)]">
+            <p className="text-(--ps-text-secondary)">
               No intervention tasks match the current filter.
             </p>
           ) : (
@@ -1323,18 +1323,18 @@ function AnalyticsContent() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <code className="font-mono font-semibold text-[var(--ps-blue)]">
+                        <code className="font-mono font-semibold text-(--ps-blue)">
                           {task.studentId}
                         </code>
-                        <strong className="text-sm text-[var(--ps-text-primary)]">
+                        <strong className="text-sm text-(--ps-text-primary)">
                           {task.studentName}
                         </strong>
-                        <span className="rounded-full bg-[var(--ps-badge-gold-bg)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ps-badge-gold-text)]">
+                        <span className="rounded-full bg-(--ps-badge-gold-bg) px-2.5 py-0.5 text-[10px] font-semibold text-(--ps-badge-gold-text)">
                           {task.classification}
                         </span>
                       </div>
-                      <p className="mt-1 text-[var(--ps-text-primary)]">{task.reason}</p>
-                      <p className="mt-0.5 text-[11px] text-[var(--ps-text-secondary)]">
+                      <p className="mt-1 text-(--ps-text-primary)">{task.reason}</p>
+                      <p className="mt-0.5 text-[11px] text-(--ps-text-secondary)">
                         Recommended Action: {task.recommendedAction}
                       </p>
                     </div>
@@ -1345,10 +1345,10 @@ function AnalyticsContent() {
                   </div>
 
                   {task.followUps && task.followUps.length > 0 && (
-                    <div className="space-y-1 border-t border-[var(--ps-border)] pt-2">
+                    <div className="space-y-1 border-t border-(--ps-border) pt-2">
                       {task.followUps.slice(-3).map((fu, i) => (
-                        <p key={fu._id ?? i} className="text-[11px] text-[var(--ps-text-secondary)]">
-                          <strong className="text-[var(--ps-text-primary)]">{fu.authorName}:</strong>{" "}
+                        <p key={fu._id ?? i} className="text-[11px] text-(--ps-text-secondary)">
+                          <strong className="text-(--ps-text-primary)">{fu.authorName}:</strong>{" "}
                           {fu.note}
                         </p>
                       ))}
@@ -1363,7 +1363,7 @@ function AnalyticsContent() {
                         setFollowUpInputs((prev) => ({ ...prev, [task._id]: e.target.value }))
                       }
                       placeholder="Add mentor follow-up note..."
-                      className="ps-input flex-1 min-w-[200px] rounded-lg px-3 py-1.5"
+                      className="ps-input flex-1 min-w-50 rounded-lg px-3 py-1.5"
                     />
                     <button
                       type="button"
@@ -1415,7 +1415,7 @@ export default function AdminAnalyticsPage() {
       title="Reports & Analytics"
       subtitle="Executive BI, Residence vs Destination Intelligence, Financial P&L, Faculty Performance & Exports"
     >
-      <Suspense fallback={<div className="text-xs text-[var(--ps-text-secondary)]">Loading reports...</div>}>
+      <Suspense fallback={<div className="text-xs text-(--ps-text-secondary)">Loading reports...</div>}>
         <AnalyticsContent />
       </Suspense>
     </AdminPortalShell>

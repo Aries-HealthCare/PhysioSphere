@@ -293,7 +293,7 @@ export function Crm360View({
     }
   }, [initialDetail, initialSearch, loadList]);
 
-  const handleAssignMentor = async (e: React.FormEvent) => {
+  const handleAssignMentor = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selected || !assignMentorId) return;
     setFeedback(null);
@@ -306,7 +306,7 @@ export function Crm360View({
     await selectStudent(selected.overview.studentUserId);
   };
 
-  const handleAddGuidance = async (e: React.FormEvent) => {
+  const handleAddGuidance = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selected || !guidanceTitle.trim() || !guidanceBody.trim()) return;
     setFeedback(null);
@@ -321,7 +321,7 @@ export function Crm360View({
     await selectStudent(selected.overview.studentUserId);
   };
 
-  const handleAddInternalNote = async (e: React.FormEvent) => {
+  const handleAddInternalNote = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selected || !internalBody.trim()) return;
     setFeedback(null);
@@ -338,7 +338,7 @@ export function Crm360View({
     await selectStudent(selected.overview.studentUserId);
   };
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selected) return;
     setSaving(true);
@@ -385,7 +385,7 @@ export function Crm360View({
     }
   };
 
-  const handleSaveVerifications = async (e: React.FormEvent) => {
+  const handleSaveVerifications = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selected) return;
     setSaving(true);
@@ -423,7 +423,7 @@ export function Crm360View({
     }));
   };
 
-  const handleSaveDestination = async (e: React.FormEvent) => {
+  const handleSaveDestination = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selected) return;
     if (destForm.reason.trim().length < 3) {
@@ -557,7 +557,7 @@ export function Crm360View({
             </button>
           </div>
 
-          <div className="max-h-[460px] space-y-2 overflow-y-auto pr-1">
+          <div className="max-h-115 space-y-2 overflow-y-auto pr-1">
             {students.length === 0 ? (
               <p className="py-6 text-center text-xs" style={{ color: "var(--ps-text-muted)" }}>
                 No students loaded. Use Search above or select from All Students.
@@ -1528,9 +1528,9 @@ export function Crm360View({
 
               {activeTab === "timeline" && (
                 <div className="space-y-2 text-xs">
-                  {selected.timeline.map((ev, idx) => (
+                  {selected.timeline.map((ev) => (
                     <div
-                      key={idx}
+                      key={`${ev.timestamp}-${ev.type}-${ev.summary}`}
                       className="ps-card-muted flex flex-wrap justify-between gap-2 rounded-xl px-3 py-2"
                     >
                       <span style={{ color: "var(--ps-text)" }}>{ev.summary}</span>

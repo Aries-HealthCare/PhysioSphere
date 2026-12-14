@@ -234,12 +234,12 @@ export function RegistrationUniverseSection({
       ref={sectionRef}
       id="registration-universe"
       aria-labelledby="registration-universe-heading"
-      className="relative overflow-hidden border-t border-[#D4AF70]/25 bg-gradient-to-b from-[#061321] via-[#0B1F38] to-[#061321] px-4 py-16 text-[#F5F7FA] sm:px-6 lg:px-8 lg:py-24"
+      className="relative overflow-hidden border-t border-[#D4AF70]/25 bg-linear-to-b from-[#061321] via-[#0B1F38] to-[#061321] px-4 py-16 text-[#F5F7FA] sm:px-6 lg:px-8 lg:py-24"
     >
       {/* Subtle Ambient Gold/Sky Radial Lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-24 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(40,101,138,0.22)_0%,rgba(212,175,112,0.08)_45%,transparent_72%)] blur-2xl"
+        className="pointer-events-none absolute left-1/2 top-24 h-130 w-205 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(40,101,138,0.22)_0%,rgba(212,175,112,0.08)_45%,transparent_72%)] blur-2xl"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl">
@@ -335,7 +335,7 @@ export function RegistrationUniverseSection({
         </div>
 
         {/* Stage 6 — Restrained Luminance Conversion Bar */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#D4AF70]/45 bg-gradient-to-r from-[#0B1F38] via-[#113158] to-[#0B1F38] px-6 py-5 shadow-xl sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#D4AF70]/45 bg-linear-to-r from-[#0B1F38] via-[#113158] to-[#0B1F38] px-6 py-5 shadow-xl sm:flex-row">
           <div>
             <p className="text-sm font-semibold text-[#F2D99C]">
               {REGISTRATION_UNIVERSE_COPY.primaryHighlight}
@@ -377,7 +377,15 @@ export function RegistrationUniverseSection({
             {REGISTRATION_SERVICE_SPHERES.map((spec) => (
               <article
                 key={spec.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => handleSelectSphere(spec.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleSelectSphere(spec.id);
+                  }
+                }}
                 className={`cursor-pointer rounded-2xl border p-5 transition-all ${
                   selectedId === spec.id
                     ? "border-[#F2D99C]/75 bg-[#0F2C52]/90 shadow-[0_0_24px_rgba(212,175,112,0.18)]"

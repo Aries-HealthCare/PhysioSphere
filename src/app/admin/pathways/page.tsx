@@ -206,7 +206,7 @@ function AdminPathwaysContent() {
     syncStageForm(item.stages[0]);
   };
 
-  const handleSaveStageUpdate = async (e: React.FormEvent) => {
+  const handleSaveStageUpdate = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!activeStudentPathway || !selectedStageKey) return;
     if (stageForm.reason.trim().length < 3) {
@@ -250,7 +250,7 @@ function AdminPathwaysContent() {
     }
   };
 
-  const handleAddCustomStage = async (e: React.FormEvent) => {
+  const handleAddCustomStage = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!activeStudentPathway || !newStageName.trim() || newStageReason.trim().length < 3) {
       return;
@@ -435,7 +435,7 @@ function AdminPathwaysContent() {
           </div>
 
           <div className="ps-card rounded-2xl p-4 flex flex-wrap items-center gap-3 text-xs">
-            <div className="relative flex-1 min-w-[220px]">
+            <div className="relative flex-1 min-w-55">
               <Search
                 className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5"
                 style={{ color: "var(--ps-text-muted)" }}
@@ -517,7 +517,7 @@ function AdminPathwaysContent() {
                     : "No matching student pathways found."}
                 </p>
               ) : (
-                <div className="max-h-[540px] space-y-2.5 overflow-y-auto pr-1">
+                <div className="max-h-135 space-y-2.5 overflow-y-auto pr-1">
                   {pathways.map((item) => {
                     const isSelected = selectedStudentId === item.studentId;
                     return (
@@ -774,14 +774,14 @@ function AdminPathwaysContent() {
                       value={newStageName}
                       onChange={(e) => setNewStageName(e.target.value)}
                       placeholder="Custom milestone title..."
-                      className="ps-input flex-1 min-w-[160px] rounded-xl px-3 py-1.5"
+                      className="ps-input flex-1 min-w-40 rounded-xl px-3 py-1.5"
                     />
                     <input
                       type="text"
                       value={newStageReason}
                       onChange={(e) => setNewStageReason(e.target.value)}
                       placeholder="Reason to add custom step..."
-                      className="ps-input flex-1 min-w-[160px] rounded-xl px-3 py-1.5"
+                      className="ps-input flex-1 min-w-40 rounded-xl px-3 py-1.5"
                     />
                     <button
                       type="submit"

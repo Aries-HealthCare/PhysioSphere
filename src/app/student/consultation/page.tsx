@@ -224,7 +224,7 @@ function ConsultationContent() {
     }
   };
 
-  const handleBookSlot = async (e: React.FormEvent) => {
+  const handleBookSlot = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!scheduledDate) {
       setError("Please select your preferred consultation date and time.");
@@ -303,7 +303,7 @@ function ConsultationContent() {
     );
   };
 
-  const handleSubmitIntake = async (e: React.FormEvent) => {
+  const handleSubmitIntake = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmittingIntake(true);
     setFeedback(null);
@@ -363,9 +363,9 @@ function ConsultationContent() {
       )}
 
       {/* PANEL 1: Authoritative Regional Consultation Offer & Checkout */}
-      <div className="ps-card rounded-2xl border border-[var(--ps-accent)]/40 p-6">
+      <div className="ps-card rounded-2xl border border-(--ps-accent)/40 p-6">
         {loading && !welcomeOffer ? (
-          <div className="flex items-center gap-2 text-xs text-[var(--ps-text-secondary)]">
+          <div className="flex items-center gap-2 text-xs text-(--ps-text-secondary)">
             <Loader2 className="h-4 w-4 animate-spin" />
             <span>Loading your regional consultation pricing...</span>
           </div>
@@ -394,24 +394,24 @@ function ConsultationContent() {
                       : "1-on-1 Paid Advisory Session"}
                   </span>
                 </span>
-                <span className="text-[11px] font-medium text-[var(--ps-text-muted)]">
+                <span className="text-[11px] font-medium text-(--ps-text-muted)">
                   {welcomeOffer.sessionDurationMinutes} minutes · Google Meet · Valid{" "}
                   {welcomeOffer.validityDays} days from confirmed payment
                 </span>
               </div>
 
-              <h1 className="font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
+              <h1 className="font-serif text-2xl font-bold text-(--ps-text-primary)">
                 {welcomeOffer.heading} — {welcomeOffer.serviceName}
               </h1>
-              <p className="text-xs leading-relaxed text-[var(--ps-text-secondary)]">
+              <p className="text-xs leading-relaxed text-(--ps-text-secondary)">
                 {welcomeOffer.description}
               </p>
 
               {welcomeOffer.deliverables.length > 0 && (
-                <ul className="grid grid-cols-1 gap-1.5 pt-1 text-xs text-[var(--ps-text-secondary)] sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-1.5 pt-1 text-xs text-(--ps-text-secondary) sm:grid-cols-2">
                   {welcomeOffer.deliverables.map((d) => (
                     <li key={d} className="flex items-start gap-1.5">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ps-emerald)]" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--ps-emerald)" />
                       <span>{d}</span>
                     </li>
                   ))}
@@ -419,7 +419,7 @@ function ConsultationContent() {
               )}
 
               {welcomeOffer.promoApplied && welcomeOffer.promoExpiresAt && (
-                <p className="text-[11px] font-semibold text-[var(--ps-accent)]">
+                <p className="text-[11px] font-semibold text-(--ps-accent)">
                   Welcome offer expires{" "}
                   {new Date(welcomeOffer.promoExpiresAt).toLocaleDateString("en-IN", {
                     day: "numeric",
@@ -429,14 +429,14 @@ function ConsultationContent() {
                 </p>
               )}
 
-              <p className="text-[11px] text-[var(--ps-text-muted)]">
+              <p className="text-[11px] text-(--ps-text-muted)">
                 {welcomeOffer.paidConsultationDisclaimer}
               </p>
             </div>
 
             {/* Price & Payment Action Box */}
-            <div className="ps-card-muted shrink-0 rounded-2xl p-5 space-y-3 lg:min-w-[290px]">
-              <div className="flex items-center justify-between text-[11px] text-[var(--ps-text-secondary)]">
+            <div className="ps-card-muted shrink-0 rounded-2xl p-5 space-y-3 lg:min-w-72.5">
+              <div className="flex items-center justify-between text-[11px] text-(--ps-text-secondary)">
                 <span>Billing Region: {welcomeOffer.billingCountryCode}</span>
                 <span>{welcomeOffer.taxInclusive ? "Tax Inclusive" : "+ Applicable Tax"}</span>
               </div>
@@ -444,10 +444,10 @@ function ConsultationContent() {
               {welcomeOffer.promoApplied && welcomeOffer.savingsMinorUnits > 0 ? (
                 <div className="space-y-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-xs text-[var(--ps-text-muted)] line-through">
+                    <span className="text-xs text-(--ps-text-muted) line-through">
                       {formatMoney(welcomeOffer.currency, welcomeOffer.originalAmountMinorUnits)}
                     </span>
-                    <span className="font-serif text-3xl font-bold text-[var(--ps-accent)]">
+                    <span className="font-serif text-3xl font-bold text-(--ps-accent)">
                       {formatMoney(welcomeOffer.currency, welcomeOffer.finalAmountMinorUnits)}
                     </span>
                   </div>
@@ -463,10 +463,10 @@ function ConsultationContent() {
                 </div>
               ) : (
                 <div className="space-y-0.5">
-                  <div className="font-serif text-3xl font-bold text-[var(--ps-accent)]">
+                  <div className="font-serif text-3xl font-bold text-(--ps-accent)">
                     {formatMoney(welcomeOffer.currency, welcomeOffer.finalAmountMinorUnits)}
                   </div>
-                  <p className="text-[11px] text-[var(--ps-text-muted)]">
+                  <p className="text-[11px] text-(--ps-text-muted)">
                     {welcomeOffer.promoIneligibleReason || "Standard regional rate"}
                   </p>
                 </div>
@@ -487,11 +487,11 @@ function ConsultationContent() {
               </button>
 
               {createdOrder && (
-                <div className="rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface)] p-3 text-[11px] space-y-1">
-                  <p className="font-semibold text-[var(--ps-text-primary)]">
+                <div className="rounded-xl border border-(--ps-border) bg-(--ps-surface) p-3 text-[11px] space-y-1">
+                  <p className="font-semibold text-(--ps-text-primary)">
                     Order Ready: <span className="font-mono">{createdOrder.orderNumber}</span>
                   </p>
-                  <p className="text-[var(--ps-text-secondary)]">
+                  <p className="text-(--ps-text-secondary)">
                     Total Payable:{" "}
                     <strong>
                       {formatMoney(createdOrder.currency, createdOrder.totalMinorUnits)}
@@ -501,7 +501,7 @@ function ConsultationContent() {
                   </p>
                   <Link
                     href="/student/payments/"
-                    className="inline-block font-semibold text-[var(--ps-blue)] underline"
+                    className="inline-block font-semibold text-(--ps-blue) underline"
                   >
                     Complete / View Order in My Payments →
                   </Link>
@@ -512,24 +512,24 @@ function ConsultationContent() {
         ) : (
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ps-accent)] uppercase">
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-(--ps-accent) uppercase">
                 <Compass className="h-4 w-4" />
                 <span>Country Selection Guidance</span>
               </p>
-              <h1 className="mt-1 font-serif text-2xl font-semibold text-[var(--ps-text-primary)]">
+              <h1 className="mt-1 font-serif text-2xl font-semibold text-(--ps-text-primary)">
                 1-on-1 International Career Consultation
               </h1>
-              <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+              <p className="mt-1 text-xs text-(--ps-text-secondary)">
                 {config?.disclaimer ||
                   "Paid advisory sessions unlock directly once published by PhysioSphere administration."}
               </p>
             </div>
             {config && (
               <div className="ps-card-muted rounded-2xl px-5 py-3 text-right">
-                <p className="text-[11px] text-[var(--ps-text-secondary)] uppercase">
+                <p className="text-[11px] text-(--ps-text-secondary) uppercase">
                   Standard Fee
                 </p>
-                <p className="font-mono text-2xl font-bold text-[var(--ps-accent)]">
+                <p className="font-mono text-2xl font-bold text-(--ps-accent)">
                   {config.displayAmount}
                 </p>
               </div>
@@ -546,8 +546,8 @@ function ConsultationContent() {
           className="ps-card space-y-4 rounded-2xl p-6 text-xs lg:col-span-5"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
-              <CalendarClock className="h-4 w-4 text-[var(--ps-accent)]" />
+            <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-(--ps-text-primary)">
+              <CalendarClock className="h-4 w-4 text-(--ps-accent)" />
               <span>Book Your Time Slot</span>
             </h2>
             <span
@@ -568,9 +568,9 @@ function ConsultationContent() {
           </div>
 
           {totalAvailableCredits === 0 ? (
-            <div className="ps-card-muted rounded-xl p-4 space-y-2 text-[11px] text-[var(--ps-text-secondary)]">
-              <div className="flex items-center gap-1.5 font-semibold text-[var(--ps-text-primary)]">
-                <ShieldCheck className="h-4 w-4 text-[var(--ps-accent)]" />
+            <div className="ps-card-muted rounded-xl p-4 space-y-2 text-[11px] text-(--ps-text-secondary)">
+              <div className="flex items-center gap-1.5 font-semibold text-(--ps-text-primary)">
+                <ShieldCheck className="h-4 w-4 text-(--ps-accent)" />
                 <span>Confirmed Payment Required Before Scheduling</span>
               </div>
               <p>
@@ -578,7 +578,7 @@ function ConsultationContent() {
               </p>
             </div>
           ) : (
-            <p className="text-[11px] text-[var(--ps-text-secondary)]">
+            <p className="text-[11px] text-(--ps-text-secondary)">
               Your paid entitlement expires{" "}
               <strong>
                 {new Date(activeConsultationEntitlements[0].validUntil).toLocaleDateString()}
@@ -588,7 +588,7 @@ function ConsultationContent() {
           )}
 
           <div>
-            <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+            <label className="mb-1 block font-medium text-(--ps-text-secondary)">
               Select Counsellor / Advisor
             </label>
             <select
@@ -611,7 +611,7 @@ function ConsultationContent() {
           {selectedProf && (
             <div className="ps-card-muted space-y-1.5 rounded-xl p-3">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-[var(--ps-text-primary)]">
+                <span className="font-semibold text-(--ps-text-primary)">
                   {selectedProf.fullName}
                 </span>
                 <span
@@ -628,7 +628,7 @@ function ConsultationContent() {
                     : "Calendar Sync Pending"}
                 </span>
               </div>
-              <p className="text-[11px] text-[var(--ps-text-secondary)]">
+              <p className="text-[11px] text-(--ps-text-secondary)">
                 {selectedProf.qualifications || "Physiotherapy Career Advisor"} ·{" "}
                 {selectedProf.experienceYears} yrs experience
               </p>
@@ -636,10 +636,10 @@ function ConsultationContent() {
                 <div className="flex flex-wrap gap-1 pt-1">
                   {selectedProf.availabilitySlots
                     .filter((s) => s.isActive)
-                    .map((s, idx) => (
+                    .map((s) => (
                       <span
-                        key={idx}
-                        className="rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] px-2 py-0.5 text-[10px] text-[var(--ps-text-primary)]"
+                        key={`${s.dayOfWeek}-${s.startTime}-${s.endTime}`}
+                        className="rounded-lg border border-(--ps-border) bg-(--ps-surface) px-2 py-0.5 text-[10px] text-(--ps-text-primary)"
                       >
                         {DAY_NAMES[s.dayOfWeek]} {s.startTime}–{s.endTime}
                       </span>
@@ -650,7 +650,7 @@ function ConsultationContent() {
           )}
 
           <div>
-            <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+            <label className="mb-1 block font-medium text-(--ps-text-secondary)">
               Session Topic *
             </label>
             <input
@@ -663,7 +663,7 @@ function ConsultationContent() {
           </div>
 
           <div>
-            <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+            <label className="mb-1 block font-medium text-(--ps-text-secondary)">
               Preferred Date &amp; Time *
             </label>
             <input
@@ -676,7 +676,7 @@ function ConsultationContent() {
           </div>
 
           <div>
-            <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+            <label className="mb-1 block font-medium text-(--ps-text-secondary)">
               Questions for Your Advisor
             </label>
             <textarea
@@ -699,13 +699,13 @@ function ConsultationContent() {
 
         {/* Panel 3: Upcoming & Past Consultations */}
         <div className="ps-card space-y-4 rounded-2xl p-6 text-xs lg:col-span-7">
-          <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
-            <UserCheck className="h-4 w-4 text-[var(--ps-blue)]" />
+          <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-(--ps-text-primary)">
+            <UserCheck className="h-4 w-4 text-(--ps-blue)" />
             <span>Your Scheduled Consultations ({appointments.length})</span>
           </h2>
 
           {appointments.length === 0 ? (
-            <div className="ps-card-muted rounded-xl p-6 text-center text-[var(--ps-text-secondary)]">
+            <div className="ps-card-muted rounded-xl p-6 text-center text-(--ps-text-secondary)">
               No consultation appointments booked yet. Complete payment and reserve a slot on the left.
             </div>
           ) : (
@@ -730,20 +730,20 @@ function ConsultationContent() {
                         {appt.status}
                       </span>
                       {appt.creditState && appt.creditState !== "none" && (
-                        <span className="ml-2 rounded-full border border-[var(--ps-border)] px-2 py-0.5 text-[10px] text-[var(--ps-text-muted)]">
+                        <span className="ml-2 rounded-full border border-(--ps-border) px-2 py-0.5 text-[10px] text-(--ps-text-muted)">
                           Credit: {appt.creditState}
                         </span>
                       )}
-                      <h3 className="mt-1.5 text-sm font-semibold text-[var(--ps-text-primary)]">
+                      <h3 className="mt-1.5 text-sm font-semibold text-(--ps-text-primary)">
                         {appt.topic}
                       </h3>
-                      <p className="text-[var(--ps-text-secondary)]">
+                      <p className="text-(--ps-text-secondary)">
                         With <strong>{appt.hostName || "Assigned Advisor"}</strong>
                       </p>
                     </div>
-                    <div className="text-right text-[var(--ps-text-secondary)]">
-                      <p className="flex items-center justify-end gap-1 font-medium text-[var(--ps-text-primary)]">
-                        <Calendar className="h-3.5 w-3.5 text-[var(--ps-accent)]" />
+                    <div className="text-right text-(--ps-text-secondary)">
+                      <p className="flex items-center justify-end gap-1 font-medium text-(--ps-text-primary)">
+                        <Calendar className="h-3.5 w-3.5 text-(--ps-accent)" />
                         {new Date(appt.scheduledFor).toLocaleString()}
                       </p>
                       <p className="mt-0.5 flex items-center justify-end gap-1">
@@ -753,10 +753,10 @@ function ConsultationContent() {
                   </div>
 
                   {/* Google Meet Status */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface)] px-3 py-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--ps-border) bg-(--ps-surface) px-3 py-2">
                     {appt.meetingUrl ? (
                       <>
-                        <span className="flex items-center gap-1.5 text-[var(--ps-emerald)]">
+                        <span className="flex items-center gap-1.5 text-(--ps-emerald)">
                           <Video className="h-3.5 w-3.5" /> Google Meet Ready
                         </span>
                         <a
@@ -769,7 +769,7 @@ function ConsultationContent() {
                         </a>
                       </>
                     ) : (
-                      <span className="text-[var(--ps-text-muted)]">
+                      <span className="text-(--ps-text-muted)">
                         Google Meet link pending counsellor Google Calendar connection.
                       </span>
                     )}
@@ -801,7 +801,7 @@ function ConsultationContent() {
                   )}
 
                   {rescheduleId === appt._id && (
-                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface)] p-3">
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-(--ps-border) bg-(--ps-surface) p-3">
                       <input
                         type="datetime-local"
                         value={rescheduleDate}
@@ -829,31 +829,31 @@ function ConsultationContent() {
         <button
           type="button"
           onClick={() => setProfileFormOpen((v) => !v)}
-          className="flex w-full items-center justify-between px-6 py-4 text-left hover:bg-[var(--ps-surface-hover)]"
+          className="flex w-full items-center justify-between px-6 py-4 text-left hover:bg-(--ps-surface-hover)"
         >
           <div>
-            <h2 className="font-serif text-base font-semibold text-[var(--ps-text-primary)]">
+            <h2 className="font-serif text-base font-semibold text-(--ps-text-primary)">
               Optional Academic &amp; Destination Pre-Assessment Form
             </h2>
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               Share your BPT/MPT qualifications, experience &amp; country goals in advance so your advisor prepares tailored licensing notes ({consultations.length} submitted).
             </p>
           </div>
           {profileFormOpen ? (
-            <ChevronDown className="h-5 w-5 text-[var(--ps-text-muted)]" />
+            <ChevronDown className="h-5 w-5 text-(--ps-text-muted)" />
           ) : (
-            <ChevronRight className="h-5 w-5 text-[var(--ps-text-muted)]" />
+            <ChevronRight className="h-5 w-5 text-(--ps-text-muted)" />
           )}
         </button>
 
         {profileFormOpen && (
           <form
             onSubmit={handleSubmitIntake}
-            className="border-t border-[var(--ps-border)] p-6 space-y-4 text-xs"
+            className="border-t border-(--ps-border) p-6 space-y-4 text-xs"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)] uppercase">
+                <span className="font-semibold text-(--ps-text-secondary) uppercase">
                   Qualifications *
                 </span>
                 <input
@@ -865,7 +865,7 @@ function ConsultationContent() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)] uppercase">
+                <span className="font-semibold text-(--ps-text-secondary) uppercase">
                   Graduation Year *
                 </span>
                 <input
@@ -877,7 +877,7 @@ function ConsultationContent() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)] uppercase">
+                <span className="font-semibold text-(--ps-text-secondary) uppercase">
                   University *
                 </span>
                 <input
@@ -889,7 +889,7 @@ function ConsultationContent() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)] uppercase">
+                <span className="font-semibold text-(--ps-text-secondary) uppercase">
                   Internship Details *
                 </span>
                 <input
@@ -901,7 +901,7 @@ function ConsultationContent() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)] uppercase">
+                <span className="font-semibold text-(--ps-text-secondary) uppercase">
                   Professional Experience *
                 </span>
                 <input
@@ -913,7 +913,7 @@ function ConsultationContent() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)] uppercase">
+                <span className="font-semibold text-(--ps-text-secondary) uppercase">
                   Registration &amp; English Proficiency *
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -936,7 +936,7 @@ function ConsultationContent() {
                 </div>
               </label>
               <label className="space-y-1 sm:col-span-2">
-                <span className="font-semibold text-[var(--ps-text-secondary)] uppercase">
+                <span className="font-semibold text-(--ps-text-secondary) uppercase">
                   Budget &amp; Timeline *
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -961,7 +961,7 @@ function ConsultationContent() {
             </div>
 
             <div>
-              <span className="block font-semibold text-[var(--ps-text-secondary)] uppercase">
+              <span className="block font-semibold text-(--ps-text-secondary) uppercase">
                 Preferred Destinations *
               </span>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -983,7 +983,7 @@ function ConsultationContent() {
             </div>
 
             <label className="block space-y-1">
-              <span className="font-semibold text-[var(--ps-text-secondary)] uppercase">
+              <span className="font-semibold text-(--ps-text-secondary) uppercase">
                 Career Objectives *
               </span>
               <textarea

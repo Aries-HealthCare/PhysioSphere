@@ -105,7 +105,7 @@ export function RevenueCommandCentreView({
     }
   }, [initialData, loadData]);
 
-  const handleUpdateTarget = async (e: React.FormEvent) => {
+  const handleUpdateTarget = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setTargetStatus(null);
     await apiClient.put("/dashboard/admin/revenue/targets", {
@@ -117,7 +117,7 @@ export function RevenueCommandCentreView({
     await loadData();
   };
 
-  const handleRunScenario = async (e: React.FormEvent) => {
+  const handleRunScenario = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const res = await apiClient.post<ScenarioResult>(
       "/dashboard/revenue-command-centre/scenario",
@@ -155,10 +155,10 @@ export function RevenueCommandCentreView({
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="ps-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-[var(--ps-accent)] uppercase">
+          <p className="text-xs font-semibold tracking-wider text-(--ps-accent) uppercase">
             Actual Collected Revenue Ledger · Never Blended With Projections
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-[var(--ps-text-primary)]">
+          <h1 className="mt-1 font-serif text-2xl font-semibold text-(--ps-text-primary)">
             ₹10,00,000 Revenue Command Centre
           </h1>
         </div>
@@ -176,17 +176,17 @@ export function RevenueCommandCentreView({
         <>
           <div className="ps-card rounded-2xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[var(--ps-accent)]">
+              <span className="font-semibold text-(--ps-accent)">
                 {data.month} Target Progress: {data.targetAchievementPercent}% achieved
               </span>
-              <span className="text-[var(--ps-text-secondary)]">
+              <span className="text-(--ps-text-secondary)">
                 Target: {formatInrFromMinor(data.monthlyTargetInrMinorUnits)} · Remaining:{" "}
                 {formatInrFromMinor(data.revenueRemainingMinorUnits)}
               </span>
             </div>
-            <div className="h-3 overflow-hidden rounded-full border border-[var(--ps-border)] bg-[var(--ps-surface-muted)]">
+            <div className="h-3 overflow-hidden rounded-full border border-(--ps-border) bg-(--ps-surface-muted)">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#B89A58]"
+                className="h-full rounded-full bg-linear-to-r from-[#2563EB] to-[#B89A58]"
                 style={{ width: `${Math.min(100, Math.max(1, data.targetAchievementPercent))}%` }}
               />
             </div>
@@ -209,8 +209,8 @@ export function RevenueCommandCentreView({
                 ["Reg-to-Paid Conversion", `${data.registrationToPurchaseConversionPercent}%`],
               ].map(([label, val]) => (
                 <div key={label} className="ps-card-muted rounded-xl p-3">
-                  <p className="text-[11px] font-medium text-[var(--ps-text-secondary)]">{label}</p>
-                  <p className="mt-1 text-base font-bold text-[var(--ps-text-primary)]">{val}</p>
+                  <p className="text-[11px] font-medium text-(--ps-text-secondary)">{label}</p>
+                  <p className="mt-1 text-base font-bold text-(--ps-text-primary)">{val}</p>
                 </div>
               ))}
             </div>
@@ -218,11 +218,11 @@ export function RevenueCommandCentreView({
             {isSuperAdmin && (
               <form
                 onSubmit={handleUpdateTarget}
-                className="flex flex-wrap items-end gap-3 border-t border-[var(--ps-border)] pt-4 text-xs"
+                className="flex flex-wrap items-end gap-3 border-t border-(--ps-border) pt-4 text-xs"
               >
                 <label className="space-y-1">
-                  <span className="flex items-center gap-1 text-[11px] font-medium text-[var(--ps-text-secondary)]">
-                    <IndianRupee className="h-3.5 w-3.5 text-[var(--ps-accent)]" />
+                  <span className="flex items-center gap-1 text-[11px] font-medium text-(--ps-text-secondary)">
+                    <IndianRupee className="h-3.5 w-3.5 text-(--ps-accent)" />
                     <span>Monthly Target (INR)</span>
                   </span>
                   <input
@@ -234,7 +234,7 @@ export function RevenueCommandCentreView({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="block text-[11px] font-medium text-[var(--ps-text-secondary)]">Quarterly Target (INR)</span>
+                  <span className="block text-[11px] font-medium text-(--ps-text-secondary)">Quarterly Target (INR)</span>
                   <input
                     type="number"
                     min={10000}
@@ -244,7 +244,7 @@ export function RevenueCommandCentreView({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="block text-[11px] font-medium text-[var(--ps-text-secondary)]">Annual Target (INR)</span>
+                  <span className="block text-[11px] font-medium text-(--ps-text-secondary)">Annual Target (INR)</span>
                   <input
                     type="number"
                     min={10000}
@@ -268,18 +268,18 @@ export function RevenueCommandCentreView({
               ["Revenue by Package", data.revenueByPackage.map((r) => [r.itemCode, r.inrMinorUnits] as const)],
             ].map(([title, rows]) => (
               <div key={String(title)} className="ps-card rounded-2xl p-5 text-xs">
-                <div className="flex items-center gap-2 text-[var(--ps-accent)]">
+                <div className="flex items-center gap-2 text-(--ps-accent)">
                   <TrendingUp className="h-4 w-4" />
-                  <h2 className="font-semibold text-[var(--ps-text-primary)]">{title}</h2>
+                  <h2 className="font-semibold text-(--ps-text-primary)">{title}</h2>
                 </div>
                 <div className="mt-3 space-y-2">
                   {(rows as readonly (readonly [string, number])[]).length === 0 ? (
-                    <p className="text-[var(--ps-text-secondary)]">No verified orders this month yet.</p>
+                    <p className="text-(--ps-text-secondary)">No verified orders this month yet.</p>
                   ) : (
                     (rows as readonly (readonly [string, number])[]).map(([k, v]) => (
-                      <div key={k} className="flex justify-between border-b border-[var(--ps-border)] pb-1">
-                        <span className="text-[var(--ps-text-secondary)]">{k}</span>
-                        <span className="font-semibold text-[var(--ps-text-primary)]">{formatInrFromMinor(v)}</span>
+                      <div key={k} className="flex justify-between border-b border-(--ps-border) pb-1">
+                        <span className="text-(--ps-text-secondary)">{k}</span>
+                        <span className="font-semibold text-(--ps-text-primary)">{formatInrFromMinor(v)}</span>
                       </div>
                     ))
                   )}
@@ -294,7 +294,7 @@ export function RevenueCommandCentreView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-amber-600">
             <Calculator className="h-5 w-5" />
-            <h2 className="text-base font-semibold text-[var(--ps-text-primary)]">
+            <h2 className="text-base font-semibold text-(--ps-text-primary)">
               Financial Scenario Calculator (Projection Only — Separate from Collected Revenue)
             </h2>
           </div>
@@ -335,7 +335,7 @@ export function RevenueCommandCentreView({
         {scenarioResult && (
           <div className="ps-card-muted rounded-xl border border-amber-500/35 p-4 text-xs space-y-2">
             <p className="font-semibold text-amber-600">{scenarioResult.disclaimer}</p>
-            <p className="text-[var(--ps-text-primary)]">
+            <p className="text-(--ps-text-primary)">
               Projected Gross: <strong>{formatInrFromMinor(scenarioResult.totalProjectedGrossInr * 100)}</strong>{" "}
               ({scenarioResult.projectedAchievementPercent}% of target ·{" "}
               {formatInrFromMinor(scenarioResult.projectedDailyVelocityInr * 100)}/day)

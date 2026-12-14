@@ -216,8 +216,8 @@ export function PerformanceReadinessView({
           </div>
 
           <ul className="mt-4 space-y-1.5 text-xs text-slate-300">
-            {readiness.factorExplanations.map((exp, idx) => (
-              <li key={idx}>• {exp}</li>
+            {readiness.factorExplanations.map((exp) => (
+              <li key={exp}>• {exp}</li>
             ))}
           </ul>
 
@@ -287,7 +287,7 @@ export function PerformanceReadinessView({
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-white/10">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#D4AF37]"
+                          className="h-full rounded-full bg-linear-to-r from-[#38BDF8] to-[#D4AF37]"
                           style={{ width: `${Math.min(100, Math.max(2, item.percentage))}%` }}
                         />
                       </div>

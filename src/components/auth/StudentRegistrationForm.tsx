@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   AlertCircle,
   Camera,
@@ -189,7 +190,7 @@ export function StudentRegistrationForm() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
     setFieldErrors({});
@@ -404,10 +405,13 @@ export function StudentRegistrationForm() {
         <div className="mb-8 flex flex-col items-start gap-5 border-b border-white/10 pb-8 sm:flex-row sm:items-center">
           <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#D4AF37]/60 bg-[#102B50]/60">
             {avatarDataUrl ? (
-              <img
+              <Image
                 src={avatarDataUrl}
                 alt="Student profile preview"
-                className="h-full w-full object-cover"
+                fill
+                unoptimized
+                sizes="96px"
+                className="object-cover"
               />
             ) : (
               <Camera className="h-8 w-8 text-[#D4AF37]/80" />

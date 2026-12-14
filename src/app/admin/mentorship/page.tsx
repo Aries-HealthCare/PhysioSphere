@@ -301,7 +301,7 @@ function MentorshipContent() {
     }
   }, [selectedFacultyId, mentors]);
 
-  const handleAssignStudent = async (e: React.FormEvent) => {
+  const handleAssignStudent = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setBanner(null);
     try {
@@ -320,7 +320,7 @@ function MentorshipContent() {
     }
   };
 
-  const handleSaveFacultyProfile = async (e: React.FormEvent) => {
+  const handleSaveFacultyProfile = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedFacultyId) return;
     setBanner(null);
@@ -380,7 +380,7 @@ function MentorshipContent() {
     }
   };
 
-  const handleCreateProgramme = async (e: React.FormEvent) => {
+  const handleCreateProgramme = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setBanner(null);
     try {
@@ -407,7 +407,7 @@ function MentorshipContent() {
     }
   };
 
-  const handleAddSession = async (e: React.FormEvent) => {
+  const handleAddSession = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!activeProgrammeId || !sessDate) return;
     setBanner(null);
@@ -432,7 +432,7 @@ function MentorshipContent() {
     }
   };
 
-  const handleAddMaterial = async (e: React.FormEvent) => {
+  const handleAddMaterial = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!activeProgrammeId) return;
     setBanner(null);
@@ -455,7 +455,7 @@ function MentorshipContent() {
     }
   };
 
-  const handleAddAssignment = async (e: React.FormEvent) => {
+  const handleAddAssignment = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!activeProgrammeId || !assignDueDate) return;
     setBanner(null);
@@ -479,7 +479,7 @@ function MentorshipContent() {
     }
   };
 
-  const handlePublishReport = async (e: React.FormEvent) => {
+  const handlePublishReport = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!reportApptId) return;
     setBanner(null);
@@ -525,8 +525,8 @@ function MentorshipContent() {
         <div
           className={`flex items-center gap-2 rounded-2xl border px-4 py-3 text-xs font-medium ${
             banner.kind === "ok"
-              ? "border-[var(--ps-badge-emerald-border)] bg-[var(--ps-badge-emerald-bg)] text-[var(--ps-badge-emerald-text)]"
-              : "border-[var(--ps-badge-rose-border)] bg-[var(--ps-badge-rose-bg)] text-[var(--ps-badge-rose-text)]"
+              ? "border-(--ps-badge-emerald-border) bg-(--ps-badge-emerald-bg) text-(--ps-badge-emerald-text)"
+              : "border-(--ps-badge-rose-border) bg-(--ps-badge-rose-bg) text-(--ps-badge-rose-text)"
           }`}
         >
           {banner.kind === "ok" ? (
@@ -566,11 +566,11 @@ function MentorshipContent() {
           <div className="ps-card rounded-2xl p-6 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                  <UserCheck className="h-5 w-5 text-[var(--ps-accent)]" />
+                <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                  <UserCheck className="h-5 w-5 text-(--ps-accent)" />
                   <span>Professors, Mentors &amp; Faculty Directory ({mentors.length})</span>
                 </h2>
-                <p className="mt-0.5 text-[var(--ps-text-secondary)]">
+                <p className="mt-0.5 text-(--ps-text-secondary)">
                   Clinical specialisations, country scopes, workload, and Google Meet readiness.
                 </p>
               </div>
@@ -591,10 +591,10 @@ function MentorshipContent() {
                   <div className="space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <strong className="text-sm font-semibold text-[var(--ps-text-primary)]">
+                        <strong className="text-sm font-semibold text-(--ps-text-primary)">
                           {m.fullName}
                         </strong>
-                        <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <p className="text-[11px] text-(--ps-text-secondary)">
                           {m.designation} · {m.department}
                         </p>
                       </div>
@@ -619,7 +619,7 @@ function MentorshipContent() {
                     </div>
 
                     {m.qualifications && (
-                      <p className="text-[11px] font-medium text-[var(--ps-blue)]">
+                      <p className="text-[11px] font-medium text-(--ps-blue)">
                         {m.qualifications} ({m.experienceYears} yrs)
                       </p>
                     )}
@@ -640,14 +640,14 @@ function MentorshipContent() {
                           </span>
                         ))
                       ) : (
-                        <span className="text-[10px] text-[var(--ps-text-muted)]">
+                        <span className="text-[10px] text-(--ps-text-muted)">
                           Global Country Scope
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="border-t border-[var(--ps-border)] pt-2.5 flex items-center justify-between text-[11px] text-[var(--ps-text-secondary)]">
+                  <div className="border-t border-(--ps-border) pt-2.5 flex items-center justify-between text-[11px] text-(--ps-text-secondary)">
                     <span>Students: {m.activeAssignedStudents}</span>
                     <span>Upcoming: {m.upcomingAppointments}</span>
                     <span>
@@ -661,7 +661,7 @@ function MentorshipContent() {
 
           {/* Assign Student to Professor / Mentor */}
           <form onSubmit={handleAssignStudent} className="ps-card rounded-2xl p-6 text-xs">
-            <h3 className="text-sm font-semibold text-[var(--ps-text-primary)]">
+            <h3 className="text-sm font-semibold text-(--ps-text-primary)">
               Assign Student to Professor / Clinical Mentor
             </h3>
             <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-4">
@@ -715,11 +715,11 @@ function MentorshipContent() {
       {tab === "availability" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="ps-card rounded-2xl p-6 text-xs lg:col-span-5 space-y-4">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-              <Video className="h-5 w-5 text-[var(--ps-accent)]" />
+            <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+              <Video className="h-5 w-5 text-(--ps-accent)" />
               <span>Google Calendar &amp; Google Meet OAuth</span>
             </h2>
-            <p className="text-[var(--ps-text-secondary)]">
+            <p className="text-(--ps-text-secondary)">
               Connect each professor&apos;s Google Workspace account to generate real verified
               Google Meet conferences on booking confirmation. Unconfigured environments never
               fabricate mock Meet links.
@@ -728,7 +728,7 @@ function MentorshipContent() {
             {gcalStatus && (
               <div className="ps-card-muted rounded-2xl p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[var(--ps-text-primary)]">
+                  <span className="font-semibold text-(--ps-text-primary)">
                     Server OAuth Config
                   </span>
                   <span
@@ -746,14 +746,14 @@ function MentorshipContent() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[var(--ps-text-primary)]">Your Account</span>
-                  <span className="text-[var(--ps-text-secondary)]">
+                  <span className="font-semibold text-(--ps-text-primary)">Your Account</span>
+                  <span className="text-(--ps-text-secondary)">
                     {gcalStatus.connected
                       ? `Connected (${gcalStatus.googleEmail || gcalStatus.calendarId})`
                       : "Not Connected"}
                   </span>
                 </div>
-                <div className="pt-1 text-[11px] text-[var(--ps-text-muted)] break-all">
+                <div className="pt-1 text-[11px] text-(--ps-text-muted) break-all">
                   Redirect URI: <code className="font-mono">{gcalStatus.redirectUri}</code>
                 </div>
               </div>
@@ -784,8 +784,8 @@ function MentorshipContent() {
             className="ps-card rounded-2xl p-6 text-xs lg:col-span-7 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <Clock className="h-5 w-5 text-[var(--ps-blue)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <Clock className="h-5 w-5 text-(--ps-blue)" />
                 <span>Faculty Qualifications, Fees &amp; Weekly Availability</span>
               </h2>
               <select
@@ -803,7 +803,7 @@ function MentorshipContent() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+                <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                   Qualifications
                 </label>
                 <input
@@ -814,7 +814,7 @@ function MentorshipContent() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+                <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                   Experience (Years)
                 </label>
                 <input
@@ -827,7 +827,7 @@ function MentorshipContent() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+                <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                   Specialisations (comma separated)
                 </label>
                 <input
@@ -837,7 +837,7 @@ function MentorshipContent() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+                <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                   Supported Country Codes
                 </label>
                 <input
@@ -848,7 +848,7 @@ function MentorshipContent() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+                <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                   Consultation Fee (INR)
                 </label>
                 <input
@@ -860,7 +860,7 @@ function MentorshipContent() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+                <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                   Host Timezone
                 </label>
                 <input
@@ -873,7 +873,7 @@ function MentorshipContent() {
 
             <div className="space-y-2 pt-2">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-[var(--ps-text-primary)]">
+                <span className="font-semibold text-(--ps-text-primary)">
                   Weekly Consulting Slots
                 </span>
                 <button
@@ -965,8 +965,8 @@ function MentorshipContent() {
               onSubmit={handleCreateProgramme}
               className="ps-card rounded-2xl p-6 space-y-3 lg:col-span-5"
             >
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <GraduationCap className="h-5 w-5 text-[var(--ps-accent)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <GraduationCap className="h-5 w-5 text-(--ps-accent)" />
                 <span>Create Coaching Cohort</span>
               </h2>
               <div className="grid grid-cols-2 gap-2">
@@ -1019,8 +1019,8 @@ function MentorshipContent() {
 
             <div className="ps-card rounded-2xl p-6 space-y-4 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                  <BookOpen className="h-5 w-5 text-[var(--ps-blue)]" />
+                <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                  <BookOpen className="h-5 w-5 text-(--ps-blue)" />
                   <span>Schedule Online Class, Material &amp; Assignment</span>
                 </h2>
                 <select
@@ -1038,7 +1038,7 @@ function MentorshipContent() {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <form onSubmit={handleAddSession} className="ps-card-muted rounded-xl p-3 space-y-2">
-                  <strong className="text-[var(--ps-text-primary)]">+ Online Class</strong>
+                  <strong className="text-(--ps-text-primary)">+ Online Class</strong>
                   <input
                     required
                     value={sessTitle}
@@ -1066,7 +1066,7 @@ function MentorshipContent() {
                 </form>
 
                 <form onSubmit={handleAddMaterial} className="ps-card-muted rounded-xl p-3 space-y-2">
-                  <strong className="text-[var(--ps-text-primary)]">+ Study Material</strong>
+                  <strong className="text-(--ps-text-primary)">+ Study Material</strong>
                   <input
                     required
                     value={matTitle}
@@ -1088,7 +1088,7 @@ function MentorshipContent() {
                 </form>
 
                 <form onSubmit={handleAddAssignment} className="ps-card-muted rounded-xl p-3 space-y-2">
-                  <strong className="text-[var(--ps-text-primary)]">+ Assignment</strong>
+                  <strong className="text-(--ps-text-primary)">+ Assignment</strong>
                   <input
                     required
                     value={assignTitle}
@@ -1119,21 +1119,21 @@ function MentorshipContent() {
           </div>
 
           <div className="ps-card rounded-2xl p-6 space-y-4">
-            <h3 className="text-base font-semibold text-[var(--ps-text-primary)]">
+            <h3 className="text-base font-semibold text-(--ps-text-primary)">
               Active Coaching Cohorts ({programmes.length})
             </h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {programmes.map((p) => (
                 <div key={p._id} className="ps-card-muted rounded-2xl p-4 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono font-bold text-[var(--ps-accent)]">{p.code}</span>
-                    <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase bg-[var(--ps-badge-emerald-bg)] text-[var(--ps-badge-emerald-text)]">
+                    <span className="font-mono font-bold text-(--ps-accent)">{p.code}</span>
+                    <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase bg-(--ps-badge-emerald-bg) text-(--ps-badge-emerald-text)">
                       {p.status} · {p.examCategory}
                     </span>
                   </div>
-                  <strong className="block text-sm text-[var(--ps-text-primary)]">{p.title}</strong>
-                  <p className="text-[var(--ps-text-secondary)]">{p.scheduleSummary}</p>
-                  <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-[var(--ps-blue)]">
+                  <strong className="block text-sm text-(--ps-text-primary)">{p.title}</strong>
+                  <p className="text-(--ps-text-secondary)">{p.scheduleSummary}</p>
+                  <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-(--ps-blue)">
                     <span>{p.enrolledCount} Enrolled</span>
                     <span>{p.sessions?.length || 0} Classes</span>
                     <span>{p.materials?.length || 0} Materials</span>
@@ -1151,8 +1151,8 @@ function MentorshipContent() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 text-xs">
           <div className="ps-card rounded-2xl p-6 space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-                <Calendar className="h-5 w-5 text-[var(--ps-accent)]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+                <Calendar className="h-5 w-5 text-(--ps-accent)" />
                 <span>Appointment Calendar &amp; Queue ({filteredAppointments.length})</span>
               </h2>
               <div className="flex items-center gap-2">
@@ -1177,15 +1177,15 @@ function MentorshipContent() {
             </div>
 
             {filteredAppointments.length === 0 ? (
-              <p className="text-[var(--ps-text-secondary)]">No appointments match this filter.</p>
+              <p className="text-(--ps-text-secondary)">No appointments match this filter.</p>
             ) : (
               <div className="space-y-3">
                 {filteredAppointments.map((a) => (
                   <div key={a._id} className="ps-card-muted rounded-2xl p-4 space-y-2">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <strong className="text-sm text-[var(--ps-text-primary)]">{a.topic}</strong>
-                        <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <strong className="text-sm text-(--ps-text-primary)">{a.topic}</strong>
+                        <p className="text-[11px] text-(--ps-text-secondary)">
                           Student {a.studentId} · Host: {a.hostName} ·{" "}
                           {new Date(a.scheduledFor).toLocaleString()} ({a.timezone || "Asia/Kolkata"})
                         </p>
@@ -1210,11 +1210,11 @@ function MentorshipContent() {
                         >
                           {a.status}
                         </span>
-                        <span className="rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--ps-badge-gold-bg)] text-[var(--ps-badge-gold-text)]">
+                        <span className="rounded-full px-2 py-0.5 text-[10px] font-medium bg-(--ps-badge-gold-bg) text-(--ps-badge-gold-text)">
                           Meet: {a.googleMeetStatus}
                         </span>
                         {a.notificationDelivery && (
-                          <span className="rounded-full px-2 py-0.5 text-[10px] font-medium bg-[var(--ps-badge-slate-bg)] text-[var(--ps-badge-slate-text)]">
+                          <span className="rounded-full px-2 py-0.5 text-[10px] font-medium bg-(--ps-badge-slate-bg) text-(--ps-badge-slate-text)">
                             WA: {a.notificationDelivery.whatsappStatus}
                           </span>
                         )}
@@ -1222,15 +1222,15 @@ function MentorshipContent() {
                     </div>
 
                     {a.consultationReport?.published && (
-                      <div className="rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface)] p-3 space-y-1">
-                        <p className="font-semibold text-[var(--ps-emerald)]">
+                      <div className="rounded-xl border border-(--ps-border) bg-(--ps-surface) p-3 space-y-1">
+                        <p className="font-semibold text-(--ps-emerald)">
                           Student-Visible Report Published
                         </p>
-                        <p className="text-[var(--ps-text-secondary)]">
+                        <p className="text-(--ps-text-secondary)">
                           {a.consultationReport.studentVisibleRecommendations}
                         </p>
                         {a.internalNotes && (
-                          <p className="pt-1 text-[11px] text-[var(--ps-rose)]">
+                          <p className="pt-1 text-[11px] text-(--ps-rose)">
                             Staff-Only Internal Note: {a.internalNotes}
                           </p>
                         )}
@@ -1267,17 +1267,17 @@ function MentorshipContent() {
             onSubmit={handlePublishReport}
             className="ps-card rounded-2xl p-6 space-y-3 lg:col-span-5"
           >
-            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-              <MessageSquare className="h-5 w-5 text-[var(--ps-blue)]" />
+            <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+              <MessageSquare className="h-5 w-5 text-(--ps-blue)" />
               <span>Publish Consultation Report</span>
             </h2>
-            <p className="text-[var(--ps-text-secondary)]">
+            <p className="text-(--ps-text-secondary)">
               Student-visible recommendations and tasks sync directly to the Student Portal. Internal
               staff notes are stored strictly server-side and never sent to students.
             </p>
 
             <div>
-              <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+              <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                 Target Appointment
               </label>
               <select
@@ -1294,7 +1294,7 @@ function MentorshipContent() {
             </div>
 
             <div>
-              <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+              <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                 Student-Visible Recommendations *
               </label>
               <textarea
@@ -1309,7 +1309,7 @@ function MentorshipContent() {
             </div>
 
             <div>
-              <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+              <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                 Weak Subjects (comma separated)
               </label>
               <input
@@ -1321,7 +1321,7 @@ function MentorshipContent() {
             </div>
 
             <div>
-              <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+              <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                 Assigned Study Tasks (one per line)
               </label>
               <textarea
@@ -1334,7 +1334,7 @@ function MentorshipContent() {
             </div>
 
             <div>
-              <label className="mb-1 block font-medium text-[var(--ps-rose)]">
+              <label className="mb-1 block font-medium text-(--ps-rose)">
                 Confidential Internal Notes (Staff Only — Hidden from Student)
               </label>
               <textarea
@@ -1366,10 +1366,10 @@ function MentorshipContent() {
               ["Active Cohorts", reports.summary.totalCohorts],
             ].map(([label, val]) => (
               <div key={String(label)} className="ps-card rounded-2xl p-4">
-                <p className="text-[11px] font-medium text-[var(--ps-text-secondary)] uppercase">
+                <p className="text-[11px] font-medium text-(--ps-text-secondary) uppercase">
                   {label}
                 </p>
-                <p className="mt-1 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
+                <p className="mt-1 font-serif text-2xl font-bold text-(--ps-text-primary)">
                   {val}
                 </p>
               </div>
@@ -1377,13 +1377,13 @@ function MentorshipContent() {
           </div>
 
           <div className="ps-card rounded-2xl p-6 space-y-3 overflow-x-auto">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
-              <BarChart3 className="h-5 w-5 text-[var(--ps-accent)]" />
+            <h2 className="flex items-center gap-2 text-base font-semibold text-(--ps-text-primary)">
+              <BarChart3 className="h-5 w-5 text-(--ps-accent)" />
               <span>Professor &amp; Mentor Teaching Report</span>
             </h2>
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--ps-border)] text-[var(--ps-text-secondary)]">
+                <tr className="border-b border-(--ps-border) text-(--ps-text-secondary)">
                   <th className="py-2 pr-4">Faculty Member</th>
                   <th className="py-2 pr-4">Assigned Students</th>
                   <th className="py-2 pr-4">Scheduled</th>
@@ -1394,10 +1394,10 @@ function MentorshipContent() {
               </thead>
               <tbody>
                 {reports.teachingReports.map((row) => (
-                  <tr key={row.userId} className="border-b border-[var(--ps-border)]/60">
-                    <td className="py-2.5 pr-4 font-semibold text-[var(--ps-text-primary)]">
+                  <tr key={row.userId} className="border-b border-(--ps-border)/60">
+                    <td className="py-2.5 pr-4 font-semibold text-(--ps-text-primary)">
                       {row.fullName}
-                      <span className="block text-[11px] font-normal text-[var(--ps-text-secondary)]">
+                      <span className="block text-[11px] font-normal text-(--ps-text-secondary)">
                         {row.designation}
                       </span>
                     </td>
@@ -1423,7 +1423,7 @@ export default function AdminMentorshipPage() {
       title="Professors & Mentorship"
       subtitle="Faculty Directory, Availability & Google Meet, Live Cohorts, Consultations & Teaching Reports"
     >
-      <Suspense fallback={<div className="text-xs text-[var(--ps-text-secondary)]">Loading mentorship workspace...</div>}>
+      <Suspense fallback={<div className="text-xs text-(--ps-text-secondary)">Loading mentorship workspace...</div>}>
         <MentorshipContent />
       </Suspense>
     </AdminPortalShell>
