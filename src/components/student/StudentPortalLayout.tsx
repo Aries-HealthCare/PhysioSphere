@@ -344,14 +344,6 @@ export function StudentPortalLayout({
   const isUndecided = effectiveDecision === "not_decided";
   const isPreActivation = personalisation?.workspaceMode === "pre_activation";
   const countryMeta = effectiveCountry ? COUNTRY_META[effectiveCountry] : null;
-  const preActivationNav = [
-    { key: "welcome", label: "Welcome", href: "/student/" },
-    { key: "countries", label: "Explore Countries", href: "/student/countries/" },
-    { key: "packages", label: "Packages", href: "/student/packages/" },
-    { key: "consultation", label: "One-on-One Consultation", href: "/student/consultation/" },
-    { key: "id_card", label: "My Profile & ID", href: "/student/id-card/" },
-    { key: "support", label: "Help", href: "/student/support/" },
-  ];
 
   const normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
   const pageTitle =
@@ -500,17 +492,16 @@ export function StudentPortalLayout({
       data-theme={resolvedTheme}
       style={{ backgroundColor: "var(--ps-bg)", color: "var(--ps-text-primary)" }}
     >
-      {/* Desktop Collapsible Dynamic Sidebar (Hidden during pre-activation before first purchase) */}
-      {!isPreActivation && (
-        <aside
-          className={`ps-dark-surface ps-preserve-white sticky top-0 hidden h-screen shrink-0 flex-col border-r transition-all duration-200 lg:flex ${
-            collapsed ? "w-[76px]" : "w-[276px]"
-          }`}
-          style={{
-            backgroundColor: "var(--ps-sidebar-bg)",
-            borderColor: "var(--ps-sidebar-border)",
-          }}
-        >
+      {/* Desktop Collapsible Dynamic Sidebar (Always mounted across all workspace modes) */}
+      <aside
+        className={`ps-dark-surface ps-preserve-white sticky top-0 hidden h-screen shrink-0 flex-col border-r transition-all duration-200 lg:flex ${
+          collapsed ? "w-[76px]" : "w-[276px]"
+        }`}
+        style={{
+          backgroundColor: "var(--ps-sidebar-bg)",
+          borderColor: "var(--ps-sidebar-border)",
+        }}
+      >
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-3.5">
           <Link href="/student/" className="flex items-center gap-2 overflow-hidden">
             {collapsed ? (
@@ -575,11 +566,15 @@ export function StudentPortalLayout({
                   {effectiveExam ? ` · ${effectiveExam}` : ""}
                 </span>
               )}
-              {activeServicesCount > 0 && (
+              {activeServicesCount > 0 ? (
                 <span className="rounded-full border border-emerald-400/35 bg-emerald-950/40 px-2 py-0.5 font-semibold text-emerald-300">
                   {activeServicesCount} Active Service{activeServicesCount > 1 ? "s" : ""}
                 </span>
-              )}
+              ) : isPreActivation ? (
+                <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2 py-0.5 font-semibold text-[#FFE5A0]">
+                  Free Member
+                </span>
+              ) : null}
             </div>
 
             {completionPercent !== null && (
@@ -640,7 +635,6 @@ export function StudentPortalLayout({
           </button>
         </div>
       </aside>
-      )}
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -652,11 +646,6 @@ export function StudentPortalLayout({
           }}
         >
           <div className="flex min-w-0 items-center gap-3">
-            {isPreActivation && (
-              <Link href="/student/" className="hidden items-center gap-2 lg:flex mr-2">
-                <BrandMark size="sm" />
-              </Link>
-            )}
             <button
               type="button"
               onClick={() => setMobileNavOpen((v) => !v)}
@@ -683,7 +672,7 @@ export function StudentPortalLayout({
                   {pageTitle}
                 </span>
               </div>
-              {subtitle && !isPreActivation && (
+              {subtitle && (
                 <p
                   className="hidden truncate text-[11px] sm:block"
                   style={{ color: "var(--ps-text-secondary)" }}
@@ -694,43 +683,21 @@ export function StudentPortalLayout({
             </div>
           </div>
 
-          {isPreActivation ? (
-            <nav
-              aria-label="Pre-activation Top Navigation"
-              className="hidden flex-1 items-center justify-center gap-1 lg:flex"
-            >
-              {preActivationNav.map((navItem) => {
-                const active = normalizedPath === navItem.href;
-                return (
-                  <Link
-                    key={navItem.key}
-                    href={navItem.href}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                      active ? "ps-btn-primary" : "text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)] hover:text-[var(--ps-text-primary)]"
-                    }`}
-                  >
-                    {navItem.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          ) : (
-            <form onSubmit={handleQuickJump} className="relative hidden max-w-xs flex-1 md:block">
-              <Search
-                className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5"
-                style={{ color: "var(--ps-text-muted)" }}
-              />
-              <input
-                type="search"
-                name="student-quick-jump"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Jump to workspace..."
-                aria-label="Quick portal navigation search"
-                className="ps-input w-full rounded-xl py-1.5 pr-3 pl-9 text-xs"
-              />
-            </form>
-          )}
+          <form onSubmit={handleQuickJump} className="relative hidden max-w-xs flex-1 md:block">
+            <Search
+              className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5"
+              style={{ color: "var(--ps-text-muted)" }}
+            />
+            <input
+              type="search"
+              name="student-quick-jump"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Jump to workspace..."
+              aria-label="Quick portal navigation search"
+              className="ps-input w-full rounded-xl py-1.5 pr-3 pl-9 text-xs"
+            />
+          </form>
 
           <div className="flex items-center gap-2">
             {daysToExam !== null && !isUndecided && (
@@ -795,17 +762,6 @@ export function StudentPortalLayout({
                 {studentProfile?.fullName?.split(" ")[0] || "Account"}
               </span>
             </Link>
-
-            {isPreActivation && (
-              <button
-                type="button"
-                onClick={() => void logout()}
-                className="ps-btn-secondary hidden items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-rose-600 lg:inline-flex"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Sign Out</span>
-              </button>
-            )}
           </div>
         </header>
 

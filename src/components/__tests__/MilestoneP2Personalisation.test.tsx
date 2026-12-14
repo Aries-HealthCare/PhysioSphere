@@ -559,4 +559,46 @@ describe("Milestone P2 Intelligent Student Personalisation & Service Engine", ()
     fireEvent.click(screen.getByRole("button", { name: /New Predefined Package/i }));
     expect(screen.getByText(/Assemble Multi-Service Predefined Package/i)).toBeInTheDocument();
   });
+
+  it("keeps desktop Student Portal sidebar permanently mounted for pre_activation free students after navigation API resolves", async () => {
+    vi.mocked(apiClient.get).mockImplementation((path: string) => {
+      if (path === "/students/me/navigation") {
+        return Promise.resolve({
+          personalisation: {
+            ...DHA_MOCK_EXPERIENCE,
+            workspaceMode: "pre_activation",
+            dashboardVariant: "mock_focused",
+            activeServices: [],
+            sidebar: [
+              { key: "dashboard", label: "Dashboard", href: "/student/", iconKey: "dashboard" },
+              {
+                key: "packages",
+                label: "Services & Packages",
+                href: "/student/packages/",
+                iconKey: "packages",
+              },
+              { key: "profile", label: "My Profile", href: "/student/profile/", iconKey: "profile" },
+            ],
+          },
+        });
+      }
+      return Promise.resolve({});
+    });
+
+    const { container } = render(
+      <StudentPortalLayout title="Dashboard">
+        <div>Pre-Activation Student Home</div>
+      </StudentPortalLayout>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Free Member")).toBeInTheDocument();
+    });
+
+    const aside = container.querySelector("aside");
+    expect(aside).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Student Portal Navigation" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Services & Packages/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /My Profile/i })).toBeInTheDocument();
+  });
 });
