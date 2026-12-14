@@ -18,6 +18,7 @@ import {
   Globe2,
   HelpCircle,
   IndianRupee,
+  Mail,
   MessageSquare,
   Package,
   Receipt,
@@ -286,6 +287,8 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [scanningInterventions, setScanningInterventions] = useState(false);
   const [scanFeedback, setScanFeedback] = useState<string | null>(null);
+  const [resendingUserId, setResendingUserId] = useState<string | null>(null);
+  const [resendFeedback, setResendFeedback] = useState<string | null>(null);
 
   const [targetsModalOpen, setTargetsModalOpen] = useState(false);
   const [targetForm, setTargetForm] = useState<BusinessTargetsConfig>(DEFAULT_TARGET_FORM);
@@ -1371,6 +1374,19 @@ export default function AdminDashboardPage() {
                 }
               />
 
+              {resendFeedback && (
+                <p
+                  className="rounded-xl border px-3 py-2 text-xs font-medium"
+                  style={{
+                    borderColor: "var(--ps-blue)",
+                    backgroundColor: "var(--ps-surface-muted)",
+                    color: "var(--ps-text)",
+                  }}
+                >
+                  {resendFeedback}
+                </p>
+              )}
+
               {loading && recentStudents.length === 0 ? (
                 <TableSkeleton rows={5} />
               ) : recentStudents.length === 0 ? (
@@ -1442,7 +1458,48 @@ export default function AdminDashboardPage() {
                               : "Undecided"}
                           </td>
                           <td className="py-3 pr-3">
-                            <StatusBadge status={s.emailVerified ? "verified" : "pending"} />
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <StatusBadge status={s.emailVerified ? "verified" : "pending"} />
+                              {!s.emailVerified && (
+                                <button
+                                  type="button"
+                                  disabled={resendingUserId === s.studentUserId}
+                                  onClick={async () => {
+                                    setResendingUserId(s.studentUserId);
+                                    setResendFeedback(null);
+                                    try {
+                                      const res = await apiClient.post<{ message: string }>(
+                                        `/admin/students/${s.studentUserId}/resend-verification`,
+                                        {}
+                                      );
+                                      setResendFeedback(
+                                        res.message || `Verification link sent to ${s.email}.`
+                                      );
+                                    } catch (err) {
+                                      setResendFeedback(
+                                        err instanceof ApiClientError
+                                          ? err.message
+                                          : `Could not resend verification link to ${s.email}.`
+                                      );
+                                    } finally {
+                                      setResendingUserId(null);
+                                    }
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-semibold disabled:opacity-60"
+                                  style={{
+                                    borderColor: "var(--ps-blue)",
+                                    color: "var(--ps-blue)",
+                                  }}
+                                >
+                                  <Mail className="h-3 w-3" />
+                                  <span>
+                                    {resendingUserId === s.studentUserId
+                                      ? "Sending..."
+                                      : "Resend Link"}
+                                  </span>
+                                </button>
+                              )}
+                            </div>
                           </td>
                           <td className="py-3 text-right whitespace-nowrap">
                             <Link

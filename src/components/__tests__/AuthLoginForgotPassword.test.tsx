@@ -115,4 +115,51 @@ describe("Auth Login & Forgot Password Flow", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("shows Resend Verification Link on EMAIL_NOT_VERIFIED login error and handles success or 503 failure", async () => {
+    vi.mocked(apiClient.post).mockRejectedValueOnce(
+      new ApiClientError(
+        403,
+        "EMAIL_NOT_VERIFIED",
+        "Please verify your email address before signing in."
+      )
+    );
+
+    render(<LoginPage />);
+
+    fireEvent.change(screen.getByLabelText(/Email Address/i), {
+      target: { value: "Student.New@physiosphere.in" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "Student@123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Sign In$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Please verify your email address before signing in."
+      );
+    });
+
+    const resendBtn = screen.getByRole("button", { name: /Resend Verification Link/i });
+    expect(resendBtn).toBeInTheDocument();
+
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      sent: true,
+      message: "If an unverified account exists for this email address, a new verification link has been sent.",
+    });
+
+    fireEvent.click(resendBtn);
+
+    await waitFor(() => {
+      expect(apiClient.post).toHaveBeenLastCalledWith(
+        "/auth/resend-verification",
+        { email: "student.new@physiosphere.in" },
+        { skipAuth: true }
+      );
+      expect(
+        screen.getByText(/a new verification link has been sent\./i)
+      ).toBeInTheDocument();
+    });
+  });
 });

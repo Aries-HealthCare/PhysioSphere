@@ -3,7 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, Eye, EyeOff, KeyRound, Loader2, LogIn, ShieldCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, LogIn, Mail, ShieldCheck } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { useAuth, type AuthSessionPayload } from "@/context/AuthContext";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
@@ -29,7 +29,11 @@ function LoginClient() {
   const [submitting, setSubmitting] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [resendFeedback, setResendFeedback] = useState<string | null>(null);
+  const [resendingVerification, setResendingVerification] = useState(false);
+  const [resendFeedback, setResendFeedback] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
 
   // MFA states
   const [mfaStep, setMfaStep] = useState<"none" | "setup" | "challenge">("none");
@@ -126,15 +130,38 @@ function LoginClient() {
   };
 
   const handleResendVerification = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) {
+      setResendFeedback({
+        tone: "error",
+        text: "Please enter your registered email address first.",
+      });
+      return;
+    }
+    setResendingVerification(true);
+    setResendFeedback(null);
     try {
       const res = await apiClient.post<{ message: string }>(
         "/auth/resend-verification",
-        { email: email.trim().toLowerCase() },
+        { email: cleanEmail },
         { skipAuth: true }
       );
-      setResendFeedback(res.message);
-    } catch {
-      setResendFeedback("Unable to send verification email right now.");
+      setResendFeedback({
+        tone: "success",
+        text:
+          res.message ||
+          "A fresh verification link has been sent to your email address.",
+      });
+    } catch (err) {
+      setResendFeedback({
+        tone: "error",
+        text:
+          err instanceof ApiClientError
+            ? err.message
+            : "Unable to send verification email right now.",
+      });
+    } finally {
+      setResendingVerification(false);
     }
   };
 
@@ -191,16 +218,47 @@ function LoginClient() {
             <span>{errorMessage}</span>
           </div>
           {errorCode === "EMAIL_NOT_VERIFIED" && (
-            <button
-              type="button"
-              onClick={handleResendVerification}
-              className="mt-2.5 font-semibold text-[#38BDF8] hover:underline"
-            >
-              Resend Verification Email
-            </button>
+            <div className="mt-3 flex flex-wrap items-center gap-2.5 border-t border-rose-400/25 pt-2.5">
+              <button
+                type="button"
+                onClick={handleResendVerification}
+                disabled={resendingVerification}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/50 bg-[#071426] px-3 py-1.5 text-xs font-semibold text-[#7DD3FC] transition-colors hover:bg-[#102B50] disabled:opacity-60"
+              >
+                {resendingVerification ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Mail className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {resendingVerification
+                    ? "Sending Verification Link..."
+                    : "Resend Verification Link"}
+                </span>
+              </button>
+              <Link
+                href={
+                  email.trim()
+                    ? `/verify-email/?email=${encodeURIComponent(email.trim().toLowerCase())}`
+                    : "/verify-email/"
+                }
+                className="text-xs font-medium text-[#FFE5A0] hover:underline"
+              >
+                Enter Verification Token →
+              </Link>
+            </div>
           )}
           {resendFeedback && (
-            <p className="mt-2 text-emerald-300">{resendFeedback}</p>
+            <p
+              className={`mt-2 flex items-center gap-1.5 font-medium ${
+                resendFeedback.tone === "success" ? "text-emerald-300" : "text-amber-300"
+              }`}
+            >
+              {resendFeedback.tone === "success" && (
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span>{resendFeedback.text}</span>
+            </p>
           )}
         </div>
       )}
@@ -277,12 +335,27 @@ function LoginClient() {
             )}
           </button>
 
-          <p className="pt-2 text-center text-xs text-slate-400">
-            New to PhysioSphere?{" "}
-            <Link href="/register/" className="font-semibold text-[#FFE5A0] hover:underline">
-              Create a Student Account
-            </Link>
-          </p>
+          <div className="space-y-1.5 pt-2 text-center text-xs text-slate-400">
+            <p>
+              New to PhysioSphere?{" "}
+              <Link href="/register/" className="font-semibold text-[#FFE5A0] hover:underline">
+                Create a Student Account
+              </Link>
+            </p>
+            <p>
+              Haven&apos;t verified your student email yet?{" "}
+              <Link
+                href={
+                  email.trim()
+                    ? `/verify-email/?email=${encodeURIComponent(email.trim().toLowerCase())}`
+                    : "/verify-email/"
+                }
+                className="font-semibold text-[#38BDF8] hover:underline"
+              >
+                Resend verification link
+              </Link>
+            </p>
+          </div>
         </form>
       ) : (
         <form onSubmit={handleVerifyMfa} className="mt-6 space-y-4">

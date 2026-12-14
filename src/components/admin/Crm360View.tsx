@@ -5,13 +5,14 @@ import {
   CheckCircle2,
   Globe,
   Lock,
+  Mail,
   Pencil,
   Search,
   ShieldCheck,
   UserCheck,
   Users,
 } from "lucide-react";
-import { apiClient } from "@/lib/apiClient";
+import { apiClient, ApiClientError } from "@/lib/apiClient";
 
 interface CrmStudentSummary {
   studentUserId: string;
@@ -149,6 +150,7 @@ export function Crm360View({
   const [assignMentorId, setAssignMentorId] = useState("");
   const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [resendingVerification, setResendingVerification] = useState(false);
 
   // Editable student personal & academic profile state
   const [profileForm, setProfileForm] = useState({
@@ -614,12 +616,67 @@ export function Crm360View({
                 style={{ borderColor: "var(--ps-border)" }}
               >
                 <div>
-                  <span
-                    className="font-mono text-xs font-semibold"
-                    style={{ color: "var(--ps-blue)" }}
-                  >
-                    {selected.overview.studentId}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="font-mono text-xs font-semibold"
+                      style={{ color: "var(--ps-blue)" }}
+                    >
+                      {selected.overview.studentId}
+                    </span>
+                    {selected.overview.emailVerified === false && (
+                      <>
+                        <span
+                          className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+                          style={{
+                            borderColor: "var(--ps-accent)",
+                            color: "var(--ps-accent)",
+                          }}
+                        >
+                          Email Pending
+                        </span>
+                        <button
+                          type="button"
+                          disabled={resendingVerification}
+                          onClick={async () => {
+                            setResendingVerification(true);
+                            setFeedback(null);
+                            try {
+                              const res = await apiClient.post<{ message: string }>(
+                                `/admin/students/${selected.overview.studentUserId}/resend-verification`,
+                                {}
+                              );
+                              setFeedback({
+                                tone: "success",
+                                text:
+                                  res.message ||
+                                  `Verification link sent to ${selected.overview.email}.`,
+                              });
+                            } catch (err) {
+                              setFeedback({
+                                tone: "error",
+                                text:
+                                  err instanceof ApiClientError
+                                    ? err.message
+                                    : "Could not resend verification link.",
+                              });
+                            } finally {
+                              setResendingVerification(false);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-[11px] font-semibold disabled:opacity-60"
+                          style={{
+                            borderColor: "var(--ps-blue)",
+                            color: "var(--ps-blue)",
+                          }}
+                        >
+                          <Mail className="h-3 w-3" />
+                          <span>
+                            {resendingVerification ? "Sending..." : "Resend Verification Link"}
+                          </span>
+                        </button>
+                      </>
+                    )}
+                  </div>
                   <h2
                     className="text-xl font-semibold"
                     style={{ color: "var(--ps-text)" }}

@@ -19,15 +19,20 @@ function VerifyEmailClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialToken = searchParams.get("token") || "";
+  const initialEmail = searchParams.get("email") || "";
 
   const [token, setToken] = useState(initialToken);
-  const [resendEmail, setResendEmail] = useState("");
+  const [resendEmail, setResendEmail] = useState(initialEmail);
   const [status, setStatus] = useState<"idle" | "verifying" | "success" | "error">(
     initialToken ? "verifying" : "idle"
   );
   const [result, setResult] = useState<VerifyEmailResponse | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const runVerification = async (targetToken: string) => {
     if (!targetToken.trim()) return;
@@ -64,17 +69,22 @@ function VerifyEmailClient() {
   const handleResend = async (e: React.FormEvent) => {
     e.preventDefault();
     setResendMessage(null);
+    setResending(true);
     try {
       const res = await apiClient.post<{ message: string }>(
         "/auth/resend-verification",
-        { email: resendEmail.trim() },
+        { email: resendEmail.trim().toLowerCase() },
         { skipAuth: true }
       );
-      setResendMessage(res.message);
+      setResendMessage({ tone: "success", text: res.message });
     } catch (err) {
-      setResendMessage(
-        err instanceof ApiClientError ? err.message : "Could not resend verification email."
-      );
+      setResendMessage({
+        tone: "error",
+        text:
+          err instanceof ApiClientError ? err.message : "Could not resend verification email.",
+      });
+    } finally {
+      setResending(false);
     }
   };
 
@@ -174,12 +184,20 @@ function VerifyEmailClient() {
             />
             <button
               type="submit"
-              className="btn-cerulean w-full rounded-xl px-4 py-2.5 text-xs font-semibold"
+              disabled={resending}
+              className="btn-cerulean inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold disabled:opacity-60"
             >
-              Send Fresh Verification Link
+              {resending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              <span>{resending ? "Sending Verification Link..." : "Send Fresh Verification Link"}</span>
             </button>
             {resendMessage && (
-              <p className="text-xs text-emerald-300">{resendMessage}</p>
+              <p
+                className={`text-xs ${
+                  resendMessage.tone === "success" ? "text-emerald-300" : "text-rose-300"
+                }`}
+              >
+                {resendMessage.text}
+              </p>
             )}
           </form>
 

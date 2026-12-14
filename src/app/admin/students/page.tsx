@@ -8,6 +8,7 @@ import {
   Download,
   Eye,
   Layers,
+  Mail,
   RefreshCcw,
   Search,
   ShieldCheck,
@@ -19,7 +20,7 @@ import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
 import { KpiCard } from "@/components/admin/ui/KpiCard";
 import { SlideOverDrawer } from "@/components/admin/ui/SlideOverDrawer";
 import { StatusBadge } from "@/components/admin/ui/StatusBadge";
-import { apiClient } from "@/lib/apiClient";
+import { apiClient, ApiClientError } from "@/lib/apiClient";
 
 interface StudentRow {
   studentUserId: string;
@@ -93,6 +94,7 @@ function AllStudentsContent() {
   const [drawerStudent, setDrawerStudent] = useState<StudentRow | null>(null);
   const [tagsList, setTagsList] = useState<{ slug: string; name: string }[]>([]);
   const [drawerTagInput, setDrawerTagInput] = useState("");
+  const [resendingUserId, setResendingUserId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -178,6 +180,26 @@ function AllStudentsContent() {
     setFeedback(`${student.studentId} ${nextArchived ? "archived" : "restored"} successfully.`);
     setDrawerStudent(null);
     await loadStudents();
+  };
+
+  const handleResendVerification = async (student: StudentRow) => {
+    setResendingUserId(student.studentUserId);
+    setFeedback(null);
+    try {
+      const res = await apiClient.post<{ message: string }>(
+        `/admin/students/${student.studentUserId}/resend-verification`,
+        {}
+      );
+      setFeedback(res.message || `Verification link sent to ${student.email}.`);
+    } catch (err) {
+      setFeedback(
+        err instanceof ApiClientError
+          ? err.message
+          : `Could not resend verification link to ${student.email}.`
+      );
+    } finally {
+      setResendingUserId(null);
+    }
   };
 
   const exportSelectedCsv = () => {
@@ -564,11 +586,31 @@ function AllStudentsContent() {
                       )}
                     </td>
                     <td className="space-y-1 p-3">
-                      <div>
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <StatusBadge
                           status={s.emailVerified ? "verified" : "pending"}
                           customLabel={s.emailVerified ? "Email Active" : "Email Pending"}
                         />
+                        {!s.emailVerified && (
+                          <button
+                            type="button"
+                            onClick={() => void handleResendVerification(s)}
+                            disabled={resendingUserId === s.studentUserId}
+                            className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-semibold transition-colors disabled:opacity-60"
+                            style={{
+                              borderColor: "var(--ps-blue)",
+                              background: "var(--ps-blue-soft, rgba(56,189,248,0.12))",
+                              color: "var(--ps-blue)",
+                            }}
+                          >
+                            <Mail className="h-3 w-3" />
+                            <span>
+                              {resendingUserId === s.studentUserId
+                                ? "Sending..."
+                                : "Resend Link"}
+                            </span>
+                          </button>
+                        )}
                       </div>
                       <div>
                         <StatusBadge
@@ -699,8 +741,27 @@ function AllStudentsContent() {
                 <span className="text-[11px]" style={{ color: "var(--ps-text-muted)" }}>
                   Email Verification
                 </span>
-                <div className="mt-1">
+                <div className="mt-1 flex flex-wrap items-center gap-2">
                   <StatusBadge status={drawerStudent.emailVerified ? "verified" : "pending"} />
+                  {!drawerStudent.emailVerified && (
+                    <button
+                      type="button"
+                      onClick={() => void handleResendVerification(drawerStudent)}
+                      disabled={resendingUserId === drawerStudent.studentUserId}
+                      className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold disabled:opacity-60"
+                      style={{
+                        borderColor: "var(--ps-blue)",
+                        color: "var(--ps-blue)",
+                      }}
+                    >
+                      <Mail className="h-3 w-3" />
+                      <span>
+                        {resendingUserId === drawerStudent.studentUserId
+                          ? "Sending..."
+                          : "Resend Link"}
+                      </span>
+                    </button>
+                  )}
                 </div>
               </div>
               <div>

@@ -6,7 +6,7 @@ import { AdminPortalShell } from "@/components/admin/AdminPortalShell";
 import { KpiCard } from "@/components/admin/ui/KpiCard";
 import { SlideOverDrawer } from "@/components/admin/ui/SlideOverDrawer";
 import { StatusBadge } from "@/components/admin/ui/StatusBadge";
-import { apiClient } from "@/lib/apiClient";
+import { apiClient, ApiClientError } from "@/lib/apiClient";
 
 interface VerificationStudentRow {
   studentUserId: string;
@@ -40,6 +40,7 @@ export default function AdminStudentVerificationPage() {
   const [academicStatus, setAcademicStatus] = useState("verified");
   const [registrationStatus, setRegistrationStatus] = useState("pending");
   const [reason, setReason] = useState("");
+  const [resendingUserId, setResendingUserId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
@@ -84,6 +85,26 @@ export default function AdminStudentVerificationPage() {
     });
     setFeedback(`Document updated to ${status.replace(/_/g, " ")}.`);
     await loadData();
+  };
+
+  const handleResendVerification = async (student: VerificationStudentRow) => {
+    setResendingUserId(student.studentUserId);
+    setFeedback(null);
+    try {
+      const res = await apiClient.post<{ message: string }>(
+        `/admin/students/${student.studentUserId}/resend-verification`,
+        {}
+      );
+      setFeedback(res.message || `Verification link sent to ${student.email}.`);
+    } catch (err) {
+      setFeedback(
+        err instanceof ApiClientError
+          ? err.message
+          : `Could not resend verification email to ${student.email}.`
+      );
+    } finally {
+      setResendingUserId(null);
+    }
   };
 
   const pendingEmailCount = students.filter((s) => !s.emailVerified).length;
@@ -169,10 +190,25 @@ export default function AdminStudentVerificationPage() {
                       </div>
                     </td>
                     <td className="p-3">
-                      <StatusBadge
-                        status={s.emailVerified ? "verified" : "pending"}
-                        customLabel={s.emailVerified ? "Link Activated" : "Inbox Pending"}
-                      />
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge
+                          status={s.emailVerified ? "verified" : "pending"}
+                          customLabel={s.emailVerified ? "Link Activated" : "Inbox Pending"}
+                        />
+                        {!s.emailVerified && (
+                          <button
+                            type="button"
+                            onClick={() => void handleResendVerification(s)}
+                            disabled={resendingUserId === s.studentUserId}
+                            className="inline-flex items-center gap-1 rounded-lg border border-sky-400/50 bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/20 disabled:opacity-60"
+                          >
+                            <Mail className="h-3 w-3" />
+                            <span>
+                              {resendingUserId === s.studentUserId ? "Sending..." : "Resend Link"}
+                            </span>
+                          </button>
+                        )}
+                      </div>
                     </td>
                     <td className="p-3">
                       <StatusBadge status={s.profileVerificationStatus || "pending"} />
@@ -207,6 +243,31 @@ export default function AdminStudentVerificationPage() {
         >
           {selectedStudent && (
             <div className="space-y-6 text-xs text-slate-700">
+              {!selectedStudent.emailVerified && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3">
+                  <div>
+                    <p className="font-semibold text-amber-900">
+                      Student Email Verification Pending
+                    </p>
+                    <p className="text-[11px] text-amber-800">
+                      Candidate has not activated their inbox verification link ({selectedStudent.email}).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleResendVerification(selectedStudent)}
+                    disabled={resendingUserId === selectedStudent.studentUserId}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-600 bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    <span>
+                      {resendingUserId === selectedStudent.studentUserId
+                        ? "Sending Link..."
+                        : "Resend Verification Link"}
+                    </span>
+                  </button>
+                </div>
+              )}
               <form onSubmit={handleSaveVerification} className="space-y-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="space-y-1">
