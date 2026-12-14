@@ -560,12 +560,55 @@ describe("Milestone P2 Intelligent Student Personalisation & Service Engine", ()
     expect(screen.getByText(/Assemble Multi-Service Predefined Package/i)).toBeInTheDocument();
   });
 
-  it("keeps desktop Student Portal sidebar permanently mounted for pre_activation free students after navigation API resolves", async () => {
+  it("hides Student Portal sidebar when country selection is pending and keeps it mounted once decided", async () => {
     vi.mocked(apiClient.get).mockImplementation((path: string) => {
       if (path === "/students/me/navigation") {
         return Promise.resolve({
           personalisation: {
             ...DHA_MOCK_EXPERIENCE,
+            destinationDecision: "not_decided",
+            targetCountryCode: null,
+            targetAuthorityCode: null,
+            targetExamCode: null,
+            workspaceMode: "pre_activation",
+            dashboardVariant: "country_discovery",
+            activeServices: [],
+            sidebar: [
+              { key: "dashboard", label: "Dashboard", href: "/student/", iconKey: "dashboard" },
+              {
+                key: "countries",
+                label: "Explore Countries",
+                href: "/student/countries/",
+                iconKey: "countries",
+              },
+            ],
+          },
+        });
+      }
+      return Promise.resolve({});
+    });
+
+    const { container, rerender } = render(
+      <StudentPortalLayout title="Dashboard">
+        <div>Undecided Student Home</div>
+      </StudentPortalLayout>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("navigation", { name: "Pre-country Top Navigation" })).toBeInTheDocument();
+    });
+    expect(container.querySelector("aside")).not.toBeInTheDocument();
+
+    // Once the student has a decided country, sidebar mounts and stays mounted (even in pre_activation)
+    vi.mocked(apiClient.get).mockImplementation((path: string) => {
+      if (path === "/students/me/navigation") {
+        return Promise.resolve({
+          personalisation: {
+            ...DHA_MOCK_EXPERIENCE,
+            destinationDecision: "decided",
+            targetCountryCode: "CA",
+            targetAuthorityCode: "CAPR",
+            targetExamCode: "CPTE_WRITTEN",
             workspaceMode: "pre_activation",
             dashboardVariant: "mock_focused",
             activeServices: [],
@@ -585,9 +628,30 @@ describe("Milestone P2 Intelligent Student Personalisation & Service Engine", ()
       return Promise.resolve({});
     });
 
-    const { container } = render(
-      <StudentPortalLayout title="Dashboard">
-        <div>Pre-Activation Student Home</div>
+    rerender(
+      <StudentPortalLayout
+        title="Dashboard"
+        initialPersonalisation={{
+          ...DHA_MOCK_EXPERIENCE,
+          destinationDecision: "decided",
+          targetCountryCode: "CA",
+          targetAuthorityCode: "CAPR",
+          targetExamCode: "CPTE_WRITTEN",
+          workspaceMode: "pre_activation",
+          activeServices: [],
+          sidebar: [
+            { key: "dashboard", label: "Dashboard", href: "/student/", iconKey: "dashboard" },
+            {
+              key: "packages",
+              label: "Services & Packages",
+              href: "/student/packages/",
+              iconKey: "packages",
+            },
+            { key: "profile", label: "My Profile", href: "/student/profile/", iconKey: "profile" },
+          ],
+        }}
+      >
+        <div>Decided Student Home</div>
       </StudentPortalLayout>
     );
 
@@ -595,8 +659,7 @@ describe("Milestone P2 Intelligent Student Personalisation & Service Engine", ()
       expect(screen.getByText("Free Member")).toBeInTheDocument();
     });
 
-    const aside = container.querySelector("aside");
-    expect(aside).toBeInTheDocument();
+    expect(container.querySelector("aside")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Student Portal Navigation" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Services & Packages/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /My Profile/i })).toBeInTheDocument();

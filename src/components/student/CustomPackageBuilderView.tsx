@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
   CreditCard,
+  Globe2,
   Loader2,
   Minus,
   PackagePlus,
@@ -77,9 +78,24 @@ export function CustomPackageBuilderView({
   initialDrafts?: CustomPackageRecord[];
 }) {
   const { studentProfile } = useAuth();
+  const isCountryPending =
+    !initialServices &&
+    (!studentProfile ||
+      studentProfile.destinationDecision === "not_decided" ||
+      !studentProfile.targetCountryCode);
   const [countryCode, setCountryCode] = useState<string>(
-    studentProfile?.targetCountryCode || ""
+    studentProfile?.destinationDecision === "decided" ? studentProfile?.targetCountryCode || "" : ""
   );
+  const studentAuthority = studentProfile?.targetAuthorityCode || null;
+
+  useEffect(() => {
+    if (initialServices) return;
+    if (studentProfile?.destinationDecision === "decided" && studentProfile.targetCountryCode) {
+      setCountryCode(studentProfile.targetCountryCode);
+    } else {
+      setCountryCode("");
+    }
+  }, [initialServices, studentProfile?.destinationDecision, studentProfile?.targetCountryCode]);
   const [currency, setCurrency] = useState<SupportedCurrency>("INR");
   const [packageName, setPackageName] = useState("My Custom Licensing & Prep Bundle");
   const [editingCode, setEditingCode] = useState<string | null>(null);
@@ -109,15 +125,21 @@ export function CustomPackageBuilderView({
   const [error, setError] = useState<string | null>(null);
 
   const loadCatalogueAndDrafts = useCallback(async () => {
+    if (!initialServices && (!countryCode || isCountryPending)) {
+      setServices([]);
+      setLoadingServices(false);
+      return;
+    }
     setLoadingServices(true);
     try {
+      const authorityQs = studentAuthority
+        ? `&authorityCode=${encodeURIComponent(studentAuthority)}`
+        : "";
       const qs = countryCode
-        ? `?customPackageEligible=true&countryCode=${encodeURIComponent(countryCode)}`
+        ? `?customPackageEligible=true&countryCode=${encodeURIComponent(countryCode)}&strictCountry=true${authorityQs}`
         : "?customPackageEligible=true";
       const [sRes, dRes, entRes] = await Promise.all([
-        apiClient.get<{ services: MasterServiceRecord[] }>(`/services${qs}`, {
-          skipAuth: true,
-        }),
+        apiClient.get<{ services: MasterServiceRecord[] }>(`/services${qs}`),
         apiClient
           .get<{ customPackages: CustomPackageRecord[] }>("/custom-packages/me")
           .catch(() => ({ customPackages: [] })),
@@ -141,7 +163,7 @@ export function CustomPackageBuilderView({
     } finally {
       setLoadingServices(false);
     }
-  }, [countryCode]);
+  }, [countryCode, initialServices, isCountryPending, studentAuthority]);
 
   useEffect(() => {
     if (!initialServices) {
@@ -344,6 +366,34 @@ export function CustomPackageBuilderView({
     }
   };
 
+  if (isCountryPending) {
+    return (
+      <div className="ps-card mx-auto max-w-2xl rounded-2xl p-8 text-center space-y-4">
+        <div
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+          style={{ background: "var(--ps-accent-soft)", color: "var(--ps-accent)" }}
+        >
+          <Globe2 className="h-7 w-7" />
+        </div>
+        <h1 className="font-serif text-2xl font-semibold" style={{ color: "var(--ps-text)" }}>
+          Select Your Target Country First
+        </h1>
+        <p className="text-xs leading-relaxed" style={{ color: "var(--ps-text-muted)" }}>
+          Custom packages are scoped strictly to your selected destination country and licensing authority. Choose your destination first to build your bundle.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            href="/student/countries/"
+            className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-semibold"
+          >
+            <Globe2 className="h-4 w-4" />
+            <span>Choose Target Country</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="glass-obsidian rounded-3xl border border-white/10 p-6">
@@ -363,24 +413,39 @@ export function CustomPackageBuilderView({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <select
-              id="custom-pkg-country-filter"
-              name="countryFilter"
-              value={countryCode}
-              onChange={(e) => {
-                setCountryCode(e.target.value);
-                setSelectedQty({});
-                setCalculation(null);
-              }}
-              aria-label="Filter services by destination"
-              className="rounded-xl border border-white/15 bg-[#071426] px-3 py-2 text-xs text-white"
-            >
-              {COUNTRIES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            {!initialServices && countryCode ? (
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/45 bg-[#071426] px-3 py-2 text-xs text-white">
+                <Globe2 className="h-3.5 w-3.5 text-[#D4AF37]" />
+                <span>
+                  {COUNTRIES.find((c) => c.code === countryCode)?.label || countryCode}
+                </span>
+                <Link
+                  href="/student/countries/"
+                  className="font-semibold text-[#38BDF8] hover:underline"
+                >
+                  Change
+                </Link>
+              </div>
+            ) : (
+              <select
+                id="custom-pkg-country-filter"
+                name="countryFilter"
+                value={countryCode}
+                onChange={(e) => {
+                  setCountryCode(e.target.value);
+                  setSelectedQty({});
+                  setCalculation(null);
+                }}
+                aria-label="Filter services by destination"
+                className="rounded-xl border border-white/15 bg-[#071426] px-3 py-2 text-xs text-white"
+              >
+                {COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            )}
 
             <div className="inline-flex flex-wrap rounded-xl border border-white/15 bg-[#071426] p-1 text-xs">
               {(["INR", "USD", "GBP", "AED"] as SupportedCurrency[]).map((cur) => (

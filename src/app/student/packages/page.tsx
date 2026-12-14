@@ -7,16 +7,17 @@ import {
   Calendar,
   CheckCircle2,
   CreditCard,
+  Globe2,
   Package,
   PackagePlus,
   Receipt,
   Sparkles,
 } from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
+import { COUNTRY_META, StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { useAuth } from "@/context/AuthContext";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
-import type { MasterServiceRecord, ServiceWelcomeOffer } from "@/types/personalisation";
+import type { MasterServiceRecord } from "@/types/personalisation";
 
 const EXAM_FILTER_OPTIONS = [
   "ALL",
@@ -35,6 +36,7 @@ interface PackageRecord {
   tier: string;
   examCategory: string | null;
   countryCode?: string | null;
+  applicableCountries?: string[];
   authorityCode?: string | null;
   mockCredits: number;
   validityDays: number;
@@ -70,7 +72,6 @@ function PackagesContent() {
   const [services, setServices] = useState<MasterServiceRecord[]>([]);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
   const [promotions, setPromotions] = useState<PromotionBanner[]>([]);
-  const [welcomeOffer, setWelcomeOffer] = useState<ServiceWelcomeOffer | null>(null);
   const [currency, setCurrency] = useState<"INR" | "USD">("INR");
   const [currencyManuallySelected, setCurrencyManuallySelected] = useState(false);
   const [examFilter, setExamFilter] = useState<string>("ALL");
@@ -84,34 +85,48 @@ function PackagesContent() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadData = async () => {
-    const [pkgRes, svcRes, invRes, promoRes, welcomeRes] = await Promise.all([
-      apiClient.get<{ packages: PackageRecord[] }>("/packages", { skipAuth: true }),
-      apiClient
-        .get<{ services: MasterServiceRecord[] }>("/services?individualEligible=true", {
-          skipAuth: true,
-        })
-        .catch(() => ({ services: [] })),
-      apiClient.get<{ invoices: InvoiceRecord[] }>("/invoices/me").catch(() => ({
-        invoices: [],
-      })),
-      apiClient.get<{ promotions: PromotionBanner[] }>("/coupons/promotions", {
-        skipAuth: true,
-      }).catch(() => ({ promotions: [] })),
-      apiClient
-        .get<{ welcomeOffer: ServiceWelcomeOffer | null }>("/services/welcome-offer")
-        .catch(() => ({ welcomeOffer: null })),
-    ]);
-    setPackages(pkgRes.packages || []);
-    setServices(svcRes.services || []);
-    setInvoices(invRes.invoices || []);
-    setPromotions(promoRes.promotions || []);
-    setWelcomeOffer(welcomeRes.welcomeOffer ?? null);
-  };
+  const studentCountry =
+    studentProfile?.destinationDecision === "decided"
+      ? studentProfile?.targetCountryCode || null
+      : null;
+  const studentAuthority = studentProfile?.targetAuthorityCode || null;
 
   useEffect(() => {
-    void loadData();
-  }, []);
+    if (!studentCountry) {
+      setPackages([]);
+      setServices([]);
+      return;
+    }
+
+    const authorityQs = studentAuthority
+      ? `&authorityCode=${encodeURIComponent(studentAuthority)}`
+      : "";
+    const loadCountryCatalogue = async () => {
+      const [pkgRes, svcRes, invRes, promoRes] = await Promise.all([
+        apiClient
+          .get<{ packages: PackageRecord[] }>(
+            `/packages?countryCode=${encodeURIComponent(studentCountry)}&strictCountry=true${authorityQs}`
+          )
+          .catch(() => ({ packages: [] })),
+        apiClient
+          .get<{ services: MasterServiceRecord[] }>(
+            `/services?individualEligible=true&countryCode=${encodeURIComponent(studentCountry)}&strictCountry=true${authorityQs}`
+          )
+          .catch(() => ({ services: [] })),
+        apiClient.get<{ invoices: InvoiceRecord[] }>("/invoices/me").catch(() => ({
+          invoices: [],
+        })),
+        apiClient
+          .get<{ promotions: PromotionBanner[] }>("/coupons/promotions", { skipAuth: true })
+          .catch(() => ({ promotions: [] })),
+      ]);
+      setPackages(pkgRes.packages || []);
+      setServices(svcRes.services || []);
+      setInvoices(invRes.invoices || []);
+      setPromotions(promoRes.promotions || []);
+    };
+    void loadCountryCatalogue();
+  }, [studentCountry, studentAuthority]);
 
   useEffect(() => {
     if (currencyManuallySelected) return;
@@ -165,45 +180,89 @@ function PackagesContent() {
       : `${sym}${(minor / 100).toFixed(2)}`;
   };
 
-  const studentCountry =
-    studentProfile?.destinationDecision === "decided"
-      ? studentProfile?.targetCountryCode
-      : null;
-
   const COUNTRY_ALLOWED_EXAMS: Record<string, string[]> = {
-    CA: ["CPTE_WRITTEN", "CPTE", "MULTI"],
-    AU: ["APC_WRITTEN", "APC", "MULTI"],
-    US: ["NPTE", "MULTI"],
-    AE: ["DHA", "DOH", "MOHAP", "MULTI"],
-    UK: ["HCPC", "MULTI"],
-    IE: ["CORU", "MULTI"],
+    CA: ["CPTE_WRITTEN", "CPTE"],
+    AU: ["APC_WRITTEN", "APC"],
+    US: ["NPTE"],
+    AE: ["DHA", "DOH", "MOHAP"],
+    UK: ["HCPC"],
+    IE: ["CORU"],
   };
-  const allowedExamCategories = studentCountry ? COUNTRY_ALLOWED_EXAMS[studentCountry] ?? null : null;
+  const allowedExamCategories = studentCountry ? COUNTRY_ALLOWED_EXAMS[studentCountry] ?? [] : [];
 
   const visibleExamFilters = EXAM_FILTER_OPTIONS.filter(
-    (cat) => cat === "ALL" || !allowedExamCategories || allowedExamCategories.includes(cat)
+    (cat) => cat === "ALL" || allowedExamCategories.includes(cat)
   );
+
+  const matchesStrictCountry = (item: {
+    countryCode?: string | null;
+    applicableCountries?: string[];
+    authorityCode?: string | null;
+    examCategory?: string | null;
+  }) => {
+    if (!studentCountry) return false;
+    const countryMatch =
+      item.countryCode === studentCountry ||
+      Boolean(item.applicableCountries?.includes(studentCountry)) ||
+      (!item.countryCode &&
+        Boolean(item.examCategory) &&
+        allowedExamCategories.includes(item.examCategory!));
+    if (!countryMatch) return false;
+    if (studentCountry === "AE" && studentAuthority) {
+      if (item.authorityCode && item.authorityCode !== studentAuthority) return false;
+      if (item.examCategory && item.examCategory !== studentAuthority) return false;
+    }
+    return true;
+  };
 
   const visiblePackages = packages.filter((p) => {
     if (p.isFreeDiagnostic) return false;
-    if (studentCountry && p.countryCode && p.countryCode !== studentCountry) return false;
-    if (
-      allowedExamCategories &&
-      p.examCategory &&
-      !allowedExamCategories.includes(p.examCategory)
-    ) {
-      return false;
-    }
+    if (!matchesStrictCountry(p)) return false;
     if (examFilter !== "ALL" && (p.examCategory || "MULTI") !== examFilter) return false;
     return true;
   });
 
-  const visibleServices = services.filter((s) => {
-    if (studentCountry && s.countryCode && s.countryCode !== studentCountry) return false;
-    return true;
-  });
+  const visibleServices = services.filter((s) => matchesStrictCountry(s));
 
-  const featuredPromo = promotions[0] || null;
+  const countryMeta = studentCountry ? COUNTRY_META[studentCountry] : null;
+  const countryScopedPromo = promotions.find((pr) =>
+    studentCountry ? pr.code.toUpperCase().startsWith(studentCountry) : false
+  );
+
+  if (!studentCountry) {
+    return (
+      <div className="ps-card mx-auto max-w-2xl rounded-2xl p-8 text-center space-y-4">
+        <div
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+          style={{ background: "var(--ps-accent-soft)", color: "var(--ps-accent)" }}
+        >
+          <Globe2 className="h-7 w-7" />
+        </div>
+        <h1 className="font-serif text-2xl font-semibold" style={{ color: "var(--ps-text)" }}>
+          Select Your Target Country First
+        </h1>
+        <p className="text-xs leading-relaxed" style={{ color: "var(--ps-text-muted)" }}>
+          Services and packages on PhysioSphere are isolated strictly by licensing destination. Choose your target country (or book Country Selection Guidance) to unlock packages and services tailored to your pathway.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            href="/student/countries/"
+            className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-semibold"
+          >
+            <Globe2 className="h-4 w-4" />
+            <span>Choose Target Country</span>
+          </Link>
+          <Link
+            href="/student/consultation/"
+            className="ps-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-semibold"
+          >
+            <Calendar className="h-4 w-4" />
+            <span>Explore Country Guidance</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -216,15 +275,15 @@ function PackagesContent() {
           >
             <Package className="h-4 w-4" />
             <span>
-              Flexible 3-Model Marketplace
-              {studentCountry ? ` · Isolated to ${studentCountry}` : ""}
+              {countryMeta ? `${countryMeta.flag} ${countryMeta.label}` : studentCountry}
+              {studentAuthority ? ` (${studentAuthority})` : ""} · Country-Specific Services &amp; Packages
             </span>
           </p>
           <h1 className="mt-1 font-serif text-2xl font-semibold" style={{ color: "var(--ps-text)" }}>
-            Services &amp; Predefined Bundles
+            {countryMeta ? `${countryMeta.label} Services & Bundles` : "Services & Predefined Bundles"}
           </h1>
           <p className="mt-1 text-xs" style={{ color: "var(--ps-text-muted)" }}>
-            Choose featured Essential/Advanced/Premium bundles, individual services, or build your own custom bundle with automatic threshold discounts.
+            Showing exclusively services and packages configured for {countryMeta?.label || studentCountry}.
           </p>
         </div>
 
@@ -265,8 +324,8 @@ function PackagesContent() {
         </div>
       </div>
 
-      {/* Configurable Introductory Offer & Custom Bundle Banner */}
-      {welcomeOffer ? (
+      {/* Country-Scoped Promotional Banner (only shown if explicitly scoped to studentCountry) */}
+      {countryScopedPromo && (
         <div
           className="flex flex-col justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center"
           style={{
@@ -280,81 +339,31 @@ function PackagesContent() {
               style={{ color: "var(--ps-accent)" }}
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                {welcomeOffer.promoApplied
-                  ? `${welcomeOffer.promoBadgeLabel || "Special Welcome Offer"} · ${welcomeOffer.serviceCode}`
-                  : `1-on-1 Advisory · ${welcomeOffer.serviceCode}`}
-              </span>
+              <span>Featured Offer · {countryScopedPromo.code}</span>
             </span>
             <h2 className="font-serif text-lg font-semibold" style={{ color: "var(--ps-text)" }}>
-              {welcomeOffer.heading} — {welcomeOffer.serviceName}
+              {countryScopedPromo.title}
             </h2>
-            <p style={{ color: "var(--ps-text-muted)" }}>
-              {welcomeOffer.sessionDurationMinutes} min Google Meet consultation · Valid{" "}
-              {welcomeOffer.validityDays} days · {welcomeOffer.paidConsultationDisclaimer}
-            </p>
+            <p style={{ color: "var(--ps-text-muted)" }}>{countryScopedPromo.subtitle}</p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-3">
             <div className="text-right">
-              {welcomeOffer.promoApplied && welcomeOffer.savingsMinorUnits > 0 && (
-                <p className="text-xs line-through" style={{ color: "var(--ps-text-muted)" }}>
-                  {formatMoney(welcomeOffer.originalAmountMinorUnits, welcomeOffer.currency)}
-                </p>
-              )}
+              <p className="text-xs line-through" style={{ color: "var(--ps-text-muted)" }}>
+                {formatMoney(countryScopedPromo.originalPriceMinorUnits, countryScopedPromo.currency)}
+              </p>
               <p className="font-mono text-xl font-bold" style={{ color: "var(--ps-emerald)" }}>
-                {formatMoney(welcomeOffer.finalAmountMinorUnits, welcomeOffer.currency)}
+                {formatMoney(countryScopedPromo.promoPriceMinorUnits, countryScopedPromo.currency)}
               </p>
             </div>
             <Link
-              href="/student/consultation/"
+              href={countryScopedPromo.targetHref}
               className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
             >
               <Calendar className="h-3.5 w-3.5" />
-              <span>{welcomeOffer.ctaLabel}</span>
+              <span>View Offer</span>
             </Link>
           </div>
         </div>
-      ) : (
-        featuredPromo && (
-          <div
-            className="flex flex-col justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center"
-            style={{
-              borderColor: "var(--ps-accent)",
-              background: "var(--ps-accent-soft)",
-            }}
-          >
-            <div className="space-y-1 text-xs">
-              <span
-                className="inline-flex items-center gap-1.5 font-bold uppercase"
-                style={{ color: "var(--ps-accent)" }}
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Featured Student Offer · {featuredPromo.code}</span>
-              </span>
-              <h2 className="font-serif text-lg font-semibold" style={{ color: "var(--ps-text)" }}>
-                {featuredPromo.title}
-              </h2>
-              <p style={{ color: "var(--ps-text-muted)" }}>{featuredPromo.subtitle}</p>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
-              <div className="text-right">
-                <p className="text-xs line-through" style={{ color: "var(--ps-text-muted)" }}>
-                  {formatMoney(featuredPromo.originalPriceMinorUnits, featuredPromo.currency)}
-                </p>
-                <p className="font-mono text-xl font-bold" style={{ color: "var(--ps-emerald)" }}>
-                  {formatMoney(featuredPromo.promoPriceMinorUnits, featuredPromo.currency)}
-                </p>
-              </div>
-              <Link
-                href={featuredPromo.targetHref}
-                className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
-              >
-                <Calendar className="h-3.5 w-3.5" />
-                <span>Book Consultation Offer</span>
-              </Link>
-            </div>
-          </div>
-        )
       )}
 
       {/* Model Switch Tabs */}
