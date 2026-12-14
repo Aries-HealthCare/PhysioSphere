@@ -1,0 +1,11 @@
+flowchart LR
+    A["Exam Manager / Admin"] --> IMP["Import 22 XMLs or Author Questions<br/>(/admin/exams/)"]
+    IMP --> CFG["Assign Exam Configuration Profile<br/>(NPTE / CPTE / APC / DHA / DOH / MOHAP)"]
+    CFG --> PUB["Publish Mock Examination (v1+)"]
+    PUB --> SVC["Create Master Service -> Category: Mock Tests"]
+    SVC --> MAP["Select Access Model (Specific / Single / Library / Credits / Sub)<br/>Configure Attempts & Retake Policy"]
+    MAP --> PRC["Configure INR, Flat USD & Optional Country Overrides"]
+    PRC --> PUBSVC["Publish Service -> Visible in Catalogue & Custom Builder"]
+    PUBSVC --> BUY["Student Purchases Service"]
+    BUY --> ENT["Entitlement Unlocks Mapped Exams + exam_centre Feature"]
+    ENT --> CBT["Student Launches Timed CBT -> Submits -> Score & Analytics"]

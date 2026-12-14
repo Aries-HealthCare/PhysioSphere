@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph Client["Client Browsers (Desktop / Tablet / Mobile)"]
+        PUB["Public Website (https://www.physiosphere.in)<br/>38 SEO/Marketing/Auth Pages"]
+        STU["Student Portal (/student/*)<br/>22 Personalised Workspace Routes"]
+        ADM["Admin & Employee Dashboard (/admin/*)<br/>29 Role-Scoped Operational Routes"]
+    end
+
+    subgraph FE["Frontend Edge / Hosting (Vercel · Next.js 15.5.29 App Router)"]
+        NEXT["Next.js App Router + apiClient.ts<br/>(In-Memory Access JWT + Single-Flight Refresh Coalescing)"]
+    end
+
+    subgraph BE["Standalone API Backend (Render · Express + TypeScript · https://api.physiosphere.in)"]
+        MW["Security & API Gateway<br/>Helmet · CORS Allowlist · Rate Limiter · Sanitize · Correlation ID"]
+        AUTH["Auth, TOTP MFA & Dynamic RBAC Engine (/api/v1/auth, /admin)"]
+        CRM["Lead CRM, Student 360 & Pathways (/api/v1/leads, /students, /pathways, /documents)"]
+        COM["Commerce, Pricing Engine, Packages & Entitlements (/api/v1/services, /packages, /custom-packages, /coupons)"]
+        PAY["Orders, Razorpay Webhooks, Invoices & Refunds (/api/v1/orders, /payments, /invoices, /refunds)"]
+        EXM["22-XML Importer, Question Bank & Server CBT Engine (/api/v1/examinations, /exam-attempts, /exam-results)"]
+        OPS["Coaching, Consultations, Comms, Support & Jobs (/api/v1/coaching, /appointments, /notifications, /support)"]
+    end
+
+    subgraph DATA["Persistence & External Services"]
+        MDB[("MongoDB Atlas / MongoMemoryReplSet<br/>53 Mongoose Collections + 5 Index Migrations")]
+        B2[("Backblaze B2 / S3 Private Storage<br/>Presigned Document & Media Access")]
+        RZP["Razorpay Payment Gateway + HMAC-SHA256 Webhooks"]
+        GCAL["Google Calendar API + Google Meet (OAuth 2.0 AES-256-GCM)"]
+        MAIL["Hostinger SMTP / Resend + Memory Queue"]
+        WABA["Meta WhatsApp Business Cloud API v21.0"]
+    end
+
+    PUB & STU & ADM --> NEXT --> MW
+    MW --> AUTH & CRM & COM & PAY & EXM & OPS
+    AUTH & CRM & COM & PAY & EXM & OPS --> MDB
+    CRM & EXM --> B2
+    PAY <--> RZP
+    OPS <--> GCAL
+    OPS --> MAIL
+    OPS --> WABA

@@ -1,0 +1,8 @@
+flowchart TD
+    SUB["Eligible Custom Package Subtotal Calculated"] --> RULE{"Active Rule:<br/>Currency == INR & Country == IN &<br/>Subtotal > 3,000,000 minor units?"}
+    RULE -- No (e.g. INR 29,000 or 30,000) --> ZERO["Discount = INR 0 (Show remaining gap to unlock)"]
+    RULE -- Yes (e.g. INR 35,000) --> TIER{"Evaluate Highest Qualifying Active Tier<br/>(No multi-tier stacking)"}
+    TIER --> CALC["Apply 5% on Entire Eligible Subtotal<br/>INR 35,000 x 5% = INR 1,750 Discount -> INR 33,250"]
+    CALC --> ALLOC["Allocate Discount Proportionally Across Line Items (Rounded to Minor Units)"]
+    ALLOC --> TAX["Compute Line Tax (Exclusive/Inclusive) -> Authoritative Payable Total"]
+    TAX --> INV["Persist Order, Invoice Breakdown & AuditLog"]

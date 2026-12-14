@@ -1,0 +1,10 @@
+flowchart LR
+    S["Verified Student"] --> C["Selects Career Country & Primary Goal"]
+    C --> INST["PathwayTemplate Instantiated -> StudentPathway"]
+    INST --> FLIGHT["Student Portal: Flight to Your Future (6 Sequential Stages)<br/>Check-in -> Dest Confirmed -> Boarding Prep -> Take-off -> Journey -> Arrival"]
+    FLIGHT --> DOCS["Upload Documents to Vault (Private B2/S3)<br/>+ HCPC SOP Mapping (UK) / CORU (IE)"]
+    DOCS --> REV{"Admin / Docs Exec Review"}
+    REV -- Correction Needed --> COR["Request Correction -> Student Resubmits Version"]
+    REV -- Approved --> MIL["Advance Milestone Status -> Recalculate Progress %"]
+    MIL --> EXAM["Complete Required CBT Mock Prep & Readiness Targets"]
+    EXAM --> END["Country Pathway Complete"]

@@ -1,0 +1,8 @@
+flowchart LR
+    REQ["Student Requests Destination Change (e.g. CA -> AU)"] --> ADM["Authorized Admin Opens Student 360 CRM (/admin/crm/)"]
+    ADM --> REV["Review Impact on Active Pathways & Existing Mock Credits"]
+    REV --> PATCH["PATCH /api/v1/admin/students/:userId/destination<br/>with Mandatory Audit Reason"]
+    PATCH --> PRES["Preserve Permanent PS-ID, Payments, Invoices, Old Exam Results & Docs"]
+    PRES --> UPD["Switch Active Target Country + Instantiate AU Pathway + Filter Custom Builder"]
+    UPD --> ISOL["Incompatible CA Mocks Stay Isolated; Compatible Unspent Policy Applied"]
+    ISOL --> SYNC["Student Portal Next Reload / Visibility Sync Reflects AU Sidebar & Digital ID"]

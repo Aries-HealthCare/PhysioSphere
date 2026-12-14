@@ -1,0 +1,10 @@
+flowchart LR
+    A["Admin (/admin/commerce/?tab=predefined_packages)"] --> S1["Step 1: Enter Code, Name, Country, Authority, Tier & Goals"]
+    S1 --> S2["Step 2: Select Eligible Master Services & Quantities"]
+    S2 --> S3["Step 3: Engine Auto-Sums Combined Individual Value (INR & USD)"]
+    S3 --> S4["Step 4: Choose Pricing Model<br/>(Fixed Price / % Off / Fixed Off)"]
+    S4 --> S5["Step 5: Configure India, USD & Country Overrides"]
+    S5 --> S6["Step 6: Configure Overall Validity Override or Independent Validities"]
+    S6 --> S7["Step 7: Live Preview & Publish Bundle"]
+    S7 --> STU["Student Purchases Bundle -> Razorpay Verified"]
+    STU --> E["Separate Independent Entitlement Created Per Included Service"]

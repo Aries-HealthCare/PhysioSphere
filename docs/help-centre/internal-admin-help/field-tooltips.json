@@ -1,0 +1,32 @@
+{
+  "service.validityStartTrigger": {
+    "label": "Validity Starts From (Validity Start Trigger)",
+    "tooltip": "Controls when the student's validity countdown begins: Confirmed Payment starts immediately on Razorpay capture; Admin Activation waits until staff start delivery; First Use starts on first exam launch/booking; Scheduled Start anchors to cohort start date.",
+    "impact": "Determines exact Entitlement.validFrom and validUntil timestamps."
+  },
+  "service.mockTestAccessModel": {
+    "label": "Mock Test Access Model",
+    "tooltip": "Choose Specific Selection (checked exams only), Single Mock Test (1 exam), Complete Library (all published mocks in category), Flexible Credits (pooled count), or Subscription (time-windowed).",
+    "impact": "Strictly gates Exam Centre visibility and backend /exam-attempts authorization."
+  },
+  "service.billingVsCareerCountry": {
+    "label": "Regional Pricing vs Career Country",
+    "tooltip": "Career Country controls which students see the service. Billing Country strictly determines currency (India = INR \u20b9, Outside India = USD or active country override). Never auto-converts INR to USD.",
+    "impact": "An Indian student preparing for Canada still pays in INR."
+  },
+  "package.totalIndividualServiceValue": {
+    "label": "Combined Individual Service Value",
+    "tooltip": "Automatic sum of each selected Master Service's standalone price multiplied by its quantity inside the package, calculated separately per currency.",
+    "impact": "Forms the transparent baseline used to compute genuine Student Savings."
+  },
+  "package.sellingPriceAndSavings": {
+    "label": "Package Selling Price, Savings & Discount %",
+    "tooltip": "Student Savings = Combined Individual Service Value - Package Selling Price. Discount % = (Savings / Combined Value) \u00d7 100. Negative prices or discounts > 100% are rejected.",
+    "impact": "Locked into student purchase snapshots at checkout."
+  },
+  "discount.strictGreaterThan30k": {
+    "label": "Custom Package Threshold Operator (> \u20b930,000)",
+    "tooltip": "With operator 'Strictly Greater Than (>)', a \u20b930,000 subtotal earns \u20b90; \u20b930,001+ earns the configured percentage across the entire eligible subtotal. Higher inactive tiers do not apply until activated.",
+    "impact": "Evaluated server-side across INR Custom Packages; drives animated Student Progress Bar."
+  }
+}

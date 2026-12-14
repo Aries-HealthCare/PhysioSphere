@@ -1,0 +1,11 @@
+flowchart LR
+    S["Newly Verified Student"] --> CHECK["GET /api/v1/services/GLOBAL-1ON1-CONSULT"]
+    CHECK --> ELIG{"Billing Country == IN &<br/>Verified within 30d &<br/>Redemptions < 1?"}
+    ELIG -- Yes (India New) --> INR999["Auto Promo Price: INR 999 (Save INR 600)"]
+    ELIG -- No (India Existing) --> INR1599["Standard Price: INR 1,599"]
+    ELIG -- International --> USD59["Default Flat Price: $59 USD"]
+    INR999 & INR1599 & USD59 --> PAY["Razorpay Checkout + Signature/Webhook Verify"]
+    PAY --> ATOM["Atomic PromotionRedemption + 1 Consultation Entitlement (30d Validity)"]
+    ATOM --> BOOK["Student Selects Slot -> POST /api/v1/appointments"]
+    BOOK --> MEET["Google Calendar Event + Meet Link Created"]
+    MEET --> DONE["Session Completed -> Credit Consumed"]

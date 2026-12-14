@@ -1,0 +1,8 @@
+flowchart LR
+    ACT["Active Service Entitlement (Independent validFrom / validUntil)"] --> MON["Daily Check / Portal Access Inspection"]
+    MON --> WARN["Approaching Expiry -> Renewal Banner & Notification"]
+    WARN --> EXP{"Current Time > validUntil<br/>OR remainingCredits == 0?"}
+    EXP -- Yes --> LOCK["Status -> 'expired' · Backend 403 / UI Lock on Service Route Only<br/>(Other Active Services in Same Package Stay Active)"]
+    LOCK --> ACT2{"Student Renews or Admin Extends?"}
+    ACT2 -- Student Renewal Checkout --> RENEW["New Order Verified -> Fresh Entitlement / Extended Window"]
+    ACT2 -- Admin Extend --> EXT["PATCH /entitlements/:id/extend (+N Days + Mandatory Reason + AuditLog)"]

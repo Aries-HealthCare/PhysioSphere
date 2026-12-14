@@ -1,0 +1,11 @@
+flowchart LR
+    U["Prospective Student"] --> R["Opens /register/<br/>Selects Qualification & Academic Details"]
+    R --> DEC{"Destination Decided?"}
+    DEC -- Yes --> SEL["Select Target Country, Authority & Primary Goal"]
+    DEC -- No --> UNDEC["Select 'Not Decided Yet'<br/>(Country-Specific Fields Hidden)"]
+    SEL & UNDEC --> PWD["Set Password + Consents -> POST /api/v1/auth/register"]
+    PWD --> ATOM["Atomic Counter PS-YYYY-XXXXXX + Hash Single-Use Token"]
+    ATOM --> MAIL["Send Verification Email"]
+    MAIL --> VER["Student Clicks /verify-email?token=..."]
+    VER --> ACT["Email Verified + Account Active + Digital Student ID Issued"]
+    ACT --> DASH["Login -> Personalised Student Dashboard (/student/)"]

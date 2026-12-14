@@ -1,0 +1,10 @@
+flowchart LR
+    S["Student Opens /student/custom-package/"] --> FLT["Catalogue Auto-Filtered by Career Country & Undecided Rules"]
+    FLT --> ADD["Add Compatible Services & Adjust Permitted Quantities"]
+    ADD --> POST["POST /api/v1/custom-packages/calculate (Server Authoritative)"]
+    POST --> BAR["Update Sticky Summary + Animated Discount Progress Bar"]
+    BAR --> SAVE["Save Draft (/custom-packages/draft) OR Checkout"]
+    SAVE --> CHK["POST /api/v1/custom-packages/:code/checkout"]
+    CHK --> RZP["Razorpay Payment Order Created & Paid"]
+    RZP --> VER["Signature + Webhook Verified (Idempotent)"]
+    VER --> FUL["CustomPackage Marked Purchased + Independent Entitlements Activated"]
