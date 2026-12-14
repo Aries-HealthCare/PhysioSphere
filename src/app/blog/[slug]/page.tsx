@@ -174,7 +174,7 @@ export default async function BlogArticlePage({
         ) : null}
 
         {/* Conversion CTA Box */}
-        <div className="mt-10 rounded-3xl border border-[#E2B765]/45 bg-gradient-to-br from-[#0A1E3D] to-[#061226] p-6 sm:p-8">
+        <div className="mt-10 rounded-3xl border border-[#E2B765]/45 bg-linear-to-br from-[#0A1E3D] to-[#061226] p-6 sm:p-8">
           <h2 className="font-serif text-2xl font-bold text-white">
             Need Personalized 1-on-1 Guidance for Your Profile?
           </h2>

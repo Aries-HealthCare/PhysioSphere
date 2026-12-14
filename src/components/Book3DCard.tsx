@@ -48,7 +48,7 @@ export function Book3DCard({ book, onInspect }: Book3DCardProps) {
   return (
     <article
       data-book-card
-      className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2B765]/55 bg-gradient-to-b from-[#0A1F3E] via-[#081730] to-[#FFFFFF] shadow-[0_24px_60px_-22px_rgba(0,0,0,0.85),0_0_26px_-10px_rgba(226,183,101,0.28)] transition-all duration-300 hover:border-[#FFE5A0]"
+      className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2B765]/55 bg-linear-to-b from-[#0A1F3E] via-[#081730] to-[#FFFFFF] shadow-[0_24px_60px_-22px_rgba(0,0,0,0.85),0_0_26px_-10px_rgba(226,183,101,0.28)] transition-all duration-300 hover:border-[#FFE5A0]"
     >
       {/* Top Dark Sapphire Illuminated 3D Pedestal Chamber */}
       <div
@@ -61,19 +61,19 @@ export function Book3DCard({ book, onInspect }: Book3DCardProps) {
         {/* Top Architectural Spotlight Cone */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-8 top-0 h-20 bg-gradient-to-b from-[#FFE5A0]/18 to-transparent blur-xl"
+          className="pointer-events-none absolute inset-x-8 top-0 h-20 bg-linear-to-b from-[#FFE5A0]/18 to-transparent blur-xl"
         />
 
         {/* Standing 3D Hardcover Volume */}
         <div
-          className="book-3d relative z-10 h-[222px] w-[156px]"
+          className="book-3d relative z-10 h-55.5 w-39"
           style={{
             transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${
               hovered ? -10 : 0
             }px)`,
           }}
         >
-          <div className="book-front relative h-full w-full overflow-hidden rounded-r-md rounded-l-[2px] border border-white/25 bg-white shadow-2xl">
+          <div className="book-front relative h-full w-full overflow-hidden rounded-r-md rounded-l-xs border border-white/25 bg-white shadow-2xl">
             <img
               src={book.coverImage}
               alt={book.coverAlt}
@@ -81,7 +81,7 @@ export function Book3DCard({ book, onInspect }: Book3DCardProps) {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/35 via-black/10 to-transparent"
+              className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-linear-to-r from-black/35 via-black/10 to-transparent"
             />
             <div
               aria-hidden="true"
@@ -100,7 +100,7 @@ export function Book3DCard({ book, onInspect }: Book3DCardProps) {
           {/* Extruded 3D Spine */}
           <div
             aria-hidden="true"
-            className="book-spine flex items-center justify-center rounded-l-[2px] px-1 shadow-inner"
+            className="book-spine flex items-center justify-center rounded-l-xs px-1 shadow-inner"
             style={{
               background: `linear-gradient(180deg, ${book.spineColor} 0%, #050D1A 100%)`,
               borderRight: `1px solid ${book.spineAccent}77`,
@@ -140,7 +140,7 @@ export function Book3DCard({ book, onInspect }: Book3DCardProps) {
       <div className="relative flex flex-1 flex-col justify-between rounded-t-3xl bg-white px-5 pb-5 pt-5 text-[#060D1A]">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#E2B765]/70 bg-gradient-to-r from-[#FFF5D6] to-[#F6E4B4] px-3 py-0.5 text-[11px] font-bold text-[#7A520C]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#E2B765]/70 bg-linear-to-r from-[#FFF5D6] to-[#F6E4B4] px-3 py-0.5 text-[11px] font-bold text-[#7A520C]">
               {book.badge}
             </span>
             {book.isbn && (
@@ -173,7 +173,7 @@ export function Book3DCard({ book, onInspect }: Book3DCardProps) {
               href={book.amazonUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E2B765]/50 bg-gradient-to-r from-[#071B30] via-[#0E3158] to-[#071B30] px-4 py-2.5 text-xs font-semibold text-white shadow-md transition-all hover:border-[#FFE5A0] hover:brightness-110 sm:text-sm"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E2B765]/50 bg-linear-to-r from-[#071B30] via-[#0E3158] to-[#071B30] px-4 py-2.5 text-xs font-semibold text-white shadow-md transition-all hover:border-[#FFE5A0] hover:brightness-110 sm:text-sm"
             >
               <ShoppingCart className="h-3.5 w-3.5 text-[#FFE5A0]" aria-hidden="true" />
               <span>Buy on Amazon</span>

@@ -66,7 +66,7 @@ function VerifyEmailClient() {
     }
   }, [initialToken]);
 
-  const handleResend = async (e: React.FormEvent) => {
+  const handleResend = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setResendMessage(null);
     setResending(true);

@@ -34,12 +34,12 @@ export function LaurelHeading({
         <div className="mb-2.5 flex items-center justify-center gap-3 text-[11px] font-bold tracking-[0.22em] text-[#FFE5A0] uppercase">
           <span
             aria-hidden="true"
-            className="h-px w-10 bg-gradient-to-r from-transparent to-[#E2B765]"
+            className="h-px w-10 bg-linear-to-r from-transparent to-[#E2B765]"
           />
           <span>{eyebrow}</span>
           <span
             aria-hidden="true"
-            className="h-px w-10 bg-gradient-to-l from-transparent to-[#E2B765]"
+            className="h-px w-10 bg-linear-to-l from-transparent to-[#E2B765]"
           />
         </div>
       )}
@@ -225,12 +225,12 @@ export function SculpturalGlobeAndBooks({
   return (
     <div
       aria-hidden="true"
-      className={`relative mx-auto flex w-full max-w-[300px] flex-col items-center select-none ${className}`}
+      className={`relative mx-auto flex w-full max-w-75 flex-col items-center select-none ${className}`}
     >
       {/* Optional soaring aircraft trail */}
       {showAircraft && (
         <div className="mb-1 flex items-center gap-2 self-end pr-6 text-[#FFE5A0]">
-          <span className="h-px w-16 bg-gradient-to-r from-transparent via-[#38BDF8] to-[#FFE5A0]" />
+          <span className="h-px w-16 bg-linear-to-r from-transparent via-[#38BDF8] to-[#FFE5A0]" />
           <Plane className="h-5 w-5 -rotate-12 drop-shadow-[0_0_10px_rgba(56,189,248,0.8)]" />
         </div>
       )}
@@ -321,13 +321,13 @@ export function SculpturalGlobeAndBooks({
           return (
             <div
               key={label}
-              className={`${widthClass} mx-auto flex items-center justify-between rounded-md border border-[#E2B765]/45 bg-gradient-to-r from-[#08172E] via-[#0F274A] to-[#07152B] px-4 py-2.5 shadow-[0_10px_22px_-8px_rgba(0,0,0,0.85)]`}
+              className={`${widthClass} mx-auto flex items-center justify-between rounded-md border border-[#E2B765]/45 bg-linear-to-r from-[#08172E] via-[#0F274A] to-[#07152B] px-4 py-2.5 shadow-[0_10px_22px_-8px_rgba(0,0,0,0.85)]`}
             >
-              <span className="h-4 w-1 rounded-full bg-gradient-to-b from-[#FFE5A0] to-[#B68224]" />
+              <span className="h-4 w-1 rounded-full bg-linear-to-b from-[#FFE5A0] to-[#B68224]" />
               <span className="font-serif text-xs font-semibold tracking-wide text-[#FFE5A0]">
                 {label}
               </span>
-              <span className="h-4 w-1 rounded-full bg-gradient-to-b from-[#FFE5A0] to-[#B68224]" />
+              <span className="h-4 w-1 rounded-full bg-linear-to-b from-[#FFE5A0] to-[#B68224]" />
             </div>
           );
         })}

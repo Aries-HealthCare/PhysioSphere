@@ -59,7 +59,7 @@ function GuidanceContent() {
     void loadAll();
   }, [loadAll]);
 
-  const handleBookAppointment = async (e: React.FormEvent) => {
+  const handleBookAppointment = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!topic.trim() || !scheduledFor) return;
     await apiClient.post("/appointments", {

@@ -83,7 +83,7 @@ function HcpcSopContent() {
     setRefParagraph(firstRef?.paragraphRef || "");
   }, [currentEntry]);
 
-  const handleSaveEntry = async (e: React.FormEvent) => {
+  const handleSaveEntry = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
     setFeedback(null);

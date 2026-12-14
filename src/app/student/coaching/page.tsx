@@ -76,7 +76,7 @@ function CoachingContent() {
   if (loading) {
     return (
       <div className="flex min-h-[35vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--ps-blue)]" />
+        <Loader2 className="h-8 w-8 animate-spin text-(--ps-blue)" />
       </div>
     );
   }
@@ -86,13 +86,13 @@ function CoachingContent() {
       <div className="ps-card rounded-2xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold tracking-[0.2em] text-[var(--ps-accent)] uppercase">
+            <p className="text-[11px] font-bold tracking-[0.2em] text-(--ps-accent) uppercase">
               Faculty-Led Live Preparation
             </p>
-            <h1 className="mt-1 font-serif text-2xl font-semibold text-[var(--ps-text-primary)]">
+            <h1 className="mt-1 font-serif text-2xl font-semibold text-(--ps-text-primary)">
               My Coaching Classes, Materials &amp; Assignments
             </h1>
-            <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+            <p className="mt-1 text-xs text-(--ps-text-secondary)">
               Live clinical reasoning workshops, professor study resources, and cohort assignments.
             </p>
           </div>
@@ -108,16 +108,16 @@ function CoachingContent() {
 
       {/* Enrolled Programmes */}
       <div className="space-y-4">
-        <h2 className="font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
+        <h2 className="font-serif text-lg font-semibold text-(--ps-text-primary)">
           Enrolled Cohorts ({enrolled.length})
         </h2>
         {enrolled.length === 0 ? (
           <div className="ps-card rounded-2xl p-8 text-center">
-            <Users className="mx-auto h-10 w-10 text-[var(--ps-blue)]" />
-            <p className="mt-3 text-sm font-semibold text-[var(--ps-text-primary)]">
+            <Users className="mx-auto h-10 w-10 text-(--ps-blue)" />
+            <p className="mt-3 text-sm font-semibold text-(--ps-text-primary)">
               You are not currently enrolled in a live coaching cohort.
             </p>
-            <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+            <p className="mt-1 text-xs text-(--ps-text-secondary)">
               Explore available preparation packs or book a 1-on-1 mentor session.
             </p>
             <Link
@@ -133,47 +133,47 @@ function CoachingContent() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase bg-[var(--ps-badge-emerald-bg)] text-[var(--ps-badge-emerald-text)]">
+                    <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase bg-(--ps-badge-emerald-bg) text-(--ps-badge-emerald-text)">
                       <CheckCircle2 className="mr-1 inline h-3 w-3" />
                       Enrolled
                     </span>
-                    <span className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-[var(--ps-badge-blue-bg)] text-[var(--ps-badge-blue-text)]">
+                    <span className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-(--ps-badge-blue-bg) text-(--ps-badge-blue-text)">
                       {prog.examCategory.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <h3 className="mt-2 font-serif text-xl font-semibold text-[var(--ps-text-primary)]">
+                  <h3 className="mt-2 font-serif text-xl font-semibold text-(--ps-text-primary)">
                     {prog.title}
                   </h3>
-                  <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">{prog.description}</p>
+                  <p className="mt-1 text-xs text-(--ps-text-secondary)">{prog.description}</p>
                 </div>
                 <div className="ps-card-muted rounded-2xl px-4 py-2 text-xs">
-                  <p className="text-[10px] font-bold text-[var(--ps-accent)] uppercase">Schedule</p>
-                  <p className="mt-0.5 font-medium text-[var(--ps-text-primary)]">
+                  <p className="text-[10px] font-bold text-(--ps-accent) uppercase">Schedule</p>
+                  <p className="mt-0.5 font-medium text-(--ps-text-primary)">
                     {prog.scheduleSummary}
                   </p>
                 </div>
               </div>
 
               {prog.sessions.length > 0 && (
-                <div className="space-y-2 border-t border-[var(--ps-border)] pt-4">
-                  <p className="text-[11px] font-bold tracking-wider text-[var(--ps-text-secondary)] uppercase">
+                <div className="space-y-2 border-t border-(--ps-border) pt-4">
+                  <p className="text-[11px] font-bold tracking-wider text-(--ps-text-secondary) uppercase">
                     Live Online Classes ({prog.sessions.length})
                   </p>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {prog.sessions.map((s, idx) => (
                       <div key={s._id || idx} className="ps-card-muted rounded-2xl p-3.5 text-xs space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[var(--ps-text-primary)]">
+                          <span className="font-semibold text-(--ps-text-primary)">
                             {s.title}
                           </span>
-                          <span className="rounded-full px-2 py-0.5 text-[10px] uppercase bg-[var(--ps-badge-blue-bg)] text-[var(--ps-badge-blue-text)]">
+                          <span className="rounded-full px-2 py-0.5 text-[10px] uppercase bg-(--ps-badge-blue-bg) text-(--ps-badge-blue-text)">
                             {s.status}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[var(--ps-text-secondary)]">{s.topic}</p>
+                        <p className="text-[11px] text-(--ps-text-secondary)">{s.topic}</p>
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                          <span className="flex items-center gap-1 text-[11px] text-[var(--ps-text-muted)]">
-                            <Clock className="h-3 w-3 text-[var(--ps-accent)]" />
+                          <span className="flex items-center gap-1 text-[11px] text-(--ps-text-muted)">
+                            <Clock className="h-3 w-3 text-(--ps-accent)" />
                             {new Date(s.scheduledAt).toLocaleString()} ({s.durationMinutes} min)
                           </span>
                           {s.meetingUrl ? (
@@ -186,7 +186,7 @@ function CoachingContent() {
                               <Video className="h-3 w-3" /> Join Class
                             </a>
                           ) : (
-                            <span className="text-[10px] text-[var(--ps-text-muted)]">
+                            <span className="text-[10px] text-(--ps-text-muted)">
                               Meet link synced via Calendar
                             </span>
                           )}
@@ -198,21 +198,21 @@ function CoachingContent() {
               )}
 
               {prog.materials && prog.materials.length > 0 && (
-                <div className="space-y-2 border-t border-[var(--ps-border)] pt-4">
-                  <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[var(--ps-text-secondary)] uppercase">
-                    <BookOpen className="h-3.5 w-3.5 text-[var(--ps-blue)]" />
+                <div className="space-y-2 border-t border-(--ps-border) pt-4">
+                  <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-(--ps-text-secondary) uppercase">
+                    <BookOpen className="h-3.5 w-3.5 text-(--ps-blue)" />
                     <span>Study Materials ({prog.materials.length})</span>
                   </p>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {prog.materials.map((m, idx) => (
                       <div key={m._id || idx} className="ps-card-muted rounded-2xl p-3.5 text-xs flex items-start justify-between gap-3">
                         <div>
-                          <span className="rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase bg-[var(--ps-badge-gold-bg)] text-[var(--ps-badge-gold-text)]">
+                          <span className="rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase bg-(--ps-badge-gold-bg) text-(--ps-badge-gold-text)">
                             {m.resourceType}
                           </span>
-                          <p className="mt-1 font-semibold text-[var(--ps-text-primary)]">{m.title}</p>
+                          <p className="mt-1 font-semibold text-(--ps-text-primary)">{m.title}</p>
                           {m.description && (
-                            <p className="mt-0.5 text-[11px] text-[var(--ps-text-secondary)]">
+                            <p className="mt-0.5 text-[11px] text-(--ps-text-secondary)">
                               {m.description}
                             </p>
                           )}
@@ -232,22 +232,22 @@ function CoachingContent() {
               )}
 
               {prog.assignments && prog.assignments.length > 0 && (
-                <div className="space-y-2 border-t border-[var(--ps-border)] pt-4">
-                  <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[var(--ps-text-secondary)] uppercase">
-                    <ClipboardCheck className="h-3.5 w-3.5 text-[var(--ps-emerald)]" />
+                <div className="space-y-2 border-t border-(--ps-border) pt-4">
+                  <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-(--ps-text-secondary) uppercase">
+                    <ClipboardCheck className="h-3.5 w-3.5 text-(--ps-emerald)" />
                     <span>Cohort Assignments ({prog.assignments.length})</span>
                   </p>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {prog.assignments.map((a, idx) => (
                       <div key={a._id || idx} className="ps-card-muted rounded-2xl p-3.5 text-xs space-y-1">
                         <div className="flex items-center justify-between">
-                          <strong className="text-[var(--ps-text-primary)]">{a.title}</strong>
-                          <span className="text-[10px] font-semibold text-[var(--ps-accent)]">
+                          <strong className="text-(--ps-text-primary)">{a.title}</strong>
+                          <span className="text-[10px] font-semibold text-(--ps-accent)">
                             Max {a.maxScore} pts
                           </span>
                         </div>
-                        <p className="text-[11px] text-[var(--ps-text-secondary)]">{a.instructions}</p>
-                        <p className="text-[11px] text-[var(--ps-text-muted)]">
+                        <p className="text-[11px] text-(--ps-text-secondary)">{a.instructions}</p>
+                        <p className="text-[11px] text-(--ps-text-muted)">
                           Due: {new Date(a.dueDate).toLocaleString()}
                         </p>
                       </div>
@@ -263,7 +263,7 @@ function CoachingContent() {
       {/* Other Available Programmes */}
       {catalogue.length > 0 && (
         <div className="space-y-4">
-          <h2 className="font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
+          <h2 className="font-serif text-lg font-semibold text-(--ps-text-primary)">
             Available PhysioSphere Coaching Cohorts
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -274,18 +274,18 @@ function CoachingContent() {
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-bold text-[var(--ps-blue)]">
+                    <span className="font-mono text-[11px] font-bold text-(--ps-blue)">
                       {prog.code}
                     </span>
-                    <span className="rounded-full px-2 py-0.5 text-[10px] bg-[var(--ps-badge-slate-bg)] text-[var(--ps-badge-slate-text)]">
+                    <span className="rounded-full px-2 py-0.5 text-[10px] bg-(--ps-badge-slate-bg) text-(--ps-badge-slate-text)">
                       {prog.examCategory.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <h3 className="mt-1.5 font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
+                  <h3 className="mt-1.5 font-serif text-lg font-semibold text-(--ps-text-primary)">
                     {prog.title}
                   </h3>
-                  <p className="mt-1 text-[var(--ps-text-secondary)]">{prog.description}</p>
-                  <p className="mt-2 text-[11px] font-medium text-[var(--ps-accent)]">
+                  <p className="mt-1 text-(--ps-text-secondary)">{prog.description}</p>
+                  <p className="mt-2 text-[11px] font-medium text-(--ps-accent)">
                     <GraduationCap className="mr-1 inline h-3.5 w-3.5" />
                     {prog.scheduleSummary}
                   </p>

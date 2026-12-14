@@ -172,7 +172,7 @@ function ExamsCentreContent() {
     <div className="space-y-6">
       <div className="ps-card flex flex-col justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ps-accent)] uppercase">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-(--ps-accent) uppercase">
             <GraduationCap className="h-4 w-4" />
             <span>
               {decidedCountry
@@ -180,10 +180,10 @@ function ExamsCentreContent() {
                 : "6 Authentic Licensing CBT Environments"}
             </span>
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
+          <h1 className="mt-1 font-serif text-2xl font-bold text-(--ps-text-primary)">
             PhysioSphere Examination Centre
           </h1>
-          <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+          <p className="mt-1 text-xs text-(--ps-text-secondary)">
             Discreet PhysioSphere Practice Simulations — server-authoritative timers with full review analytics.
           </p>
         </div>
@@ -231,18 +231,18 @@ function ExamsCentreContent() {
       {tab !== "history" && (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {isNoExamDestination ? (
-            <div className="ps-card col-span-full rounded-2xl p-8 text-center text-xs text-[var(--ps-text-secondary)] space-y-2">
-              <p className="font-semibold text-[var(--ps-text-primary)]">
+            <div className="ps-card col-span-full rounded-2xl p-8 text-center text-xs text-(--ps-text-secondary) space-y-2">
+              <p className="font-semibold text-(--ps-text-primary)">
                 Your destination ({decidedCountry}) evaluates applications through competency scrutiny and SOP/portfolio documentation — no written licensure exam is required.
               </p>
-              <Link href="/student/journey/" className="inline-block font-semibold text-[var(--ps-blue)] underline">
+              <Link href="/student/journey/" className="inline-block font-semibold text-(--ps-blue) underline">
                 Continue your documentation pathway →
               </Link>
             </div>
           ) : filteredProfiles.length === 0 ? (
-            <div className="ps-card col-span-full rounded-2xl p-8 text-center text-xs text-[var(--ps-text-secondary)]">
+            <div className="ps-card col-span-full rounded-2xl p-8 text-center text-xs text-(--ps-text-secondary)">
               No active paid mock credits found yet. Visit{" "}
-              <Link href="/student/packages/" className="font-semibold text-[var(--ps-blue)] underline">
+              <Link href="/student/packages/" className="font-semibold text-(--ps-blue) underline">
                 Services &amp; Packages
               </Link>{" "}
               to activate a package.
@@ -262,32 +262,32 @@ function ExamsCentreContent() {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-[var(--ps-accent)]/40 bg-[var(--ps-accent)]/10 px-3 py-0.5 text-[11px] font-semibold text-[var(--ps-accent)]">
+                      <span className="rounded-full border border-(--ps-accent)/40 bg-(--ps-accent)/10 px-3 py-0.5 text-[11px] font-semibold text-(--ps-accent)">
                         {prof.testingProvider}
                       </span>
                       <div className="text-right">
-                        <span className="font-mono text-xs font-bold text-[var(--ps-blue)]">
+                        <span className="font-mono text-xs font-bold text-(--ps-blue)">
                           {credits} Active Credit(s)
                         </span>
                         {expiry && (
-                          <p className="text-[10px] text-[var(--ps-text-secondary)]">Expires {expiry}</p>
+                          <p className="text-[10px] text-(--ps-text-secondary)">Expires {expiry}</p>
                         )}
                       </div>
                     </div>
-                    <h2 className="mt-3 font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+                    <h2 className="mt-3 font-serif text-lg font-bold text-(--ps-text-primary)">
                       {prof.displayName}
                     </h2>
-                    <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+                    <p className="mt-1 text-xs text-(--ps-text-secondary)">
                       Reference Spec: {prof.defaultQuestionCount} Qs ·{" "}
                       {prof.defaultDurationMinutes} mins
                     </p>
                     {prof.scopeNote && (
-                      <p className="mt-2 text-[11px] text-[var(--ps-accent)]">{prof.scopeNote}</p>
+                      <p className="mt-2 text-[11px] text-(--ps-accent)">{prof.scopeNote}</p>
                     )}
 
                     <div className="mt-4 space-y-2">
                       {catExams.length === 0 ? (
-                        <p className="ps-card-muted rounded-xl p-3 text-[11px] text-[var(--ps-text-secondary)]">
+                        <p className="ps-card-muted rounded-xl p-3 text-[11px] text-(--ps-text-secondary)">
                           No matching papers published under this filter yet.
                         </p>
                       ) : (
@@ -297,8 +297,8 @@ function ExamsCentreContent() {
                             className="ps-card-muted flex items-center justify-between gap-2 rounded-xl p-3 text-xs"
                           >
                             <div>
-                              <p className="font-semibold text-[var(--ps-text-primary)]">{ex.title}</p>
-                              <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                              <p className="font-semibold text-(--ps-text-primary)">{ex.title}</p>
+                              <p className="text-[11px] text-(--ps-text-secondary)">
                                 {ex.totalQuestions} Qs · {Math.round(ex.totalDurationSeconds / 60)}{" "}
                                 mins · Paid Mock
                               </p>
@@ -326,12 +326,12 @@ function ExamsCentreContent() {
       {/* Past Results */}
       {(tab === "history" || results.length > 0) && (
         <div className="ps-card space-y-3 rounded-2xl p-6">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[var(--ps-text-primary)]">
-            <Award className="h-5 w-5 text-[var(--ps-accent)]" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-(--ps-text-primary)">
+            <Award className="h-5 w-5 text-(--ps-accent)" />
             <span>Completed Examination History</span>
           </h2>
           {results.length === 0 ? (
-            <p className="text-xs text-[var(--ps-text-secondary)]">No completed examination attempts yet.</p>
+            <p className="text-xs text-(--ps-text-secondary)">No completed examination attempts yet.</p>
           ) : (
             results.map((r) => (
               <div
@@ -339,14 +339,14 @@ function ExamsCentreContent() {
                 className="ps-card-muted flex items-center justify-between rounded-xl p-3.5 text-xs"
               >
                 <div>
-                  <strong className="text-[var(--ps-text-primary)]">{r.examTitle}</strong>
-                  <p className="text-[var(--ps-text-secondary)]">{new Date(r.scoredAt).toLocaleString()}</p>
+                  <strong className="text-(--ps-text-primary)">{r.examTitle}</strong>
+                  <p className="text-(--ps-text-secondary)">{new Date(r.scoredAt).toLocaleString()}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <strong className="font-mono text-sm text-[var(--ps-blue)]">{r.percentage}%</strong>
+                  <strong className="font-mono text-sm text-(--ps-blue)">{r.percentage}%</strong>
                   <Link
                     href={`/student/exams/results/?attemptId=${encodeURIComponent(r.attemptId)}`}
-                    className="text-xs font-semibold text-[var(--ps-accent)] hover:underline"
+                    className="text-xs font-semibold text-(--ps-accent) hover:underline"
                   >
                     View Analytics →
                   </Link>
@@ -364,27 +364,27 @@ function ExamsCentreContent() {
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
         >
-          <div className="ps-card w-full max-w-lg rounded-2xl border border-[var(--ps-accent)]/50 p-6 shadow-2xl">
-            <h2 className="font-serif text-xl font-bold text-[var(--ps-accent)]">
+          <div className="ps-card w-full max-w-lg rounded-2xl border border-(--ps-accent)/50 p-6 shadow-2xl">
+            <h2 className="font-serif text-xl font-bold text-(--ps-accent)">
               Pre-Examination Briefing &amp; Confirmation
             </h2>
-            <div className="ps-card-muted mt-4 space-y-2 rounded-xl p-4 text-xs text-[var(--ps-text-secondary)]">
+            <div className="ps-card-muted mt-4 space-y-2 rounded-xl p-4 text-xs text-(--ps-text-secondary)">
               <p>
-                <strong className="text-[var(--ps-text-primary)]">Candidate:</strong> {studentProfile?.fullName} (
+                <strong className="text-(--ps-text-primary)">Candidate:</strong> {studentProfile?.fullName} (
                 {studentProfile?.studentId})
               </p>
               <p>
-                <strong className="text-[var(--ps-text-primary)]">Simulation:</strong> {confirmExam.title}
+                <strong className="text-(--ps-text-primary)">Simulation:</strong> {confirmExam.title}
               </p>
               <p className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[var(--ps-blue)]" />
+                <Clock className="h-3.5 w-3.5 text-(--ps-blue)" />
                 <span>
                   {confirmExam.totalQuestions} question(s) ·{" "}
                   {Math.round(confirmExam.totalDurationSeconds / 60)} minutes server-authoritative timer
                 </span>
               </p>
               <p>
-                <strong className="text-[var(--ps-text-primary)]">Attempt Rule:</strong>{" "}
+                <strong className="text-(--ps-text-primary)">Attempt Rule:</strong>{" "}
                 Starting this paid examination consumes 1 active credit. Refreshing or reconnecting resumes the active server timer.
               </p>
             </div>
@@ -424,7 +424,7 @@ export default function StudentExamsPage() {
         <Suspense
           fallback={
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-[var(--ps-blue)]" />
+              <Loader2 className="h-8 w-8 animate-spin text-(--ps-blue)" />
             </div>
           }
         >

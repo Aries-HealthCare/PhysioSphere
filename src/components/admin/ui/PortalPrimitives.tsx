@@ -117,7 +117,7 @@ export function FilterBar({
 }) {
   return (
     <div className="ps-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
-      <div className="relative min-w-[220px] flex-1 max-w-md">
+      <div className="relative min-w-55 flex-1 max-w-md">
         <Search
           className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5"
           style={{ color: "var(--ps-text-muted)" }}

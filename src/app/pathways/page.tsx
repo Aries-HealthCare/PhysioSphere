@@ -47,7 +47,7 @@ export default function PathwaysHubPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#040B18]/85 via-[#051226]/80 to-[#050D1A]"
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#040B18]/85 via-[#051226]/80 to-[#050D1A]"
         />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
@@ -103,7 +103,7 @@ export default function PathwaysHubPage() {
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#07152B] via-[#07152B]/35 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-[#07152B] via-[#07152B]/35 to-transparent" />
                 <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#050E1F]/85 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
                   <CountryFlag code={p.flag} size={16} />
                   <span>{p.country}</span>

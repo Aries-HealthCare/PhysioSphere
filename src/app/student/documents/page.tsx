@@ -68,7 +68,7 @@ function DocumentsContent() {
     void loadDocuments();
   }, []);
 
-  const handleUpload = async (e: React.FormEvent) => {
+  const handleUpload = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedFile) {
       setError("Please select a PDF, JPEG, PNG, or WebP file.");

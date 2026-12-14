@@ -26,7 +26,7 @@ export function GlobeFallback({
     PATHWAYS.find((p) => p.id === activePathwayId) ?? PATHWAYS[0];
 
   return (
-    <div className="relative mx-auto flex aspect-square w-full max-w-[440px] items-center justify-center">
+    <div className="relative mx-auto flex aspect-square w-full max-w-110 items-center justify-center">
       <svg
         viewBox="0 0 400 420"
         className="h-full w-full drop-shadow-[0_0_45px_rgba(56,189,248,0.28)]"

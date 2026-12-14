@@ -265,7 +265,7 @@ export function FullMockTestTool() {
                 label: "mock_test_result_wa",
               })
             }
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#2AD369] to-[#1DA952] px-5 py-3 text-sm font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-xl bg-linear-to-b from-[#2AD369] to-[#1DA952] px-5 py-3 text-sm font-semibold text-white"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>Review My Score with a Mentor on WhatsApp</span>

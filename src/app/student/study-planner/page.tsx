@@ -51,7 +51,7 @@ function StudyPlannerContent() {
     void loadPlans();
   }, [loadPlans]);
 
-  const handleGenerate = async (e: React.FormEvent) => {
+  const handleGenerate = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setGenerating(true);
     try {

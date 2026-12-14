@@ -158,7 +158,7 @@ function CommerceContent() {
     void loadData();
   }, [loadData]);
 
-  const handleCreateCoupon = async (e: React.FormEvent) => {
+  const handleCreateCoupon = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFeedback(null);
     try {
@@ -182,7 +182,7 @@ function CommerceContent() {
     }
   };
 
-  const handleSaveDiscountRules = async (e: React.FormEvent) => {
+  const handleSaveDiscountRules = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSavingConfig(true);
     setFeedback(null);
@@ -236,7 +236,7 @@ function CommerceContent() {
     ]);
   };
 
-  const handleSavePromotions = async (e: React.FormEvent) => {
+  const handleSavePromotions = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSavingConfig(true);
     setFeedback(null);

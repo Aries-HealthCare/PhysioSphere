@@ -132,7 +132,7 @@ export function Header({
       }`}
     >
       <div
-        className={`mx-auto flex max-w-[1520px] items-center justify-between rounded-2xl border border-[#E2B765]/45 bg-[#051123]/88 px-4 shadow-[0_18px_46px_-14px_rgba(0,0,0,0.9),0_1px_0_rgba(56,189,248,0.28),inset_0_1px_0_rgba(255,245,214,0.22)] backdrop-blur-2xl transition-all duration-300 sm:px-6 ${
+        className={`mx-auto flex max-w-380 items-center justify-between rounded-2xl border border-[#E2B765]/45 bg-[#051123]/88 px-4 shadow-[0_18px_46px_-14px_rgba(0,0,0,0.9),0_1px_0_rgba(56,189,248,0.28),inset_0_1px_0_rgba(255,245,214,0.22)] backdrop-blur-2xl transition-all duration-300 sm:px-6 ${
           compact ? "h-14" : "h-16"
         }`}
       >
@@ -196,7 +196,7 @@ export function Header({
                     <div
                       role="menu"
                       aria-label="Global Licensure Pathways Menu"
-                      className="glass-obsidian absolute left-0 top-full mt-3 w-[380px] rounded-2xl p-3 shadow-2xl"
+                      className="glass-obsidian absolute left-0 top-full mt-3 w-95 rounded-2xl p-3 shadow-2xl"
                     >
                       <div className="grid grid-cols-2 gap-1.5">
                         {PATHWAYS.map((p) => (

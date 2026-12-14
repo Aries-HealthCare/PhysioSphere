@@ -122,22 +122,22 @@ export function JourneySection({
       sectionRef={sectionRef}
       roomBackdrop="/images/backgrounds/05-registration-journey.webp"
       bgPosition="object-center"
-      gradeClassName="bg-gradient-to-b from-[#030A18]/80 via-[#041024]/48 to-[#030A18]/72"
+      gradeClassName="bg-linear-to-b from-[#030A18]/80 via-[#041024]/48 to-[#030A18]/72"
       stageClassName="pb-22 pt-16 sm:pb-28 sm:pt-20"
       bottomTransition={
         <PorcelainBenefitStrip pillars={SUPPORT_PILLARS} flipWave />
       }
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-8">
           <div className="mb-4 flex items-center justify-center gap-4">
             <span
               aria-hidden="true"
-              className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#E2B765]/60 sm:block"
+              className="hidden h-px w-20 bg-linear-to-r from-transparent to-[#E2B765]/60 sm:block"
             />
             <BrandMark size="sm" />
             <span
               aria-hidden="true"
-              className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#E2B765]/60 sm:block"
+              className="hidden h-px w-20 bg-linear-to-l from-transparent to-[#E2B765]/60 sm:block"
             />
           </div>
 
@@ -176,7 +176,7 @@ export function JourneySection({
 
           {/* Illuminated 5-Step Gold-Bordered Timeline Box */}
           <div className="relative mx-auto mt-10 max-w-4xl">
-            <div className="mb-[-18px] flex justify-center relative z-20">
+            <div className="-mb-4.5 flex justify-center relative z-20">
               <span className="btn-gold pointer-events-none inline-flex items-center rounded-full px-6 py-2 text-xs font-bold tracking-wide sm:text-sm">
                 The Registration Pathway in 5 Simple Steps
               </span>
@@ -202,13 +202,13 @@ export function JourneySection({
                         className={`group flex w-full cursor-pointer items-center gap-4 rounded-2xl border p-3.5 text-left transition-all lg:flex-col lg:p-4 lg:text-center ${
                           isActive
                             ? "border-[#FFE5A0]/80 bg-[#0D2548]/90 shadow-[0_0_26px_-6px_rgba(226,183,101,0.45)]"
-                            : "border-transparent bg-transparent hover:border-[#E2B765]/35 hover:bg-white/[0.04]"
+                            : "border-transparent bg-transparent hover:border-[#E2B765]/35 hover:bg-white/4"
                         }`}
                       >
                         <div
                           className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
                             isActive
-                              ? "border-[#FFE5A0] bg-gradient-to-br from-[#E2B765]/30 to-[#0B2242] text-[#FFE5A0] shadow-[0_0_24px_rgba(226,183,101,0.55)]"
+                              ? "border-[#FFE5A0] bg-linear-to-br from-[#E2B765]/30 to-[#0B2242] text-[#FFE5A0] shadow-[0_0_24px_rgba(226,183,101,0.55)]"
                               : "border-[#E2B765]/55 bg-[#071933] text-[#E2B765]"
                           }`}
                         >

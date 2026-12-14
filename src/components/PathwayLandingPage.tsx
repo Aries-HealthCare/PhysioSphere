@@ -78,7 +78,7 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#030812]/95 via-[#051226]/86 to-[#030812]/80"
+          className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#030812]/95 via-[#051226]/86 to-[#030812]/80"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -120,7 +120,7 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/45 bg-gradient-to-b from-[#2AD369] to-[#1DA952] px-5 py-3.5 text-sm font-semibold text-white shadow-lg transition-all hover:brightness-105"
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/45 bg-linear-to-b from-[#2AD369] to-[#1DA952] px-5 py-3.5 text-sm font-semibold text-white shadow-lg transition-all hover:brightness-105"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>WhatsApp {pathway.code} Mentor</span>
@@ -181,7 +181,7 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
 
       {/* 2. AEO Direct Answer + Pathway Overview */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-sky-400/35 bg-gradient-to-br from-[#081A36] to-[#061124] p-6 sm:p-8">
+        <div className="rounded-3xl border border-sky-400/35 bg-linear-to-br from-[#081A36] to-[#061124] p-6 sm:p-8">
           <p className="text-xs font-bold tracking-[0.18em] text-sky-300 uppercase">
             Quick Summary for Indian Physiotherapists
           </p>
@@ -457,7 +457,7 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
         </div>
 
         {/* 17, 18 & 19. PhysioSphere Coaching + Mock Tests + Published Books */}
-        <div className="mt-10 rounded-3xl border border-[#E2B765]/40 bg-gradient-to-br from-[#081A36] via-[#061328] to-[#040D1B] p-6 sm:p-8">
+        <div className="mt-10 rounded-3xl border border-[#E2B765]/40 bg-linear-to-br from-[#081A36] via-[#061328] to-[#040D1B] p-6 sm:p-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <span className="text-xs font-bold tracking-[0.18em] text-[#FFE5A0] uppercase">
@@ -513,7 +513,7 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
                   {recommendedBooks.map((book) => (
                     <div
                       key={book.id}
-                      className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                      className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/3 p-3"
                     >
                       <img
                         src={book.coverImage}

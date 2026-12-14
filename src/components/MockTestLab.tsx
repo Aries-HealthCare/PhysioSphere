@@ -91,10 +91,10 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
       id="mock-test"
       roomBackdrop="/images/backgrounds/04-mock-test-lab.webp"
       bgPosition="object-left"
-      gradeClassName="bg-gradient-to-r from-[#030A18]/28 via-[#041024]/56 to-[#030A18]/72"
+      gradeClassName="bg-linear-to-r from-[#030A18]/28 via-[#041024]/56 to-[#030A18]/72"
       stageClassName="border-y border-[#E2B765]/30 py-20 sm:py-24"
     >
-      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-370 px-4 sm:px-6 lg:px-10">
         <LaurelHeading
           eyebrow="Interactive Learning Experience"
           prefix="Sample"
@@ -255,7 +255,7 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
                   {/* Progress Bar */}
                   <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] via-[#7DD3FC] to-[#E2B765] transition-all duration-300"
+                      className="h-full rounded-full bg-linear-to-r from-[#38BDF8] via-[#7DD3FC] to-[#E2B765] transition-all duration-300"
                       style={{
                         width: `${((currentIndex + 1) / MOCK_QUESTIONS.length) * 100}%`,
                       }}
@@ -290,7 +290,7 @@ export function MockTestLab({ activePathwayName }: MockTestLabProps) {
                                 "border-rose-400/85 bg-rose-500/20 text-white";
                             } else {
                               styleClass =
-                                "border-white/10 bg-white/[0.03] text-slate-400";
+                                "border-white/10 bg-white/3 text-slate-400";
                             }
                           }
 

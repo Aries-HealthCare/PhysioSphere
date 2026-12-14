@@ -53,10 +53,10 @@ function NotificationsContent() {
     <div className="space-y-6">
       <div className="ps-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-[var(--ps-accent)] uppercase">
+          <p className="text-xs font-semibold tracking-wider text-(--ps-accent) uppercase">
             Notifications Centre
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-[var(--ps-text-primary)]">
+          <h1 className="mt-1 font-serif text-2xl font-semibold text-(--ps-text-primary)">
             Account &amp; Licensing Alerts ({unreadCount} unread)
           </h1>
         </div>
@@ -65,14 +65,14 @@ function NotificationsContent() {
           onClick={() => void handleMarkAllRead()}
           className="ps-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
         >
-          <CheckCheck className="h-4 w-4 text-[var(--ps-blue)]" />
+          <CheckCheck className="h-4 w-4 text-(--ps-blue)" />
           <span>Mark All Read</span>
         </button>
       </div>
 
       <div className="ps-card rounded-2xl p-6">
         {items.length === 0 ? (
-          <p className="text-xs text-[var(--ps-text-secondary)]">No notifications recorded yet.</p>
+          <p className="text-xs text-(--ps-text-secondary)">No notifications recorded yet.</p>
         ) : (
           <div className="space-y-3">
             {items.map((n) => {
@@ -82,15 +82,15 @@ function NotificationsContent() {
                   key={n._id}
                   className={`rounded-2xl border p-4 text-xs transition-colors ${
                     unread
-                      ? "border-[var(--ps-badge-gold-border)] bg-[var(--ps-badge-gold-bg)]"
+                      ? "border-(--ps-badge-gold-border) bg-(--ps-badge-gold-bg)"
                       : "ps-card-muted"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Bell className="h-4 w-4 text-[var(--ps-accent)]" />
-                      <strong className="text-[var(--ps-text-primary)]">{n.title}</strong>
-                      <span className="rounded-full bg-[var(--ps-badge-slate-bg)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--ps-badge-slate-text)]">
+                      <Bell className="h-4 w-4 text-(--ps-accent)" />
+                      <strong className="text-(--ps-text-primary)">{n.title}</strong>
+                      <span className="rounded-full bg-(--ps-badge-slate-bg) px-2 py-0.5 text-[10px] font-semibold uppercase text-(--ps-badge-slate-text)">
                         {n.category}
                       </span>
                     </div>
@@ -98,7 +98,7 @@ function NotificationsContent() {
                       {n.actionUrl && (
                         <Link
                           href={n.actionUrl}
-                          className="font-semibold text-[var(--ps-blue)] hover:underline"
+                          className="font-semibold text-(--ps-blue) hover:underline"
                         >
                           Open
                         </Link>
@@ -114,8 +114,8 @@ function NotificationsContent() {
                       )}
                     </div>
                   </div>
-                  <p className="mt-1.5 text-[var(--ps-text-secondary)]">{n.body}</p>
-                  <p className="mt-1.5 text-[11px] text-[var(--ps-text-muted)]">
+                  <p className="mt-1.5 text-(--ps-text-secondary)">{n.body}</p>
+                  <p className="mt-1.5 text-[11px] text-(--ps-text-muted)">
                     {new Date(n.createdAt).toLocaleString()}
                   </p>
                 </div>

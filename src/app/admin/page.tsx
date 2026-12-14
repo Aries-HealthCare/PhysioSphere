@@ -363,7 +363,7 @@ export default function AdminDashboardPage() {
     setCurrencyFilter("ALL");
   };
 
-  const handleSaveTargets = async (e: React.FormEvent) => {
+  const handleSaveTargets = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSavingTargets(true);
     setTargetsFeedback(null);
@@ -1396,7 +1396,7 @@ export default function AdminDashboardPage() {
                 />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[600px] text-left text-xs">
+                  <table className="w-full min-w-150 text-left text-xs">
                     <thead>
                       <tr
                         className="border-b text-[11px] uppercase"

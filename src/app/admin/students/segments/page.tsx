@@ -71,7 +71,7 @@ export default function AdminTagsAndSegmentsPage() {
     void loadData();
   }, [loadData]);
 
-  const handleCreateTag = async (e: React.FormEvent) => {
+  const handleCreateTag = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!tagName.trim()) return;
     await apiClient.post("/admin/tags", {
@@ -109,7 +109,7 @@ export default function AdminTagsAndSegmentsPage() {
     setEvalResult(res);
   };
 
-  const handleSaveSegment = async (e: React.FormEvent) => {
+  const handleSaveSegment = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!segName.trim()) return;
     await apiClient.post("/admin/segments", {

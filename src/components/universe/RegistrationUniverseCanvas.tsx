@@ -150,7 +150,7 @@ export function RegistrationUniverseCanvas({
     <UniverseWebGLErrorBoundary fallback={fallback}>
       <div
         ref={containerRef}
-        className="relative mx-auto h-[540px] w-full select-none overflow-hidden rounded-3xl border border-[#D4AF70]/35 bg-[radial-gradient(ellipse_at_50%_46%,#12315B_0%,#081931_52%,#061321_100%)] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.92)] lg:h-[580px]"
+        className="relative mx-auto h-135 w-full select-none overflow-hidden rounded-3xl border border-[#D4AF70]/35 bg-[radial-gradient(ellipse_at_50%_46%,#12315B_0%,#081931_52%,#061321_100%)] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.92)] lg:h-145"
         role="region"
         aria-label="Interactive 3D PhysioSphere Registration Universe"
       >
@@ -203,7 +203,7 @@ export function RegistrationUniverseCanvas({
             <span className="mt-0.5 font-serif text-base font-extrabold text-[#F2D99C]">
               100% FREE
             </span>
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gradient-to-b from-[#F2D99C] to-[#D4AF70] px-2.5 py-0.5 text-[10px] font-bold text-[#061321] shadow transition-transform group-hover:scale-105">
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-linear-to-b from-[#F2D99C] to-[#D4AF70] px-2.5 py-0.5 text-[10px] font-bold text-[#061321] shadow transition-transform group-hover:scale-105">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               <span>Register Free</span>
             </span>

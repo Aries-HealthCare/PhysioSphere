@@ -144,10 +144,10 @@ export default function AdminSupportPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[var(--ps-text-primary)]">
+            <h1 className="text-xl font-bold text-(--ps-text-primary)">
               Support Tickets ({filtered.length})
             </h1>
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               Assign handlers, monitor response SLAs, escalate critical issues, and communicate with students or log internal notes.
             </p>
           </div>
@@ -211,25 +211,25 @@ export default function AdminSupportPage() {
               <PortalCard key={t._id} className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <HelpCircle className="h-4 w-4 text-[var(--ps-blue)]" />
-                    <span className="font-mono text-xs font-bold text-[var(--ps-blue)]">
+                    <HelpCircle className="h-4 w-4 text-(--ps-blue)" />
+                    <span className="font-mono text-xs font-bold text-(--ps-blue)">
                       {t.ticketNumber}
                     </span>
-                    <span className="text-xs font-bold text-[var(--ps-text-primary)]">
+                    <span className="text-xs font-bold text-(--ps-text-primary)">
                       {t.subject}
                     </span>
                     {t.escalated && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-badge-rose-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ps-badge-rose-text)]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-(--ps-badge-rose-bg) px-2 py-0.5 text-[10px] font-semibold text-(--ps-badge-rose-text)">
                         <AlertTriangle className="h-3 w-3" /> Escalated
                       </span>
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                    <span className="font-mono text-[11px] text-(--ps-text-secondary)">
                       {t.studentId}
                     </span>
                     {t.slaResponseDueAt && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-badge-slate-bg)] px-2 py-0.5 text-[10px] text-[var(--ps-badge-slate-text)]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-(--ps-badge-slate-bg) px-2 py-0.5 text-[10px] text-(--ps-badge-slate-text)">
                         <Clock className="h-3 w-3" /> SLA: {new Date(t.slaResponseDueAt).toLocaleString()}
                       </span>
                     )}
@@ -292,10 +292,10 @@ export default function AdminSupportPage() {
                       className="ps-card-muted rounded-xl px-3 py-2 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <strong className="text-[var(--ps-text-primary)]">{m.senderName}</strong>
+                        <strong className="text-(--ps-text-primary)">{m.senderName}</strong>
                         {m.isInternal && <StatusBadge status="draft" customLabel="Internal Note" />}
                       </div>
-                      <p className="mt-1 text-[var(--ps-text-secondary)]">{m.body}</p>
+                      <p className="mt-1 text-(--ps-text-secondary)">{m.body}</p>
                     </div>
                   ))}
                 </div>
@@ -307,7 +307,7 @@ export default function AdminSupportPage() {
                     value={replyText[t._id] || ""}
                     onChange={(e) => setReplyText((prev) => ({ ...prev, [t._id]: e.target.value }))}
                     placeholder="Write reply..."
-                    className="ps-input flex-1 min-w-[200px] rounded-xl px-3 py-2"
+                    className="ps-input flex-1 min-w-50 rounded-xl px-3 py-2"
                   />
                   <label className="inline-flex items-center gap-1.5 text-[11px]">
                     <input

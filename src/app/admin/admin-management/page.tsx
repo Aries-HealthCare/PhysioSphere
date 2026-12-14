@@ -84,7 +84,7 @@ export default function AdminManagementPage() {
     void loadData();
   }, [loadData]);
 
-  const handleProvision = async (e: React.FormEvent) => {
+  const handleProvision = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMsg(null);
     setErrMsg(null);

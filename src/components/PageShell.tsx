@@ -94,7 +94,7 @@ export function PageShell({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030914]/82 via-[#040C1B]/72 to-[#020711]/92"
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#030914]/82 via-[#040C1B]/72 to-[#020711]/92"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
@@ -246,7 +246,7 @@ export function PageShell({
           <div className="mt-6 flex items-center justify-center gap-4 pt-1">
             <span
               aria-hidden="true"
-              className="h-px w-14 bg-gradient-to-r from-transparent to-[#E2B765]/70 sm:w-28"
+              className="h-px w-14 bg-linear-to-r from-transparent to-[#E2B765]/70 sm:w-28"
             />
             <p className="text-center font-serif text-xs tracking-wide text-slate-300 sm:text-sm">
               Design By{" "}
@@ -261,7 +261,7 @@ export function PageShell({
             </p>
             <span
               aria-hidden="true"
-              className="h-px w-14 bg-gradient-to-l from-transparent to-[#E2B765]/70 sm:w-28"
+              className="h-px w-14 bg-linear-to-l from-transparent to-[#E2B765]/70 sm:w-28"
             />
           </div>
         </div>
@@ -273,7 +273,7 @@ export function PageShell({
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp with PhysioSphere"
-        className="whatsapp-float-btn hidden md:inline-flex items-center gap-2 rounded-full border border-emerald-200/45 bg-gradient-to-b from-[#2AD369] to-[#1DA952] px-4 py-3 text-sm font-semibold text-white shadow-[0_14px_34px_-6px_rgba(37,211,102,0.75)] transition-all hover:scale-105 hover:brightness-105"
+        className="whatsapp-float-btn hidden md:inline-flex items-center gap-2 rounded-full border border-emerald-200/45 bg-linear-to-b from-[#2AD369] to-[#1DA952] px-4 py-3 text-sm font-semibold text-white shadow-[0_14px_34px_-6px_rgba(37,211,102,0.75)] transition-all hover:scale-105 hover:brightness-105"
       >
         <MessageCircle className="h-5 w-5" aria-hidden="true" />
         <span>WhatsApp Us</span>

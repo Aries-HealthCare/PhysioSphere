@@ -41,7 +41,7 @@ export function CompactRegistrationBanner({
   return (
     <aside
       aria-label="100% Free Student Registration"
-      className="my-8 rounded-3xl border border-[#D4AF70]/45 bg-gradient-to-br from-[#0B1F38] via-[#0E284B] to-[#061321] p-6 text-[#F5F7FA] shadow-[0_18px_45px_-20px_rgba(0,0,0,0.85)] sm:p-7"
+      className="my-8 rounded-3xl border border-[#D4AF70]/45 bg-linear-to-br from-[#0B1F38] via-[#0E284B] to-[#061321] p-6 text-[#F5F7FA] shadow-[0_18px_45px_-20px_rgba(0,0,0,0.85)] sm:p-7"
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">

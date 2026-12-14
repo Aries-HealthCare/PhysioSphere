@@ -560,7 +560,7 @@ function AllStudentsContent() {
                         <StatusBadge status="not_decided" />
                       )}
                     </td>
-                    <td className="min-w-[130px] p-3">
+                    <td className="min-w-32.5 p-3">
                       <div className="flex items-center justify-between text-[11px]">
                         <span style={{ color: "var(--ps-text)" }}>{s.pathwayProgressPercent}%</span>
                       </div>
@@ -578,7 +578,7 @@ function AllStudentsContent() {
                       </div>
                       {s.currentMilestone && (
                         <div
-                          className="mt-1 max-w-[130px] truncate text-[10px]"
+                          className="mt-1 max-w-32.5 truncate text-[10px]"
                           style={{ color: "var(--ps-text-muted)" }}
                         >
                           {s.currentMilestone}

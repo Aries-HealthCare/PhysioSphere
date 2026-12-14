@@ -47,7 +47,7 @@ export function RegistrationUniverseFallback({
     return (
       <div className="space-y-5">
         {/* Prominent Central Registration Sphere Card (Mobile) */}
-        <div className="relative mx-auto flex flex-col items-center justify-center rounded-3xl border border-[#D4AF70]/45 bg-gradient-to-b from-[#0D2647]/95 via-[#07162C] to-[#061321] p-6 text-center shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]">
+        <div className="relative mx-auto flex flex-col items-center justify-center rounded-3xl border border-[#D4AF70]/45 bg-linear-to-b from-[#0D2647]/95 via-[#07162C] to-[#061321] p-6 text-center shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]">
           <div className="relative flex h-44 w-44 items-center justify-center rounded-full border-2 border-[#D4AF70]/75 bg-[radial-gradient(circle_at_35%_30%,#28658A_0%,#0B1F38_55%,#061321_100%)] shadow-[0_0_55px_rgba(118,199,223,0.3)]">
             <div className="pointer-events-none absolute -inset-3 rounded-full border border-[#D4AF70]/35" />
             <div className="flex flex-col items-center px-3">
@@ -68,7 +68,7 @@ export function RegistrationUniverseFallback({
               <Link
                 href="/register/"
                 onClick={onCentralClick}
-                className="mt-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-b from-[#F2D99C] to-[#D4AF70] px-3 py-1 text-[11px] font-bold text-[#061321] shadow"
+                className="mt-2 inline-flex items-center gap-1 rounded-full bg-linear-to-b from-[#F2D99C] to-[#D4AF70] px-3 py-1 text-[11px] font-bold text-[#061321] shadow"
               >
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 <span>Start Free</span>
@@ -121,18 +121,18 @@ export function RegistrationUniverseFallback({
 
   return (
     <div
-      className="relative mx-auto flex min-h-[540px] w-full items-center justify-center overflow-hidden rounded-3xl border border-[#D4AF70]/35 bg-[radial-gradient(circle_at_50%_48%,#113058_0%,#081931_52%,#061321_100%)] p-6 shadow-2xl"
+      className="relative mx-auto flex min-h-135 w-full items-center justify-center overflow-hidden rounded-3xl border border-[#D4AF70]/35 bg-[radial-gradient(circle_at_50%_48%,#113058_0%,#081931_52%,#061321_100%)] p-6 shadow-2xl"
       role="region"
       aria-label="PhysioSphere Registration Universe Interactive Ecosystem"
     >
       {/* Concentric Gold & Sky-Blue Orbital Rings */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[430px] w-[760px] rounded-full border border-[#D4AF70]/30"
+        className="pointer-events-none absolute h-107.5 w-190 rounded-full border border-[#D4AF70]/30"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[320px] w-[580px] rounded-full border border-[#76C7DF]/25"
+        className="pointer-events-none absolute h-80 w-145 rounded-full border border-[#76C7DF]/25"
       />
 
       {/* Central Registration Sphere */}
@@ -155,7 +155,7 @@ export function RegistrationUniverseFallback({
         <span className="mt-1 font-serif text-lg font-bold text-[#F2D99C]">
           100% FREE
         </span>
-        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-gradient-to-b from-[#F2D99C] to-[#D4AF70] px-3 py-1 text-[11px] font-bold text-[#061321]">
+        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-linear-to-b from-[#F2D99C] to-[#D4AF70] px-3 py-1 text-[11px] font-bold text-[#061321]">
           Register Now →
         </span>
       </Link>

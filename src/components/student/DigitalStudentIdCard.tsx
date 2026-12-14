@@ -246,19 +246,19 @@ export function DigitalStudentIdCard({
   return (
     <div className="space-y-6">
       <div
-        className="mx-auto w-full max-w-[520px] [perspective:1400px]"
+        className="mx-auto w-full max-w-130 [perspective:1400px]"
         onMouseMove={handleMouseMove}
         onMouseLeave={resetTilt}
       >
         <div
-          className="relative min-h-[320px] w-full transition-transform duration-500 [transform-style:preserve-3d]"
+          className="relative min-h-80 w-full transition-transform duration-500 [transform-style:preserve-3d]"
           style={{
             transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry + (flipped ? 180 : 0)}deg)`,
           }}
         >
           {/* FRONT FACE */}
           <div
-            className="ps-dark-surface relative flex min-h-[320px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-[#D4AF37]/70 p-6 text-white shadow-[0_28px_60px_-15px_rgba(0,0,0,0.85)] [backface-visibility:hidden]"
+            className="ps-dark-surface relative flex min-h-80 w-full flex-col justify-between overflow-hidden rounded-3xl border border-[#D4AF37]/70 p-6 text-white shadow-[0_28px_60px_-15px_rgba(0,0,0,0.85)] [backface-visibility:hidden]"
             style={{
               background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(56,189,248,0.22), transparent 45%), linear-gradient(135deg, #071426 0%, #102B50 55%, #050D1A 100%)`,
             }}
@@ -337,7 +337,7 @@ export function DigitalStudentIdCard({
 
           {/* REVERSE FACE */}
           <div
-            className="ps-dark-surface absolute inset-0 flex min-h-[320px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-[#D4AF37]/70 p-6 text-white shadow-[0_28px_60px_-15px_rgba(0,0,0,0.85)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+            className="ps-dark-surface absolute inset-0 flex min-h-80 w-full flex-col justify-between overflow-hidden rounded-3xl border border-[#D4AF37]/70 p-6 text-white shadow-[0_28px_60px_-15px_rgba(0,0,0,0.85)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
             style={{
               background: "linear-gradient(145deg, #050D1A 0%, #102B50 55%, #071426 100%)",
             }}

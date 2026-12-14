@@ -134,16 +134,16 @@ export function WhyChooseSection({ onBookCounseling }: WhyChooseSectionProps) {
         />
       }
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-center justify-center gap-4">
           <span
             aria-hidden="true"
-            className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#E2B765]/60 sm:block"
+            className="hidden h-px w-20 bg-linear-to-r from-transparent to-[#E2B765]/60 sm:block"
           />
           <BrandMark size="sm" />
           <span
             aria-hidden="true"
-            className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#E2B765]/60 sm:block"
+            className="hidden h-px w-20 bg-linear-to-l from-transparent to-[#E2B765]/60 sm:block"
           />
         </div>
 
@@ -154,7 +154,7 @@ export function WhyChooseSection({ onBookCounseling }: WhyChooseSectionProps) {
         />
 
         {/* 3x3 Grid of 9 Illuminated Sapphire Glass Feature Cards */}
-        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-[50rem] lg:grid-cols-3 xl:max-w-[56rem]">
+        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-200 lg:grid-cols-3 xl:max-w-4xl">
           {FEATURE_CARDS.map((card) => {
             const Icon = card.icon;
             return (

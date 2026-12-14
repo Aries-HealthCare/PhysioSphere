@@ -183,7 +183,7 @@ export default function AdminWebsiteContentPage() {
     setShowEditor(true);
   };
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
@@ -264,10 +264,10 @@ export default function AdminWebsiteContentPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[var(--ps-text-primary)]">
+            <h1 className="text-xl font-bold text-(--ps-text-primary)">
               Website Content &amp; SEO Directory
             </h1>
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               Draft, preview, publish, or unpublish blogs, banners, offers, and announcements while preserving SEO URLs.
             </p>
           </div>
@@ -294,32 +294,32 @@ export default function AdminWebsiteContentPage() {
         {/* Summary KPI Strip */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <PortalCard className="p-4">
-            <p className="text-[11px] font-semibold uppercase text-[var(--ps-text-secondary)]">Total CMS Items</p>
-            <p className="mt-1 text-2xl font-bold text-[var(--ps-text-primary)]">{summary.total}</p>
+            <p className="text-[11px] font-semibold uppercase text-(--ps-text-secondary)">Total CMS Items</p>
+            <p className="mt-1 text-2xl font-bold text-(--ps-text-primary)">{summary.total}</p>
           </PortalCard>
           <PortalCard className="p-4">
-            <p className="text-[11px] font-semibold uppercase text-[var(--ps-text-secondary)]">Published Live</p>
+            <p className="text-[11px] font-semibold uppercase text-(--ps-text-secondary)">Published Live</p>
             <p className="mt-1 text-2xl font-bold text-emerald-600">{summary.published}</p>
           </PortalCard>
           <PortalCard className="p-4">
-            <p className="text-[11px] font-semibold uppercase text-[var(--ps-text-secondary)]">Drafts</p>
+            <p className="text-[11px] font-semibold uppercase text-(--ps-text-secondary)">Drafts</p>
             <p className="mt-1 text-2xl font-bold text-amber-600">{summary.draft}</p>
           </PortalCard>
           <PortalCard className="p-4">
-            <p className="text-[11px] font-semibold uppercase text-[var(--ps-text-secondary)]">Unpublished</p>
-            <p className="mt-1 text-2xl font-bold text-[var(--ps-text-secondary)]">{summary.unpublished}</p>
+            <p className="text-[11px] font-semibold uppercase text-(--ps-text-secondary)">Unpublished</p>
+            <p className="mt-1 text-2xl font-bold text-(--ps-text-secondary)">{summary.unpublished}</p>
           </PortalCard>
         </div>
 
         {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--ps-border)] pb-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-(--ps-border) pb-2">
           <button
             type="button"
             onClick={() => setActiveTab("cms")}
             className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
               activeTab === "cms"
-                ? "bg-[var(--ps-accent)] text-[#0E1624]"
-                : "text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)]"
+                ? "bg-(--ps-accent) text-[#0E1624]"
+                : "text-(--ps-text-secondary) hover:bg-(--ps-surface-muted)"
             }`}
           >
             Blogs, Banners, Offers &amp; Announcements ({items.length})
@@ -329,8 +329,8 @@ export default function AdminWebsiteContentPage() {
             onClick={() => setActiveTab("seo")}
             className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
               activeTab === "seo"
-                ? "bg-[var(--ps-accent)] text-[#0E1624]"
-                : "text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)]"
+                ? "bg-(--ps-accent) text-[#0E1624]"
+                : "text-(--ps-text-secondary) hover:bg-(--ps-surface-muted)"
             }`}
           >
             Protected Public SEO Routes ({PUBLIC_SEO_PAGES.length})
@@ -396,7 +396,7 @@ export default function AdminWebsiteContentPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[var(--ps-border)] text-[11px] uppercase text-[var(--ps-text-secondary)]">
+                      <tr className="border-b border-(--ps-border) text-[11px] uppercase text-(--ps-text-secondary)">
                         <th className="py-2.5 pr-4">Title &amp; Slug</th>
                         <th className="py-2.5 pr-4">Type &amp; Category</th>
                         <th className="py-2.5 pr-4">Scope</th>
@@ -404,12 +404,12 @@ export default function AdminWebsiteContentPage() {
                         <th className="py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--ps-border)]">
+                    <tbody className="divide-y divide-(--ps-border)">
                       {items.map((item) => (
                         <tr key={item._id}>
                           <td className="py-3 pr-4">
-                            <div className="flex items-center gap-2 font-semibold text-[var(--ps-text-primary)]">
-                              <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--ps-accent)]" />
+                            <div className="flex items-center gap-2 font-semibold text-(--ps-text-primary)">
+                              <FileText className="h-3.5 w-3.5 shrink-0 text-(--ps-accent)" />
                               <span>{item.title}</span>
                               {item.badgeText && (
                                 <span className="ps-card-muted rounded px-1.5 py-0.5 text-[10px] font-bold">
@@ -417,17 +417,17 @@ export default function AdminWebsiteContentPage() {
                                 </span>
                               )}
                             </div>
-                            <div className="mt-0.5 font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                            <div className="mt-0.5 font-mono text-[11px] text-(--ps-text-secondary)">
                               /{item.slug}
                             </div>
                           </td>
                           <td className="py-3 pr-4">
-                            <div className="font-medium text-[var(--ps-text-primary)]">
+                            <div className="font-medium text-(--ps-text-primary)">
                               {CONTENT_TYPE_LABELS[item.contentType] || item.contentType}
                             </div>
-                            <div className="text-[11px] text-[var(--ps-text-secondary)]">{item.category}</div>
+                            <div className="text-[11px] text-(--ps-text-secondary)">{item.category}</div>
                           </td>
-                          <td className="py-3 pr-4 text-[var(--ps-text-secondary)]">
+                          <td className="py-3 pr-4 text-(--ps-text-secondary)">
                             {item.targetCountries.length > 0 ? item.targetCountries.join(", ") : "Global"}
                           </td>
                           <td className="py-3 pr-4">
@@ -502,8 +502,8 @@ export default function AdminWebsiteContentPage() {
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600" />
                 <div>
-                  <strong className="text-[var(--ps-text-primary)]">SEO Protection Active:</strong>{" "}
-                  <span className="text-[var(--ps-text-secondary)]">
+                  <strong className="text-(--ps-text-primary)">SEO Protection Active:</strong>{" "}
+                  <span className="text-(--ps-text-secondary)">
                     All public marketing URLs preserve canonical <code>www.physiosphere.in</code> tags, sitemap links, and structured metadata while portal routes stay <code>noindex, nofollow</code>.
                   </span>
                 </div>
@@ -518,10 +518,10 @@ export default function AdminWebsiteContentPage() {
                 <PortalCard key={p.href} className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
-                      <Globe2 className="h-4 w-4 shrink-0 text-[var(--ps-accent)]" />
-                      <p className="truncate text-xs font-bold text-[var(--ps-text-primary)]">{p.title}</p>
+                      <Globe2 className="h-4 w-4 shrink-0 text-(--ps-accent)" />
+                      <p className="truncate text-xs font-bold text-(--ps-text-primary)">{p.title}</p>
                     </div>
-                    <p className="font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                    <p className="font-mono text-[11px] text-(--ps-text-secondary)">
                       {p.href} · {p.category}
                     </p>
                   </div>
@@ -547,15 +547,15 @@ export default function AdminWebsiteContentPage() {
       {showEditor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
           <div className="ps-card max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between border-b border-[var(--ps-border)] pb-3">
-              <h2 className="text-base font-bold text-[var(--ps-text-primary)]">
+            <div className="mb-4 flex items-center justify-between border-b border-(--ps-border) pb-3">
+              <h2 className="text-base font-bold text-(--ps-text-primary)">
                 {editingId ? "Edit Content Item" : "Create Website Content Item"}
               </h2>
               <button
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setShowEditor(false)}
-                className="rounded-lg p-1 text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)]"
+                className="rounded-lg p-1 text-(--ps-text-secondary) hover:bg-(--ps-surface-muted)"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -726,10 +726,10 @@ export default function AdminWebsiteContentPage() {
       {previewItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
           <div className="ps-card w-full max-w-lg rounded-2xl p-6 shadow-xl">
-            <div className="mb-3 flex items-center justify-between border-b border-[var(--ps-border)] pb-3">
+            <div className="mb-3 flex items-center justify-between border-b border-(--ps-border) pb-3">
               <div className="flex items-center gap-2">
                 <StatusBadge status={previewItem.status === "published" ? "published" : "pending"} />
-                <span className="text-xs font-semibold text-[var(--ps-text-secondary)]">
+                <span className="text-xs font-semibold text-(--ps-text-secondary)">
                   {CONTENT_TYPE_LABELS[previewItem.contentType]} · {previewItem.category}
                 </span>
               </div>
@@ -737,19 +737,19 @@ export default function AdminWebsiteContentPage() {
                 type="button"
                 aria-label="Close preview"
                 onClick={() => setPreviewItem(null)}
-                className="rounded-lg p-1 text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)]"
+                className="rounded-lg p-1 text-(--ps-text-secondary) hover:bg-(--ps-surface-muted)"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <h3 className="text-base font-bold text-[var(--ps-text-primary)]">{previewItem.title}</h3>
-            <p className="mt-2 text-xs text-[var(--ps-text-secondary)]">{previewItem.summary}</p>
-            <div className="mt-4 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] p-3 text-xs whitespace-pre-wrap text-[var(--ps-text-primary)]">
+            <h3 className="text-base font-bold text-(--ps-text-primary)">{previewItem.title}</h3>
+            <p className="mt-2 text-xs text-(--ps-text-secondary)">{previewItem.summary}</p>
+            <div className="mt-4 rounded-xl border border-(--ps-border) bg-(--ps-surface-muted) p-3 text-xs whitespace-pre-wrap text-(--ps-text-primary)">
               {previewItem.body}
             </div>
             {previewItem.ctaLabel && (
               <div className="mt-4 flex items-center justify-between text-xs">
-                <span className="font-mono text-[var(--ps-text-secondary)]">
+                <span className="font-mono text-(--ps-text-secondary)">
                   CTA: {previewItem.ctaHref || "#"}
                 </span>
                 <span className="ps-btn-primary rounded-lg px-3 py-1.5 font-semibold">

@@ -250,7 +250,7 @@ function GovernanceContent() {
     }
   };
 
-  const handleCreateAdmin = async (e: React.FormEvent) => {
+  const handleCreateAdmin = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMsg(null);
     setErrMsg(null);

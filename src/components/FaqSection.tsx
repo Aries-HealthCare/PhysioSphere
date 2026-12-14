@@ -38,12 +38,12 @@ export function FaqSection() {
     <CinematicSection
       id="faq"
       roomBackdrop="/images/backgrounds/08-faq-library.webp"
-      bgPosition="object-left-bottom"
-      gradeClassName="bg-gradient-to-r from-[#030A18]/22 via-[#041024]/56 to-[#030A18]/78"
+      bgPosition="object-bottom-left"
+      gradeClassName="bg-linear-to-r from-[#030A18]/22 via-[#041024]/56 to-[#030A18]/78"
       stageClassName="pb-22 pt-16 sm:pb-28 sm:pt-20"
       bottomTransition={<PorcelainBenefitStrip pillars={FAQ_PILLARS} flipWave />}
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
         <LaurelHeading
           prefix="Frequently Asked"
           highlight="Questions"

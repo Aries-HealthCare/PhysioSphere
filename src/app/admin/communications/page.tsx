@@ -132,7 +132,7 @@ export default function AdminCommunicationsPage() {
     void loadAll();
   }, [loadAll]);
 
-  const handleSendNotification = async (e: React.FormEvent) => {
+  const handleSendNotification = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFeedback(null);
     setError(null);
@@ -159,7 +159,7 @@ export default function AdminCommunicationsPage() {
     }
   };
 
-  const handleSendTestEmail = async (e: React.FormEvent) => {
+  const handleSendTestEmail = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFeedback(null);
     setError(null);
@@ -183,7 +183,7 @@ export default function AdminCommunicationsPage() {
     }
   };
 
-  const handleSaveTemplate = async (e: React.FormEvent) => {
+  const handleSaveTemplate = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFeedback(null);
     setError(null);
@@ -230,10 +230,10 @@ export default function AdminCommunicationsPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[var(--ps-text-primary)]">
+            <h1 className="text-xl font-bold text-(--ps-text-primary)">
               Communications Centre
             </h1>
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               SMTP email diagnostics, WhatsApp Business Cloud API status, templates, scheduled dispatches, and retry queue.
             </p>
           </div>
@@ -289,7 +289,7 @@ export default function AdminCommunicationsPage() {
             <PortalCard className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-sm font-bold">
-                  <Mail className="h-4 w-4 text-[var(--ps-blue)]" />
+                  <Mail className="h-4 w-4 text-(--ps-blue)" />
                   <span>SMTP &amp; Email Transport</span>
                 </h2>
                 {emailStatus && (
@@ -303,7 +303,7 @@ export default function AdminCommunicationsPage() {
               {emailStatus && (
                 <div className="ps-card-muted grid grid-cols-2 gap-3 rounded-xl p-3 text-xs">
                   <div>
-                    <span className="block text-[10px] text-[var(--ps-text-secondary)]">
+                    <span className="block text-[10px] text-(--ps-text-secondary)">
                       Host &amp; Port
                     </span>
                     <strong>
@@ -311,7 +311,7 @@ export default function AdminCommunicationsPage() {
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-[var(--ps-text-secondary)]">
+                    <span className="block text-[10px] text-(--ps-text-secondary)">
                       Sender Address
                     </span>
                     <strong>{emailStatus.emailFrom}</strong>
@@ -342,7 +342,7 @@ export default function AdminCommunicationsPage() {
             <PortalCard className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-sm font-bold">
-                  <MessageSquare className="h-4 w-4 text-[var(--ps-emerald)]" />
+                  <MessageSquare className="h-4 w-4 text-(--ps-emerald)" />
                   <span>WhatsApp Business Cloud API</span>
                 </h2>
                 {overview && (
@@ -354,19 +354,19 @@ export default function AdminCommunicationsPage() {
               </div>
               {overview && (
                 <div className="ps-card-muted space-y-2 rounded-xl p-4 text-xs">
-                  <p className="text-[var(--ps-text-secondary)]">
+                  <p className="text-(--ps-text-secondary)">
                     Graph API Version:{" "}
-                    <strong className="text-[var(--ps-text-primary)]">
+                    <strong className="text-(--ps-text-primary)">
                       {overview.whatsapp.apiVersion}
                     </strong>
                   </p>
-                  <p className="text-[var(--ps-text-secondary)]">
+                  <p className="text-(--ps-text-secondary)">
                     Default Template:{" "}
-                    <strong className="font-mono text-[var(--ps-blue)]">
+                    <strong className="font-mono text-(--ps-blue)">
                       {overview.whatsapp.defaultTemplate}
                     </strong>
                   </p>
-                  <p className="text-[11px] text-[var(--ps-text-muted)]">
+                  <p className="text-[11px] text-(--ps-text-muted)">
                     Configure WHATSAPP_CLOUD_API_TOKEN and WHATSAPP_PHONE_NUMBER_ID in backend
                     environment variables for live WhatsApp dispatch. Missing credentials never
                     simulate delivery.
@@ -381,7 +381,7 @@ export default function AdminCommunicationsPage() {
         {tab === "send" && (
           <PortalCard className="space-y-4">
             <h2 className="flex items-center gap-2 text-sm font-bold">
-              <Bell className="h-4 w-4 text-[var(--ps-accent)]" />
+              <Bell className="h-4 w-4 text-(--ps-accent)" />
               <span>Dispatch or Schedule Student Communication</span>
             </h2>
             <form onSubmit={handleSendNotification} className="space-y-3 text-xs">
@@ -461,27 +461,27 @@ export default function AdminCommunicationsPage() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 text-xs">
             <PortalCard className="space-y-3 lg:col-span-7">
               <h2 className="flex items-center gap-2 text-sm font-bold">
-                <FileText className="h-4 w-4 text-[var(--ps-blue)]" />
+                <FileText className="h-4 w-4 text-(--ps-blue)" />
                 <span>Configured Message Templates ({templates.length})</span>
               </h2>
               <div className="space-y-2">
                 {templates.map((tpl) => (
                   <div key={tpl._id} className="ps-card-muted rounded-xl p-3 space-y-1">
                     <div className="flex items-center justify-between">
-                      <strong className="font-mono text-[var(--ps-blue)]">{tpl.code}</strong>
-                      <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase bg-[var(--ps-badge-gold-bg)] text-[var(--ps-badge-gold-text)]">
+                      <strong className="font-mono text-(--ps-blue)">{tpl.code}</strong>
+                      <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase bg-(--ps-badge-gold-bg) text-(--ps-badge-gold-text)">
                         {tpl.channel} · {tpl.category}
                       </span>
                     </div>
-                    <p className="font-semibold text-[var(--ps-text-primary)]">{tpl.name}</p>
-                    <p className="text-[var(--ps-text-secondary)]">{tpl.body}</p>
+                    <p className="font-semibold text-(--ps-text-primary)">{tpl.name}</p>
+                    <p className="text-(--ps-text-secondary)">{tpl.body}</p>
                   </div>
                 ))}
               </div>
             </PortalCard>
 
             <PortalCard className="space-y-3 lg:col-span-5">
-              <h2 className="text-sm font-bold text-[var(--ps-text-primary)]">
+              <h2 className="text-sm font-bold text-(--ps-text-primary)">
                 Create / Update Template
               </h2>
               <form onSubmit={handleSaveTemplate} className="space-y-2.5">
@@ -553,10 +553,10 @@ export default function AdminCommunicationsPage() {
                 ["Failed Queue", overview.deliverySummary.failed],
               ].map(([label, val]) => (
                 <div key={String(label)} className="ps-card rounded-2xl p-4">
-                  <p className="text-[11px] font-medium text-[var(--ps-text-secondary)] uppercase">
+                  <p className="text-[11px] font-medium text-(--ps-text-secondary) uppercase">
                     {label}
                   </p>
-                  <p className="mt-1 font-serif text-2xl font-bold text-[var(--ps-text-primary)]">
+                  <p className="mt-1 font-serif text-2xl font-bold text-(--ps-text-primary)">
                     {val}
                   </p>
                 </div>
@@ -566,7 +566,7 @@ export default function AdminCommunicationsPage() {
             <PortalCard className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--ps-border)] text-[var(--ps-text-secondary)]">
+                  <tr className="border-b border-(--ps-border) text-(--ps-text-secondary)">
                     <th className="py-2 pr-3">Recipient</th>
                     <th className="py-2 pr-3">Channel</th>
                     <th className="py-2 pr-3">Title &amp; Event</th>
@@ -576,19 +576,19 @@ export default function AdminCommunicationsPage() {
                 </thead>
                 <tbody>
                   {overview.history.map((row) => (
-                    <tr key={row._id} className="border-b border-[var(--ps-border)]/50">
+                    <tr key={row._id} className="border-b border-(--ps-border)/50">
                       <td className="py-2 pr-3 font-medium">{row.recipientEmail}</td>
                       <td className="py-2 pr-3 uppercase">{row.channel}</td>
                       <td className="py-2 pr-3">
-                        <strong className="text-[var(--ps-text-primary)]">{row.title}</strong>
-                        <span className="block text-[10px] text-[var(--ps-text-secondary)]">
+                        <strong className="text-(--ps-text-primary)">{row.title}</strong>
+                        <span className="block text-[10px] text-(--ps-text-secondary)">
                           {row.eventType} · {row.category}
                         </span>
                       </td>
                       <td className="py-2 pr-3">
                         <StatusBadge status={row.deliveryStatus} />
                       </td>
-                      <td className="py-2 text-[11px] text-[var(--ps-text-muted)]">
+                      <td className="py-2 text-[11px] text-(--ps-text-muted)">
                         {row.scheduledFor ? (
                           <span className="inline-flex items-center gap-1">
                             <Clock className="h-3 w-3" />
@@ -610,11 +610,11 @@ export default function AdminCommunicationsPage() {
         {tab === "failed" && overview && (
           <PortalCard className="space-y-3 text-xs">
             <h2 className="flex items-center gap-2 text-sm font-bold">
-              <AlertTriangle className="h-4 w-4 text-[var(--ps-rose)]" />
+              <AlertTriangle className="h-4 w-4 text-(--ps-rose)" />
               <span>Failed Message Queue ({overview.failedQueue.length})</span>
             </h2>
             {overview.failedQueue.length === 0 ? (
-              <p className="text-[var(--ps-text-secondary)]">No failed deliveries in queue.</p>
+              <p className="text-(--ps-text-secondary)">No failed deliveries in queue.</p>
             ) : (
               overview.failedQueue.map((item) => (
                 <div
@@ -622,12 +622,12 @@ export default function AdminCommunicationsPage() {
                   className="ps-card-muted flex flex-wrap items-center justify-between gap-3 rounded-xl p-3"
                 >
                   <div>
-                    <strong className="text-[var(--ps-text-primary)]">{item.title}</strong>
-                    <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                    <strong className="text-(--ps-text-primary)">{item.title}</strong>
+                    <p className="text-[11px] text-(--ps-text-secondary)">
                       {item.recipientEmail} · Channel: {item.channel} · Retries: {item.retryCount}
                     </p>
                     {item.lastError && (
-                      <p className="text-[11px] text-[var(--ps-rose)]">{item.lastError}</p>
+                      <p className="text-[11px] text-(--ps-rose)">{item.lastError}</p>
                     )}
                   </div>
                   <button

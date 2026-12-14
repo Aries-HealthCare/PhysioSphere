@@ -39,7 +39,7 @@ export default function CareerEvaluationPage() {
       breadcrumbs={breadcrumbs}
       jsonLd={jsonLd}
     >
-      <section className="border-b border-[#E2B765]/30 bg-gradient-to-b from-[#040C1B] to-[#050D1A] py-12 sm:py-16">
+      <section className="border-b border-[#E2B765]/30 bg-linear-to-b from-[#040C1B] to-[#050D1A] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold tracking-[0.2em] text-[#FFE5A0] uppercase">
             Interactive Assessment • Pan-India Online Guidance

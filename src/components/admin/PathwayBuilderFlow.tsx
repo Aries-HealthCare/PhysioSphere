@@ -91,7 +91,7 @@ export function PathwayBuilderFlow() {
         style: { stroke: "#38BDF8" },
       }))
     );
-  }, [activeTemplate]);
+  }, [activeTemplate, setEdges, setNodes]);
 
   const onConnect = useCallback(
     (connection: Connection) =>
@@ -290,7 +290,7 @@ export function PathwayBuilderFlow() {
         )}
       </div>
 
-      <div className="h-[480px] w-full overflow-hidden rounded-3xl border border-[#D4AF37]/35 bg-[#050D1A]">
+      <div className="h-120 w-full overflow-hidden rounded-3xl border border-[#D4AF37]/35 bg-[#050D1A]">
         <ReactFlow
           nodes={nodes}
           edges={edges}

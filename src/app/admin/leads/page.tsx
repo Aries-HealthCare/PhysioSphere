@@ -531,7 +531,7 @@ function LeadsConsultationsContent() {
     }
   };
 
-  const handleCreateAdminLead = async (e: React.FormEvent) => {
+  const handleCreateAdminLead = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSavingNewLead(true);
     setStatusMsg(null);
@@ -590,7 +590,7 @@ function LeadsConsultationsContent() {
     }
   };
 
-  const handleBulkCsvImport = async (e: React.FormEvent) => {
+  const handleBulkCsvImport = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setImportingCsv(true);
     setCsvSummary(null);
@@ -635,7 +635,7 @@ function LeadsConsultationsContent() {
     }
   };
 
-  const handleSaveDrawerStageAndFollowUp = async (e: React.FormEvent) => {
+  const handleSaveDrawerStageAndFollowUp = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedLead) return;
     setStatusMsg(null);
@@ -671,7 +671,7 @@ function LeadsConsultationsContent() {
     }
   };
 
-  const handleLogCommunication = async (e: React.FormEvent) => {
+  const handleLogCommunication = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedLead || !commSummaryDraft.trim()) return;
     setStatusMsg(null);
@@ -711,7 +711,7 @@ function LeadsConsultationsContent() {
     }
   };
 
-  const handleLinkStudentId = async (e: React.FormEvent) => {
+  const handleLinkStudentId = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedLead || !linkStudentIdDraft.trim()) return;
     setStatusMsg(null);
@@ -755,7 +755,7 @@ function LeadsConsultationsContent() {
     }
   };
 
-  const handleAddNote = async (e: React.FormEvent) => {
+  const handleAddNote = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedLead || !noteDraft.trim()) return;
     setStatusMsg(null);
@@ -774,7 +774,7 @@ function LeadsConsultationsContent() {
     }
   };
 
-  const handleAddTask = async (e: React.FormEvent) => {
+  const handleAddTask = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedLead || !taskTitleDraft.trim()) return;
     setStatusMsg(null);
@@ -818,7 +818,7 @@ function LeadsConsultationsContent() {
     }
   };
 
-  const handleSaveConsultationFee = async (e: React.FormEvent) => {
+  const handleSaveConsultationFee = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStatusMsg(null);
     setErrMsg(null);

@@ -150,10 +150,10 @@ export default function AdminAuditLogsPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[var(--ps-text-primary)]">
+            <h1 className="text-xl font-bold text-(--ps-text-primary)">
               Security &amp; Audit Logs ({logs.length} on page {page})
             </h1>
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               Append-only operational and security audit trail isolated from the Executive Dashboard. Secret fields are automatically redacted.
             </p>
           </div>
@@ -180,8 +180,8 @@ export default function AdminAuditLogsPage() {
 
         <PortalCard className="flex items-center gap-3 p-3.5 text-xs">
           <Shield className="h-4 w-4 shrink-0 text-emerald-600" />
-          <span className="text-[var(--ps-text-secondary)]">
-            <strong className="text-[var(--ps-text-primary)]">Tamper Protection Enabled:</strong> Records in{" "}
+          <span className="text-(--ps-text-secondary)">
+            <strong className="text-(--ps-text-primary)">Tamper Protection Enabled:</strong> Records in{" "}
             <code>audit_logs</code> are append-only; update and delete mutations are rejected at the persistence layer.
           </span>
         </PortalCard>
@@ -272,13 +272,13 @@ export default function AdminAuditLogsPage() {
                     {logs.map((log) => (
                       <tr key={log._id} className="border-b last:border-b-0" style={{ borderColor: "var(--ps-border)" }}>
                         <td className="py-3 pr-4">
-                          <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--ps-accent)]">
+                          <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-(--ps-accent)">
                             <KeyRound className="h-3 w-3 shrink-0" />
                             <span>{log.action}</span>
                           </span>
                         </td>
-                        <td className="py-3 pr-4 text-[var(--ps-text-secondary)]">
-                          <strong className="text-[var(--ps-text-primary)]">{log.resourceType}</strong>
+                        <td className="py-3 pr-4 text-(--ps-text-secondary)">
+                          <strong className="text-(--ps-text-primary)">{log.resourceType}</strong>
                           {log.resourceId ? ` · ${log.resourceId}` : ""}
                         </td>
                         <td className="py-3 pr-4">
@@ -287,12 +287,12 @@ export default function AdminAuditLogsPage() {
                               status={log.actorAccountType === "admin" ? "active" : "info"}
                               customLabel={log.actorAccountType || "system"}
                             />
-                            <span className="truncate max-w-[180px] text-[var(--ps-text-secondary)]">
+                            <span className="truncate max-w-45 text-(--ps-text-secondary)">
                               {log.actorEmail || (log.actorUserId ? `${log.actorUserId.slice(-6)}` : "system")}
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 pr-4 tabular-nums text-[var(--ps-text-secondary)]">
+                        <td className="py-3 pr-4 tabular-nums text-(--ps-text-secondary)">
                           {new Date(log.createdAt).toLocaleString()}
                         </td>
                         <td className="py-3 text-right">
@@ -311,7 +311,7 @@ export default function AdminAuditLogsPage() {
                 </table>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[var(--ps-border)] pt-3 text-xs text-[var(--ps-text-secondary)]">
+              <div className="flex items-center justify-between border-t border-(--ps-border) pt-3 text-xs text-(--ps-text-secondary)">
                 <span>Page {meta.page}</span>
                 <div className="flex items-center gap-2">
                   <button
@@ -347,10 +347,10 @@ export default function AdminAuditLogsPage() {
           aria-modal="true"
         >
           <div className="ps-card w-full max-w-xl rounded-2xl p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between border-b border-[var(--ps-border)] pb-3">
+            <div className="mb-4 flex items-center justify-between border-b border-(--ps-border) pb-3">
               <div>
-                <h2 className="font-mono text-sm font-bold text-[var(--ps-accent)]">{selectedLog.action}</h2>
-                <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                <h2 className="font-mono text-sm font-bold text-(--ps-accent)">{selectedLog.action}</h2>
+                <p className="text-[11px] text-(--ps-text-secondary)">
                   {new Date(selectedLog.createdAt).toLocaleString()} · Request {selectedLog.requestId || "n/a"}
                 </p>
               </div>
@@ -358,33 +358,33 @@ export default function AdminAuditLogsPage() {
                 type="button"
                 aria-label="Close audit detail modal"
                 onClick={() => setSelectedLog(null)}
-                className="rounded-lg p-1 text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)]"
+                className="rounded-lg p-1 text-(--ps-text-secondary) hover:bg-(--ps-surface-muted)"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] p-3">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-(--ps-border) bg-(--ps-surface-muted) p-3">
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--ps-text-secondary)]">Actor</span>
-                  <p className="font-semibold text-[var(--ps-text-primary)]">
+                  <span className="text-[10px] uppercase text-(--ps-text-secondary)">Actor</span>
+                  <p className="font-semibold text-(--ps-text-primary)">
                     {selectedLog.actorEmail || selectedLog.actorAccountType || "system"}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--ps-text-secondary)]">Resource Target</span>
-                  <p className="font-semibold text-[var(--ps-text-primary)]">
+                  <span className="text-[10px] uppercase text-(--ps-text-secondary)">Resource Target</span>
+                  <p className="font-semibold text-(--ps-text-primary)">
                     {selectedLog.resourceType} {selectedLog.resourceId ? `(${selectedLog.resourceId})` : ""}
                   </p>
                 </div>
               </div>
 
               <div>
-                <span className="mb-1 block text-[11px] font-semibold text-[var(--ps-text-primary)]">
+                <span className="mb-1 block text-[11px] font-semibold text-(--ps-text-primary)">
                   Change &amp; Event Metadata
                 </span>
-                <pre className="max-h-72 overflow-auto rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] p-3 font-mono text-[11px] text-[var(--ps-text-primary)]">
+                <pre className="max-h-72 overflow-auto rounded-xl border border-(--ps-border) bg-(--ps-surface-muted) p-3 font-mono text-[11px] text-(--ps-text-primary)">
                   {JSON.stringify(selectedLog.metadata ?? {}, null, 2)}
                 </pre>
               </div>

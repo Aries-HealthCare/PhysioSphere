@@ -109,25 +109,25 @@ export function PathwaysSection({
       {/* Luminous Porcelain Readability Overlay keeping Skyline & Gold Ribbons Visible */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FFFFFF]/72 via-[#F8FAFC]/80 to-[#F8FAFC]/90"
+        className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#FFFFFF]/72 via-[#F8FAFC]/80 to-[#F8FAFC]/90"
       />
       <div
         aria-hidden="true"
-        className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/20 to-transparent"
+        className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-linear-to-r from-transparent via-[#FFE5A0]/20 to-transparent"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
         {/* Gold-Flanked Eyebrow & Editorial Serif Heading */}
         <div className="mx-auto max-w-3xl text-center">
           <div className="flex items-center justify-center gap-3.5 text-xs font-bold tracking-[0.2em] text-[#9A6B16] uppercase">
             <span
               aria-hidden="true"
-              className="h-px w-10 bg-gradient-to-r from-transparent to-[#C99A3B]"
+              className="h-px w-10 bg-linear-to-r from-transparent to-[#C99A3B]"
             />
             <span>Global Career Pathways</span>
             <span
               aria-hidden="true"
-              className="h-px w-10 bg-gradient-to-l from-transparent to-[#C99A3B]"
+              className="h-px w-10 bg-linear-to-l from-transparent to-[#C99A3B]"
             />
           </div>
           <h2 className="mt-2.5 font-serif text-3xl font-bold tracking-tight text-[#0B172A] sm:text-4xl lg:text-[2.75rem]">
@@ -156,7 +156,7 @@ export function PathwaysSection({
                 onClick={() => setSelectedRegion(region.key)}
                 className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
                   isSelected
-                    ? "border-[#E5C16C] bg-gradient-to-r from-[#06142B] to-[#0D2347] text-white shadow-[0_10px_24px_-8px_rgba(6,20,43,0.65)]"
+                    ? "border-[#E5C16C] bg-linear-to-r from-[#06142B] to-[#0D2347] text-white shadow-[0_10px_24px_-8px_rgba(6,20,43,0.65)]"
                     : "border-slate-300/80 bg-white/95 text-slate-700 shadow-sm hover:border-[#C99A3B]/65 hover:text-[#0B172A]"
                 }`}
               >
@@ -200,7 +200,7 @@ export function PathwaysSection({
                 data-testid="pathway-card"
                 maxTilt={5}
                 glowColor="rgba(229, 193, 108, 0.16)"
-                className={`group relative flex min-h-[218px] flex-col justify-between rounded-2xl border bg-white p-5 shadow-[0_16px_40px_-20px_rgba(11,23,42,0.22)] transition-all ${
+                className={`group relative flex min-h-54.5 flex-col justify-between rounded-2xl border bg-white p-5 shadow-[0_16px_40px_-20px_rgba(11,23,42,0.22)] transition-all ${
                   isActiveOnGlobe
                     ? "border-[#C99A3B] ring-2 ring-[#E5C16C]/45"
                     : "border-[#E5C16C]/50 hover:border-[#C99A3B]"
@@ -273,7 +273,7 @@ export function PathwaysSection({
                       });
                       openModal(pathway);
                     }}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E5C16C]/70 bg-gradient-to-r from-[#06142B] via-[#0B1E3E] to-[#06142B] px-3.5 py-2 text-xs font-semibold text-white shadow-md transition-all hover:border-[#F5DF9E] hover:brightness-110"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E5C16C]/70 bg-linear-to-r from-[#06142B] via-[#0B1E3E] to-[#06142B] px-3.5 py-2 text-xs font-semibold text-white shadow-md transition-all hover:border-[#F5DF9E] hover:brightness-110"
                   >
                     <span>View Pathway Details</span>
                     <ArrowRight

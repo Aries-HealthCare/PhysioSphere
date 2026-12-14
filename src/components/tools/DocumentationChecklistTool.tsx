@@ -131,7 +131,7 @@ export function DocumentationChecklistTool() {
         </div>
         <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#E2B765] transition-all duration-300"
+            className="h-full rounded-full bg-linear-to-r from-[#38BDF8] to-[#E2B765] transition-all duration-300"
             style={{ width: `${pct}%` }}
           />
         </div>

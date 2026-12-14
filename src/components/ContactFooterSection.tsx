@@ -69,7 +69,7 @@ export function ContactFooterSection({
           alt=""
           aria-hidden="true"
           loading="lazy"
-          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-left-bottom"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-bottom-left"
         />
         <div
           aria-hidden="true"
@@ -77,14 +77,14 @@ export function ContactFooterSection({
         />
         <div
           aria-hidden="true"
-          className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.055] to-transparent"
+          className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-linear-to-r from-transparent via-[#FFE5A0]/5.5 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFE5A0]/80 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-[#FFE5A0]/80 to-transparent"
         />
 
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <div className="relative z-10 mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             {/* Left Column: Heading, Decorative Globe+Books, and 4 Illuminated Contact Cards */}
             <div className="lg:col-span-6">
@@ -262,11 +262,11 @@ export function ContactFooterSection({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030812]/88 via-[#030A18]/65 to-[#030812]/58"
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#030812]/88 via-[#030A18]/65 to-[#030812]/58"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFE5A0]/80 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-[#FFE5A0]/80 to-transparent"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -400,7 +400,7 @@ export function ContactFooterSection({
           <div className="mt-7 flex items-center justify-center gap-4 pt-2">
             <span
               aria-hidden="true"
-              className="h-px w-14 bg-gradient-to-r from-transparent to-[#E2B765]/70 sm:w-28"
+              className="h-px w-14 bg-linear-to-r from-transparent to-[#E2B765]/70 sm:w-28"
             />
             <p className="text-center font-serif text-xs tracking-wide text-slate-300 sm:text-sm">
               Design By{" "}
@@ -416,7 +416,7 @@ export function ContactFooterSection({
             </p>
             <span
               aria-hidden="true"
-              className="h-px w-14 bg-gradient-to-l from-transparent to-[#E2B765]/70 sm:w-28"
+              className="h-px w-14 bg-linear-to-l from-transparent to-[#E2B765]/70 sm:w-28"
             />
           </div>
         </div>

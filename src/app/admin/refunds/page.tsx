@@ -127,7 +127,7 @@ export default function AdminRefundsPage() {
     void loadData();
   }, [loadData]);
 
-  const handleIssueRefund = async (e: React.FormEvent) => {
+  const handleIssueRefund = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!refundOrderNumber.trim() || !refundAmountMajor || refundReason.trim().length < 3) {
       return;

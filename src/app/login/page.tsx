@@ -44,7 +44,7 @@ function LoginClient() {
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [pendingRedirect, setPendingRedirect] = useState<string>("/admin/");
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitting(true);
     setErrorCode(null);
@@ -94,7 +94,7 @@ function LoginClient() {
     }
   };
 
-  const handleVerifyMfa = async (e: React.FormEvent) => {
+  const handleVerifyMfa = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitting(true);
     setErrorMessage(null);

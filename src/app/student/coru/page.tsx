@@ -48,7 +48,7 @@ function CoruContent() {
     });
   }, []);
 
-  const handleSaveRecognition = async (e: React.FormEvent) => {
+  const handleSaveRecognition = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFeedback(null);
     setError(null);
@@ -68,7 +68,7 @@ function CoruContent() {
     }
   };
 
-  const handleSaveRegistration = async (e: React.FormEvent) => {
+  const handleSaveRegistration = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFeedback(null);
     setError(null);

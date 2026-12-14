@@ -440,7 +440,7 @@ export function LeadCaptureForm({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (submitting) return;
     setServerError(null);
@@ -661,7 +661,7 @@ export function LeadCaptureForm({
         </div>
 
         {/* Free Registration Promotion Card */}
-        <div className="mt-6 rounded-2xl border border-[#E2B765]/45 bg-gradient-to-br from-[#0A1E3D] to-[#061226] p-5">
+        <div className="mt-6 rounded-2xl border border-[#E2B765]/45 bg-linear-to-br from-[#0A1E3D] to-[#061226] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#FFE5A0] uppercase">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -848,7 +848,7 @@ export function LeadCaptureForm({
                   aria-label="Select country calling code"
                   aria-expanded={codePickerOpen}
                   onClick={() => setCodePickerOpen((v) => !v)}
-                  className="inline-flex h-full min-w-[84px] cursor-pointer items-center justify-between gap-1 rounded-xl border border-white/18 bg-[#040E1E]/95 px-2.5 py-2.5 text-xs font-semibold text-[#FAFAFC] hover:border-[#38BDF8]"
+                  className="inline-flex h-full min-w-21 cursor-pointer items-center justify-between gap-1 rounded-xl border border-white/18 bg-[#040E1E]/95 px-2.5 py-2.5 text-xs font-semibold text-[#FAFAFC] hover:border-[#38BDF8]"
                 >
                   <span>{callingCode}</span>
                   <ChevronDown className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />

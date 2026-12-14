@@ -118,24 +118,24 @@ export function HeroSection({
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 ${
           webglActive
-            ? "bg-gradient-to-r from-[#030812]/88 via-[#051226]/70 to-[#030812]/82"
-            : "bg-gradient-to-r from-[#030812]/82 via-[#041022]/38 to-[#030812]/72"
+            ? "bg-linear-to-r from-[#030812]/88 via-[#051226]/70 to-[#030812]/82"
+            : "bg-linear-to-r from-[#030812]/82 via-[#041022]/38 to-[#030812]/72"
         }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030812]/65 via-transparent to-[#030812]/85"
+        className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#030812]/65 via-transparent to-[#030812]/85"
       />
       <div
         aria-hidden="true"
-        className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.06] to-transparent"
+        className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-linear-to-r from-transparent via-[#FFE5A0]/6 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-gradient-to-r from-transparent via-[#E2B765]/80 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-linear-to-r from-transparent via-[#E2B765]/80 to-transparent"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-380 px-4 sm:px-6 lg:px-10">
         {/* 3-Column Wide Cinematic Editorial (40%) + Dominant 3D Globe (44%) + Country Rail (16%) */}
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-4">
           {/* Left Editorial Column */}
@@ -232,7 +232,7 @@ export function HeroSection({
               />
             ) : (
               /* Non-WebGL Fallback: Static hero globe background shines through without rendering a duplicate globe */
-              <div className="flex min-h-[340px] w-full flex-col items-center justify-end pb-4 sm:min-h-[420px]">
+              <div className="flex min-h-85 w-full flex-col items-center justify-end pb-4 sm:min-h-105">
                 <span className="rounded-full border border-[#E2B765]/65 bg-[#040D1E]/85 px-4 py-1.5 text-xs font-semibold text-[#FFE5A0] shadow-lg backdrop-blur-md">
                   Mumbai → {activePathway.code} ({activePathway.country})
                 </span>
@@ -262,7 +262,7 @@ export function HeroSection({
                     aria-pressed={isActive}
                     className={`group flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-2 text-left text-xs font-semibold transition-all duration-200 sm:gap-2.5 sm:px-3 sm:text-sm ${
                       isActive
-                        ? "border-[#38BDF8] bg-gradient-to-r from-[#0284C7]/90 to-[#0C264A]/95 text-white shadow-[0_0_24px_rgba(56,189,248,0.5)]"
+                        ? "border-[#38BDF8] bg-linear-to-r from-[#0284C7]/90 to-[#0C264A]/95 text-white shadow-[0_0_24px_rgba(56,189,248,0.5)]"
                         : "border-white/15 bg-[#0A182D]/78 text-slate-200 hover:border-[#E2B765]/60 hover:bg-[#10223E]/90 hover:text-white"
                     }`}
                   >

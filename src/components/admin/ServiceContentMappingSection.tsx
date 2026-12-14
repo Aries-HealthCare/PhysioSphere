@@ -173,22 +173,22 @@ export function ServiceContentMappingSection({
   return (
     <div className="space-y-5 text-xs">
       {/* Mock Test Content Mapping */}
-      <div className="ps-card rounded-2xl border border-[var(--ps-border)] p-4 space-y-4">
+      <div className="ps-card rounded-2xl border border-(--ps-border) p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h4 className="flex items-center gap-2 text-sm font-semibold text-[var(--ps-text-primary)]">
-              <CheckSquare className="h-4 w-4 text-[var(--ps-blue)]" />
+            <h4 className="flex items-center gap-2 text-sm font-semibold text-(--ps-text-primary)">
+              <CheckSquare className="h-4 w-4 text-(--ps-blue)" />
               <span>
                 Mock Test Content Mapping{" "}
                 {isMockFocused ? "(Primary for Selected Category)" : "(Optional Inclusion)"}
               </span>
             </h4>
-            <p className="mt-0.5 text-[11px] text-[var(--ps-text-muted)]">
+            <p className="mt-0.5 text-[11px] text-(--ps-text-muted)">
               Attach real examinations from the Mock Tests database. Non-mock services leave this set to No Mock Test Access.
             </p>
           </div>
           {loadingCatalog && (
-            <span className="text-[11px] text-[var(--ps-accent)]">Loading live examination catalog...</span>
+            <span className="text-[11px] text-(--ps-accent)">Loading live examination catalog...</span>
           )}
         </div>
 
@@ -215,12 +215,12 @@ export function ServiceContentMappingSection({
                 }
                 className={`rounded-xl border p-3 text-left transition-all ${
                   active
-                    ? "border-[var(--ps-accent)] bg-[var(--ps-accent-soft)] text-[var(--ps-text-primary)]"
-                    : "border-[var(--ps-border)] bg-[var(--ps-surface-muted)] text-[var(--ps-text-secondary)] hover:border-[var(--ps-border-strong)]"
+                    ? "border-(--ps-accent) bg-(--ps-accent-soft) text-(--ps-text-primary)"
+                    : "border-(--ps-border) bg-(--ps-surface-muted) text-(--ps-text-secondary) hover:border-(--ps-border-strong)"
                 }`}
               >
-                <p className="font-semibold text-[var(--ps-text-primary)]">{meta.title}</p>
-                <p className="mt-0.5 text-[10px] text-[var(--ps-text-muted)]">{meta.subtitle}</p>
+                <p className="font-semibold text-(--ps-text-primary)">{meta.title}</p>
+                <p className="mt-0.5 text-[10px] text-(--ps-text-muted)">{meta.subtitle}</p>
               </button>
             );
           })}
@@ -229,9 +229,9 @@ export function ServiceContentMappingSection({
         {mockTestConfig.accessModel !== "none" && (
           <>
             {/* Attempts & Credit Calculation Bar */}
-            <div className="ps-card-muted grid grid-cols-1 gap-3 rounded-xl border border-[var(--ps-border)] p-3.5 md:grid-cols-4">
+            <div className="ps-card-muted grid grid-cols-1 gap-3 rounded-xl border border-(--ps-border) p-3.5 md:grid-cols-4">
               <label className="space-y-1">
-                <span className="text-[11px] text-[var(--ps-text-secondary)]">Attempts Per Mapped Exam</span>
+                <span className="text-[11px] text-(--ps-text-secondary)">Attempts Per Mapped Exam</span>
                 <input
                   type="number"
                   min={1}
@@ -248,7 +248,7 @@ export function ServiceContentMappingSection({
               </label>
 
               <label className="space-y-1">
-                <span className="text-[11px] text-[var(--ps-text-secondary)]">Flexible / Pooled Credits</span>
+                <span className="text-[11px] text-(--ps-text-secondary)">Flexible / Pooled Credits</span>
                 <input
                   type="number"
                   min={0}
@@ -265,7 +265,7 @@ export function ServiceContentMappingSection({
               </label>
 
               <label className="space-y-1">
-                <span className="text-[11px] text-[var(--ps-text-secondary)]">Retake Policy</span>
+                <span className="text-[11px] text-(--ps-text-secondary)">Retake Policy</span>
                 <select
                   value={mockTestConfig.retakePolicy}
                   onChange={(e) =>
@@ -282,7 +282,7 @@ export function ServiceContentMappingSection({
                 </select>
               </label>
 
-              <div className="flex flex-col justify-center gap-1.5 text-[11px] text-[var(--ps-text-primary)]">
+              <div className="flex flex-col justify-center gap-1.5 text-[11px] text-(--ps-text-primary)">
                 <label className="inline-flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -297,7 +297,7 @@ export function ServiceContentMappingSection({
                   <span>Unlimited Attempts During Validity</span>
                 </label>
                 {mockTestConfig.accessModel === "full_library" && (
-                  <label className="inline-flex items-center gap-2 text-[var(--ps-blue)]">
+                  <label className="inline-flex items-center gap-2 text-(--ps-blue)">
                     <input
                       type="checkbox"
                       checked={mockTestConfig.includeFuturePublishedExams}
@@ -315,9 +315,9 @@ export function ServiceContentMappingSection({
             </div>
 
             {/* Live Calculation Formula Banner */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ps-accent)] bg-[var(--ps-accent-soft)] px-4 py-2.5 text-[var(--ps-text-primary)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--ps-accent) bg-(--ps-accent-soft) px-4 py-2.5 text-(--ps-text-primary)">
               <span className="flex items-center gap-1.5 font-semibold">
-                <Sparkles className="h-3.5 w-3.5 text-[var(--ps-accent)]" />
+                <Sparkles className="h-3.5 w-3.5 text-(--ps-accent)" />
                 Live Entitlement Calculation:{" "}
                 {mockTestConfig.accessModel === "specific_exams" ||
                 mockTestConfig.accessModel === "single_exam"
@@ -337,8 +337,8 @@ export function ServiceContentMappingSection({
               mockTestConfig.accessModel === "subscription") && (
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative flex-1 min-w-[200px]">
-                    <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[var(--ps-text-muted)]" />
+                  <div className="relative flex-1 min-w-50">
+                    <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-(--ps-text-muted)" />
                     <input
                       type="text"
                       value={examSearch}
@@ -412,9 +412,9 @@ export function ServiceContentMappingSection({
                   </button>
                 </div>
 
-                <div className="ps-card max-h-60 overflow-y-auto rounded-xl border border-[var(--ps-border)]">
+                <div className="ps-card max-h-60 overflow-y-auto rounded-xl border border-(--ps-border)">
                   <table className="w-full text-left text-[11px]">
-                    <thead className="sticky top-0 bg-[var(--ps-surface-muted)] text-[10px] uppercase text-[var(--ps-text-muted)]">
+                    <thead className="sticky top-0 bg-(--ps-surface-muted) text-[10px] uppercase text-(--ps-text-muted)">
                       <tr>
                         <th className="p-2.5">Map</th>
                         <th className="p-2.5">Mock Test ID</th>
@@ -426,10 +426,10 @@ export function ServiceContentMappingSection({
                         <th className="p-2.5">Service Links</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--ps-border)]">
+                    <tbody className="divide-y divide-(--ps-border)">
                       {filteredExams.length === 0 ? (
                         <tr>
-                          <td colSpan={8} className="p-4 text-center text-[var(--ps-text-muted)]">
+                          <td colSpan={8} className="p-4 text-center text-(--ps-text-muted)">
                             No mock tests match your filters.
                           </td>
                         </tr>
@@ -442,8 +442,8 @@ export function ServiceContentMappingSection({
                               onClick={() => toggleExamSelection(exam._id, exam.examCode)}
                               className={`cursor-pointer ${
                                 checked
-                                  ? "bg-[var(--ps-accent-soft)] text-[var(--ps-text-primary)]"
-                                  : "hover:bg-[var(--ps-surface-hover)]"
+                                  ? "bg-(--ps-accent-soft) text-(--ps-text-primary)"
+                                  : "hover:bg-(--ps-surface-hover)"
                               }`}
                             >
                               <td className="p-2.5">
@@ -454,23 +454,23 @@ export function ServiceContentMappingSection({
                                   aria-label={`Select mock ${exam.examCode}`}
                                 />
                               </td>
-                              <td className="p-2.5 font-mono font-semibold text-[var(--ps-accent)]">
+                              <td className="p-2.5 font-mono font-semibold text-(--ps-accent)">
                                 {exam.examCode}
                               </td>
-                              <td className="p-2.5 font-medium text-[var(--ps-text-primary)]">{exam.title}</td>
-                              <td className="p-2.5 text-[var(--ps-text-secondary)]">
+                              <td className="p-2.5 font-medium text-(--ps-text-primary)">{exam.title}</td>
+                              <td className="p-2.5 text-(--ps-text-secondary)">
                                 {exam.countryCode} · {exam.examCategory}
                               </td>
-                              <td className="p-2.5 font-mono text-[var(--ps-text-secondary)]">
+                              <td className="p-2.5 font-mono text-(--ps-text-secondary)">
                                 {exam.questionCount} Q · {exam.durationMinutes}m
                               </td>
                               <td className="p-2.5">
-                                <span className="rounded bg-[var(--ps-surface-muted)] px-1.5 py-0.5 text-[10px] text-[var(--ps-text-secondary)]">
+                                <span className="rounded bg-(--ps-surface-muted) px-1.5 py-0.5 text-[10px] text-(--ps-text-secondary)">
                                   v{exam.version} · {exam.status}
                                 </span>
                               </td>
-                              <td className="p-2.5 font-mono text-[var(--ps-text-muted)]">{exam.attemptCount}</td>
-                              <td className="p-2.5 font-mono text-[10px] text-[var(--ps-blue)]">
+                              <td className="p-2.5 font-mono text-(--ps-text-muted)">{exam.attemptCount}</td>
+                              <td className="p-2.5 font-mono text-[10px] text-(--ps-blue)">
                                 {exam.associatedServiceCodes.length > 0
                                   ? exam.associatedServiceCodes.join(", ")
                                   : "None"}
@@ -486,7 +486,7 @@ export function ServiceContentMappingSection({
             )}
 
             {/* Granular Exam Review & Analytics Permissions */}
-            <div className="ps-card-muted flex flex-wrap gap-3 rounded-xl border border-[var(--ps-border)] p-3 text-[11px] text-[var(--ps-text-primary)]">
+            <div className="ps-card-muted flex flex-wrap gap-3 rounded-xl border border-(--ps-border) p-3 text-[11px] text-(--ps-text-primary)">
               {(
                 [
                   ["allowReview", "Review Answers"],
@@ -519,19 +519,19 @@ export function ServiceContentMappingSection({
       {/* Category-Specific Resource Mapping */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {(isCoachingFocused || true) && (
-          <div className="ps-card-muted rounded-2xl border border-[var(--ps-border)] p-4 space-y-2.5">
-            <h5 className="flex items-center gap-2 font-semibold text-[var(--ps-text-primary)]">
-              <GraduationCap className="h-4 w-4 text-[var(--ps-accent)]" />
+          <div className="ps-card-muted rounded-2xl border border-(--ps-border) p-4 space-y-2.5">
+            <h5 className="flex items-center gap-2 font-semibold text-(--ps-text-primary)">
+              <GraduationCap className="h-4 w-4 text-(--ps-accent)" />
               <span>Coaching Programmes &amp; Faculty</span>
             </h5>
             <div className="max-h-32 space-y-1 overflow-y-auto">
               {(catalog?.coachingProgrammes || []).length === 0 ? (
-                <p className="text-[11px] text-[var(--ps-text-muted)]">No coaching programmes found.</p>
+                <p className="text-[11px] text-(--ps-text-muted)">No coaching programmes found.</p>
               ) : (
                 (catalog?.coachingProgrammes || []).map((cp) => {
                   const checked = contentMapping.coachingProgrammeCodes.includes(cp.code);
                   return (
-                    <label key={cp.code} className="flex items-center gap-2 text-[var(--ps-text-secondary)]">
+                    <label key={cp.code} className="flex items-center gap-2 text-(--ps-text-secondary)">
                       <input
                         type="checkbox"
                         checked={checked}
@@ -544,7 +544,7 @@ export function ServiceContentMappingSection({
                           })
                         }
                       />
-                      <span className="font-mono text-[var(--ps-accent)]">{cp.code}</span>
+                      <span className="font-mono text-(--ps-accent)">{cp.code}</span>
                       <span className="truncate">{cp.title}</span>
                     </label>
                   );
@@ -555,16 +555,16 @@ export function ServiceContentMappingSection({
         )}
 
         {(isStudyFocused || isQbankFocused || isDocFocused || true) && (
-          <div className="ps-card-muted rounded-2xl border border-[var(--ps-border)] p-4 space-y-2.5">
-            <h5 className="flex items-center gap-2 font-semibold text-[var(--ps-text-primary)]">
-              <BookOpen className="h-4 w-4 text-[var(--ps-blue)]" />
+          <div className="ps-card-muted rounded-2xl border border-(--ps-border) p-4 space-y-2.5">
+            <h5 className="flex items-center gap-2 font-semibold text-(--ps-text-primary)">
+              <BookOpen className="h-4 w-4 text-(--ps-blue)" />
               <span>Study Materials &amp; Question Topics</span>
             </h5>
             <div className="max-h-24 space-y-1 overflow-y-auto">
               {(catalog?.studyMaterials || []).map((sm) => {
                 const checked = contentMapping.studyMaterialIds.includes(sm._id);
                 return (
-                  <label key={sm._id} className="flex items-center gap-2 text-[var(--ps-text-secondary)]">
+                  <label key={sm._id} className="flex items-center gap-2 text-(--ps-text-secondary)">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -583,7 +583,7 @@ export function ServiceContentMappingSection({
               })}
             </div>
             <label className="block space-y-1">
-              <span className="text-[10px] text-[var(--ps-text-muted)]">Question Bank Practice Limit (blank = unlimited)</span>
+              <span className="text-[10px] text-(--ps-text-muted)">Question Bank Practice Limit (blank = unlimited)</span>
               <input
                 type="number"
                 min={1}
@@ -601,8 +601,8 @@ export function ServiceContentMappingSection({
           </div>
         )}
 
-        <div className="ps-card-muted rounded-2xl border border-[var(--ps-border)] p-4 space-y-2">
-          <h5 className="flex items-center gap-2 font-semibold text-[var(--ps-text-primary)]">
+        <div className="ps-card-muted rounded-2xl border border-(--ps-border) p-4 space-y-2">
+          <h5 className="flex items-center gap-2 font-semibold text-(--ps-text-primary)">
             <FileCheck2 className="h-4 w-4 text-emerald-500" />
             <span>Documentation &amp; Compliance Workflow Template</span>
           </h5>
@@ -625,9 +625,9 @@ export function ServiceContentMappingSection({
           </select>
         </div>
 
-        <div className="ps-card-muted rounded-2xl border border-[var(--ps-border)] p-4 space-y-2">
-          <h5 className="flex items-center gap-2 font-semibold text-[var(--ps-text-primary)]">
-            <Layers className="h-4 w-4 text-[var(--ps-accent)]" />
+        <div className="ps-card-muted rounded-2xl border border-(--ps-border) p-4 space-y-2">
+          <h5 className="flex items-center gap-2 font-semibold text-(--ps-text-primary)">
+            <Layers className="h-4 w-4 text-(--ps-accent)" />
             <span>Combined Services (Multi-Entitlement Bundle)</span>
           </h5>
           <div className="max-h-24 space-y-1 overflow-y-auto">
@@ -640,7 +640,7 @@ export function ServiceContentMappingSection({
               .map((s) => {
                 const checked = contentMapping.combinedServiceCodes.includes(s.code);
                 return (
-                  <label key={s.code} className="flex items-center gap-2 text-[var(--ps-text-secondary)]">
+                  <label key={s.code} className="flex items-center gap-2 text-(--ps-text-secondary)">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -653,7 +653,7 @@ export function ServiceContentMappingSection({
                         })
                       }
                     />
-                    <span className="font-mono text-[var(--ps-accent)]">{s.code}</span>
+                    <span className="font-mono text-(--ps-accent)">{s.code}</span>
                     <span className="truncate">{s.name}</span>
                   </label>
                 );

@@ -18,7 +18,7 @@ export function ClinicalAnatomyVisual({ domain }: ClinicalAnatomyVisualProps) {
         <img
           src="/images/mock-test-spine.jpg"
           alt="3D anatomical human back and luminous gold spinal column visualization"
-          className="aspect-[4/3] w-full object-cover"
+          className="aspect-4/3 w-full object-cover"
         />
         <div
           aria-hidden="true"
@@ -38,7 +38,7 @@ export function ClinicalAnatomyVisual({ domain }: ClinicalAnatomyVisualProps) {
         <img
           src="/images/mock-test-knee.jpg"
           alt="3D anatomical translucent blue knee joint with illuminated articular structures"
-          className="aspect-[4/3] w-full object-cover"
+          className="aspect-4/3 w-full object-cover"
         />
         <div
           aria-hidden="true"
@@ -52,7 +52,7 @@ export function ClinicalAnatomyVisual({ domain }: ClinicalAnatomyVisualProps) {
   }
 
   return (
-    <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#38BDF8]/35 bg-gradient-to-b from-[#071A34] via-[#051024] to-[#030A17] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.7)]">
+    <div className="relative flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-2xl border border-[#38BDF8]/35 bg-linear-to-b from-[#071A34] via-[#051024] to-[#030A17] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.7)]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(56,189,248,0.22),transparent_65%)]"

@@ -167,7 +167,7 @@ export default function AdminExamConfigurationsPage() {
     });
   };
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingProfile) return;
     setEditSaving(true);
@@ -231,7 +231,7 @@ export default function AdminExamConfigurationsPage() {
     setError(null);
   };
 
-  const handleSubmitIntegrityReview = async (e: React.FormEvent) => {
+  const handleSubmitIntegrityReview = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedReviewAttempt) return;
     setReviewSubmitting(true);
@@ -265,10 +265,10 @@ export default function AdminExamConfigurationsPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[var(--ps-text-primary)]">
+            <h1 className="text-xl font-bold text-(--ps-text-primary)">
               Independent Examination Configuration Profiles ({profiles.length})
             </h1>
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               Each licensing examination maintains independent section counts, break policies, tools, and dedicated simulation layouts.
             </p>
           </div>
@@ -289,7 +289,7 @@ export default function AdminExamConfigurationsPage() {
 
         {/* Non-fabrication regulatory disclosure banner */}
         <div className="ps-card rounded-2xl border border-amber-500/35 bg-amber-500/5 p-4 text-xs flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 text-[var(--ps-text-primary)]">
+          <div className="flex items-center gap-2.5 text-(--ps-text-primary)">
             <ShieldCheck className="h-4 w-4 shrink-0 text-amber-600" />
             <span>
               <strong>Regulatory Accuracy Guarantee:</strong> United Kingdom (HCPC) and Ireland (CORU) assess physiotherapists via dossier &amp; Standards of Proficiency scrutiny — no written CBT exams exist or are fabricated here.
@@ -332,56 +332,56 @@ export default function AdminExamConfigurationsPage() {
                         <Sliders className="h-4 w-4" />
                       </div>
                       <div>
-                        <h2 className="text-sm font-bold text-[var(--ps-text-primary)]">
+                        <h2 className="text-sm font-bold text-(--ps-text-primary)">
                           {p.displayName}
                         </h2>
-                        <p className="text-[11px] text-[var(--ps-text-secondary)]">
+                        <p className="text-[11px] text-(--ps-text-secondary)">
                           {PROFILE_COUNTRY_BADGE[p.examCategory] || p.testingProvider} ·{" "}
-                          <code className="font-mono text-[var(--ps-accent)]">{p.layoutProfile}</code>
+                          <code className="font-mono text-(--ps-accent)">{p.layoutProfile}</code>
                         </p>
                       </div>
                     </div>
                     <StatusBadge status="active" customLabel={p.examCategory} />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] p-3 text-xs">
+                  <div className="grid grid-cols-3 gap-2 rounded-xl border border-(--ps-border) bg-(--ps-surface-muted) p-3 text-xs">
                     <div>
-                      <span className="block text-[10px] text-[var(--ps-text-secondary)]">
+                      <span className="block text-[10px] text-(--ps-text-secondary)">
                         Questions
                       </span>
-                      <strong className="tabular-nums text-[var(--ps-text-primary)]">
+                      <strong className="tabular-nums text-(--ps-text-primary)">
                         {p.defaultQuestionCount}
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-[var(--ps-text-secondary)]">
+                      <span className="block text-[10px] text-(--ps-text-secondary)">
                         Duration
                       </span>
-                      <strong className="tabular-nums text-[var(--ps-text-primary)]">
+                      <strong className="tabular-nums text-(--ps-text-primary)">
                         {p.defaultDurationMinutes} min
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-[var(--ps-text-secondary)]">
+                      <span className="block text-[10px] text-(--ps-text-secondary)">
                         Sections / Papers
                       </span>
-                      <strong className="tabular-nums text-[var(--ps-text-primary)]">
+                      <strong className="tabular-nums text-(--ps-text-primary)">
                         {p.defaultSectionsCount || 1}S · {p.defaultPaperCount || 1}P
                       </strong>
                     </div>
                   </div>
 
-                  <div className="space-y-1.5 text-[11px] text-[var(--ps-text-secondary)]">
+                  <div className="space-y-1.5 text-[11px] text-(--ps-text-secondary)">
                     <p>
-                      <strong className="text-[var(--ps-text-primary)]">Navigation:</strong>{" "}
+                      <strong className="text-(--ps-text-primary)">Navigation:</strong>{" "}
                       {p.navigationRules}
                     </p>
                     <p>
-                      <strong className="text-[var(--ps-text-primary)]">Break Policy:</strong>{" "}
+                      <strong className="text-(--ps-text-primary)">Break Policy:</strong>{" "}
                       {p.breakPolicy}
                     </p>
                     {p.scopeNote && (
-                      <p className="text-[11px] text-[var(--ps-accent)]">{p.scopeNote}</p>
+                      <p className="text-[11px] text-(--ps-accent)">{p.scopeNote}</p>
                     )}
                   </div>
 
@@ -390,7 +390,7 @@ export default function AdminExamConfigurationsPage() {
                       {p.permittedTools.map((tool) => (
                         <span
                           key={tool}
-                          className="rounded-full border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] px-2.5 py-0.5 font-medium text-[var(--ps-text-primary)]"
+                          className="rounded-full border border-(--ps-border) bg-(--ps-surface-muted) px-2.5 py-0.5 font-medium text-(--ps-text-primary)"
                         >
                           {tool}
                         </span>
@@ -399,12 +399,12 @@ export default function AdminExamConfigurationsPage() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[var(--ps-border)] pt-3 text-[11px]">
+                <div className="flex items-center justify-between border-t border-(--ps-border) pt-3 text-[11px]">
                   <a
                     href={p.officialReferenceUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-[var(--ps-blue)] hover:underline"
+                    className="inline-flex items-center gap-1 font-medium text-(--ps-blue) hover:underline"
                   >
                     <span>Official Spec ({p.dateReviewed})</span>
                     <ExternalLink className="h-3 w-3" />
@@ -426,11 +426,11 @@ export default function AdminExamConfigurationsPage() {
         <PortalCard className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-[var(--ps-text-primary)]">
-                <Activity className="h-4 w-4 text-[var(--ps-blue)]" />
+              <h2 className="flex items-center gap-2 text-base font-bold text-(--ps-text-primary)">
+                <Activity className="h-4 w-4 text-(--ps-blue)" />
                 <span>Examination Attempts &amp; Server-Timer Monitor ({attemptsSummary.total})</span>
               </h2>
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 Authoritative server deadlines prevent client clock tampering and preserve progress on reconnect.
               </p>
             </div>
@@ -441,7 +441,7 @@ export default function AdminExamConfigurationsPage() {
               <span className="ps-card-muted rounded-lg px-2.5 py-1 font-semibold text-emerald-600">
                 Submitted: {attemptsSummary.submitted}
               </span>
-              <span className="ps-card-muted rounded-lg px-2.5 py-1 font-semibold text-[var(--ps-text-secondary)]">
+              <span className="ps-card-muted rounded-lg px-2.5 py-1 font-semibold text-(--ps-text-secondary)">
                 Expired/Auto: {attemptsSummary.expired}
               </span>
               <button
@@ -457,13 +457,13 @@ export default function AdminExamConfigurationsPage() {
           </div>
 
           {attempts.length === 0 ? (
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               No student examination attempts recorded yet.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-[var(--ps-border)]">
+            <div className="overflow-x-auto rounded-xl border border-(--ps-border)">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--ps-surface-muted)] text-[10px] font-bold uppercase text-[var(--ps-text-secondary)] border-b border-[var(--ps-border)]">
+                <thead className="bg-(--ps-surface-muted) text-[10px] font-bold uppercase text-(--ps-text-secondary) border-b border-(--ps-border)">
                   <tr>
                     <th className="px-3 py-2.5">Attempt Code</th>
                     <th className="px-3 py-2.5">Student ID</th>
@@ -474,25 +474,25 @@ export default function AdminExamConfigurationsPage() {
                     <th className="px-3 py-2.5">Started / Deadline</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--ps-border)]">
+                <tbody className="divide-y divide-(--ps-border)">
                   {attempts.map((a) => (
                     <tr key={a._id}>
-                      <td className="px-3 py-2.5 font-mono font-semibold text-[var(--ps-accent)]">
+                      <td className="px-3 py-2.5 font-mono font-semibold text-(--ps-accent)">
                         {a.attemptCode}
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">
+                      <td className="px-3 py-2.5 font-mono text-(--ps-text-primary)">
                         {a.studentId}
                       </td>
                       <td className="px-3 py-2.5">
-                        <strong className="text-[var(--ps-text-primary)]">{a.examCode}</strong>
-                        <span className="ml-1.5 text-[11px] text-[var(--ps-text-secondary)]">
+                        <strong className="text-(--ps-text-primary)">{a.examCode}</strong>
+                        <span className="ml-1.5 text-[11px] text-(--ps-text-secondary)">
                           ({a.examCategory})
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-(--ps-text-secondary)">
                         {a.layoutProfile}
                       </td>
-                      <td className="px-3 py-2.5 text-[var(--ps-text-primary)]">
+                      <td className="px-3 py-2.5 text-(--ps-text-primary)">
                         {a.answeredCount} items
                       </td>
                       <td className="px-3 py-2.5">
@@ -501,7 +501,7 @@ export default function AdminExamConfigurationsPage() {
                           customLabel={a.status}
                         />
                       </td>
-                      <td className="px-3 py-2.5 text-[11px] text-[var(--ps-text-secondary)]">
+                      <td className="px-3 py-2.5 text-[11px] text-(--ps-text-secondary)">
                         {new Date(a.startedAt).toLocaleDateString()} · Due{" "}
                         {new Date(a.deadlineAt).toLocaleTimeString()}
                       </td>
@@ -517,16 +517,16 @@ export default function AdminExamConfigurationsPage() {
         <PortalCard className="p-5">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[var(--ps-text-primary)] flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-[var(--ps-accent)]" />
+              <h2 className="text-base font-bold text-(--ps-text-primary) flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 text-(--ps-accent)" />
                 <span>Examination Integrity &amp; Security Desk</span>
               </h2>
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 Monitors tab switches, focus loss, fullscreen exits, content-protection triggers, and concurrent sessions without auto-condemning benign events.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="ps-card-muted rounded-lg px-2.5 py-1 font-semibold text-[var(--ps-text-primary)]">
+              <span className="ps-card-muted rounded-lg px-2.5 py-1 font-semibold text-(--ps-text-primary)">
                 Total Attempts: {attemptsSummary.total}
               </span>
               <span className="ps-card-muted rounded-lg px-2.5 py-1 font-semibold text-rose-600">
@@ -538,11 +538,11 @@ export default function AdminExamConfigurationsPage() {
             </div>
           </div>
 
-          <div className="mb-4 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] p-3.5 text-xs text-[var(--ps-text-secondary)]">
+          <div className="mb-4 rounded-xl border border-(--ps-border) bg-(--ps-surface-muted) p-3.5 text-xs text-(--ps-text-secondary)">
             <div className="flex items-start gap-2.5">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ps-accent)]" />
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-(--ps-accent)" />
               <div className="space-y-1">
-                <p className="font-semibold text-[var(--ps-text-primary)]">
+                <p className="font-semibold text-(--ps-text-primary)">
                   Technical Scope &amp; Browser Capture Disclosure
                 </p>
                 <p>
@@ -556,13 +556,13 @@ export default function AdminExamConfigurationsPage() {
           </div>
 
           {attempts.length === 0 ? (
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               No examination integrity telemetry logged yet.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-[var(--ps-border)]">
+            <div className="overflow-x-auto rounded-xl border border-(--ps-border)">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--ps-surface-muted)] text-[10px] font-bold uppercase text-[var(--ps-text-secondary)] border-b border-[var(--ps-border)]">
+                <thead className="bg-(--ps-surface-muted) text-[10px] font-bold uppercase text-(--ps-text-secondary) border-b border-(--ps-border)">
                   <tr>
                     <th className="px-3 py-2.5">Attempt / Student</th>
                     <th className="px-3 py-2.5">Tab</th>
@@ -575,7 +575,7 @@ export default function AdminExamConfigurationsPage() {
                     <th className="px-3 py-2.5 text-right">Human Review</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--ps-border)]">
+                <tbody className="divide-y divide-(--ps-border)">
                   {attempts.map((a) => {
                     const summary = a.integritySummary ?? {
                       tabSwitchCount: 0,
@@ -596,24 +596,24 @@ export default function AdminExamConfigurationsPage() {
                     return (
                       <tr key={`${a._id}-integrity`}>
                         <td className="px-3 py-2.5">
-                          <div className="font-mono font-semibold text-[var(--ps-accent)]">{a.attemptCode}</div>
-                          <div className="font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                          <div className="font-mono font-semibold text-(--ps-accent)">{a.attemptCode}</div>
+                          <div className="font-mono text-[11px] text-(--ps-text-secondary)">
                             {a.studentId} · {a.examCode}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">{summary.tabSwitchCount}</td>
-                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">{summary.focusLossCount}</td>
-                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">{summary.fullscreenExitCount}</td>
-                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">
+                        <td className="px-3 py-2.5 font-mono text-(--ps-text-primary)">{summary.tabSwitchCount}</td>
+                        <td className="px-3 py-2.5 font-mono text-(--ps-text-primary)">{summary.focusLossCount}</td>
+                        <td className="px-3 py-2.5 font-mono text-(--ps-text-primary)">{summary.fullscreenExitCount}</td>
+                        <td className="px-3 py-2.5 font-mono text-(--ps-text-primary)">
                           {summary.contentProtectionTriggers}
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[var(--ps-text-primary)]">
+                        <td className="px-3 py-2.5 font-mono text-(--ps-text-primary)">
                           {summary.concurrentSessionCount}
                         </td>
                         <td className="px-3 py-2.5">
                           <span
                             className={`inline-flex items-center gap-1 font-mono font-semibold ${
-                              summary.flaggedForReview ? "text-rose-600" : "text-[var(--ps-text-primary)]"
+                              summary.flaggedForReview ? "text-rose-600" : "text-(--ps-text-primary)"
                             }`}
                           >
                             {summary.flaggedForReview && <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />}
@@ -626,7 +626,7 @@ export default function AdminExamConfigurationsPage() {
                             customLabel={summary.reviewStatus.toUpperCase()}
                           />
                           {summary.reviewerNotes && (
-                            <p className="mt-1 max-w-[200px] truncate text-[10px] text-[var(--ps-text-secondary)]">
+                            <p className="mt-1 max-w-50 truncate text-[10px] text-(--ps-text-secondary)">
                               {summary.reviewerNotes}
                             </p>
                           )}
@@ -658,12 +658,12 @@ export default function AdminExamConfigurationsPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
         >
           <div className="ps-card w-full max-w-xl rounded-2xl p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[var(--ps-border)] pb-3">
+            <div className="flex items-center justify-between border-b border-(--ps-border) pb-3">
               <div>
-                <h2 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+                <h2 className="font-serif text-lg font-bold text-(--ps-text-primary)">
                   Configure Rules — {editingProfile.displayName}
                 </h2>
-                <p className="text-xs text-[var(--ps-text-secondary)]">
+                <p className="text-xs text-(--ps-text-secondary)">
                   {editingProfile.examCategory} · Layout: {editingProfile.layoutProfile}
                 </p>
               </div>
@@ -680,7 +680,7 @@ export default function AdminExamConfigurationsPage() {
             <form onSubmit={handleSaveProfile} className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Questions</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Questions</span>
                   <input
                     type="number"
                     min={1}
@@ -693,7 +693,7 @@ export default function AdminExamConfigurationsPage() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Duration (min)</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Duration (min)</span>
                   <input
                     type="number"
                     min={5}
@@ -706,7 +706,7 @@ export default function AdminExamConfigurationsPage() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Sections</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Sections</span>
                   <input
                     type="number"
                     min={1}
@@ -719,7 +719,7 @@ export default function AdminExamConfigurationsPage() {
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[var(--ps-text-secondary)]">Papers</span>
+                  <span className="font-semibold text-(--ps-text-secondary)">Papers</span>
                   <input
                     type="number"
                     min={1}
@@ -734,7 +734,7 @@ export default function AdminExamConfigurationsPage() {
               </div>
 
               <label className="block space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)]">Navigation Rules</span>
+                <span className="font-semibold text-(--ps-text-secondary)">Navigation Rules</span>
                 <input
                   required
                   value={editForm.navigationRules}
@@ -744,7 +744,7 @@ export default function AdminExamConfigurationsPage() {
               </label>
 
               <label className="block space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)]">Break Policy</span>
+                <span className="font-semibold text-(--ps-text-secondary)">Break Policy</span>
                 <input
                   required
                   value={editForm.breakPolicy}
@@ -754,7 +754,7 @@ export default function AdminExamConfigurationsPage() {
               </label>
 
               <label className="block space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)]">
+                <span className="font-semibold text-(--ps-text-secondary)">
                   Permitted Exam Tools (comma-separated)
                 </span>
                 <input
@@ -765,7 +765,7 @@ export default function AdminExamConfigurationsPage() {
               </label>
 
               <label className="block space-y-1">
-                <span className="font-semibold text-[var(--ps-text-secondary)]">Scope / Readiness Note</span>
+                <span className="font-semibold text-(--ps-text-secondary)">Scope / Readiness Note</span>
                 <textarea
                   rows={2}
                   value={editForm.scopeNote}
@@ -804,12 +804,12 @@ export default function AdminExamConfigurationsPage() {
           aria-labelledby="integrity-review-modal-title"
         >
           <div className="ps-card w-full max-w-lg rounded-2xl p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between border-b border-[var(--ps-border)] pb-3">
+            <div className="mb-4 flex items-center justify-between border-b border-(--ps-border) pb-3">
               <div>
-                <h3 id="integrity-review-modal-title" className="text-base font-bold text-[var(--ps-text-primary)]">
+                <h3 id="integrity-review-modal-title" className="text-base font-bold text-(--ps-text-primary)">
                   Human Integrity Review — {selectedReviewAttempt.attemptCode}
                 </h3>
-                <p className="text-xs text-[var(--ps-text-secondary)]">
+                <p className="text-xs text-(--ps-text-secondary)">
                   Student {selectedReviewAttempt.studentId} ·{" "}
                   {selectedReviewAttempt.securityEventsCount ?? selectedReviewAttempt.integritySummary?.warningCount ?? 0} telemetry event(s)
                 </p>
@@ -818,7 +818,7 @@ export default function AdminExamConfigurationsPage() {
                 type="button"
                 aria-label="Close integrity review modal"
                 onClick={() => setSelectedReviewAttempt(null)}
-                className="rounded-lg p-1 text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)]"
+                className="rounded-lg p-1 text-(--ps-text-secondary) hover:bg-(--ps-surface-muted)"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -828,7 +828,7 @@ export default function AdminExamConfigurationsPage() {
               <div>
                 <label
                   htmlFor="integrity-review-status"
-                  className="mb-1 block font-semibold text-[var(--ps-text-primary)]"
+                  className="mb-1 block font-semibold text-(--ps-text-primary)"
                 >
                   Review Outcome
                 </label>
@@ -850,7 +850,7 @@ export default function AdminExamConfigurationsPage() {
               <div>
                 <label
                   htmlFor="integrity-reviewer-notes"
-                  className="mb-1 block font-semibold text-[var(--ps-text-primary)]"
+                  className="mb-1 block font-semibold text-(--ps-text-primary)"
                 >
                   Reviewer Audit Notes
                 </label>

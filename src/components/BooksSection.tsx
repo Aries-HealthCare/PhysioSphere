@@ -70,11 +70,11 @@ export function BooksSection() {
       sectionRef={sectionRef}
       roomBackdrop="/images/backgrounds/07-books-showroom.webp"
       bgPosition="object-bottom"
-      gradeClassName="bg-gradient-to-b from-[#030A18]/64 via-[#041024]/48 to-[#030A18]/66"
+      gradeClassName="bg-linear-to-b from-[#030A18]/64 via-[#041024]/48 to-[#030A18]/66"
       stageClassName="pb-22 pt-16 sm:pb-28 sm:pt-20"
       bottomTransition={<PorcelainBenefitStrip pillars={BOOK_PILLARS} />}
     >
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-330 px-4 sm:px-6 lg:px-8">
         <LaurelHeading
           showBookCrest
           prefix="Published Books by"

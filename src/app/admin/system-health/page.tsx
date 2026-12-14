@@ -127,10 +127,10 @@ export default function AdminSystemHealthPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[var(--ps-text-primary)]">
+            <h1 className="text-xl font-bold text-(--ps-text-primary)">
               System Health &amp; Telemetry
             </h1>
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               Genuine runtime health checks across Express API, MongoDB, third-party integrations, webhooks, and worker queues.
             </p>
           </div>
@@ -173,10 +173,10 @@ export default function AdminSystemHealthPage() {
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
               <div className="space-y-1">
-                <p className="font-bold text-[var(--ps-text-primary)]">
+                <p className="font-bold text-(--ps-text-primary)">
                   Environment &amp; Integration Notices ({health.issues.length})
                 </p>
-                <ul className="list-disc pl-4 space-y-0.5 text-[var(--ps-text-secondary)]">
+                <ul className="list-disc pl-4 space-y-0.5 text-(--ps-text-secondary)">
                   {health.issues.map((issue) => (
                     <li key={issue}>{issue}</li>
                   ))}
@@ -194,17 +194,17 @@ export default function AdminSystemHealthPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             <PortalCard className="space-y-2 p-4">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-bold text-[var(--ps-text-primary)]">
-                  <Server className="h-4 w-4 text-[var(--ps-accent)]" />
+                <span className="flex items-center gap-2 text-xs font-bold text-(--ps-text-primary)">
+                  <Server className="h-4 w-4 text-(--ps-accent)" />
                   <span>Backend API ({health.api.apiVersion})</span>
                 </span>
                 <StatusBadge status={health.api.status === "online" ? "operational" : "degraded"} />
               </div>
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 Env: <strong>{health.api.environment}</strong> · Node {health.api.nodeVersion} · Uptime{" "}
                 {health.api.uptimeSeconds}s
               </p>
-              <p className="text-[11px] font-mono text-[var(--ps-text-secondary)]">
+              <p className="text-[11px] font-mono text-(--ps-text-secondary)">
                 Probe: {health.api.probeLatencyMs ?? 0}ms · Memory: {health.api.heapUsedMb ?? 0} /{" "}
                 {health.api.memoryRssMb ?? 0} MB
               </p>
@@ -212,32 +212,32 @@ export default function AdminSystemHealthPage() {
 
             <PortalCard className="space-y-2 p-4">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-bold text-[var(--ps-text-primary)]">
-                  <Database className="h-4 w-4 text-[var(--ps-accent)]" />
+                <span className="flex items-center gap-2 text-xs font-bold text-(--ps-text-primary)">
+                  <Database className="h-4 w-4 text-(--ps-accent)" />
                   <span>MongoDB Database</span>
                 </span>
                 <StatusBadge status={health.database.connected ? "operational" : "failed"} />
               </div>
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 DB: <strong>{health.database.databaseName}</strong>
               </p>
-              <p className="text-[11px] font-mono text-[var(--ps-text-secondary)]">
+              <p className="text-[11px] font-mono text-(--ps-text-secondary)">
                 Live Ping Latency: <strong>{health.database.latencyMs}ms</strong>
               </p>
             </PortalCard>
 
             <PortalCard className="space-y-2 p-4">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-bold text-[var(--ps-text-primary)]">
-                  <Globe className="h-4 w-4 text-[var(--ps-accent)]" />
+                <span className="flex items-center gap-2 text-xs font-bold text-(--ps-text-primary)">
+                  <Globe className="h-4 w-4 text-(--ps-accent)" />
                   <span>Frontend &amp; Examination Engine</span>
                 </span>
                 <StatusBadge status="operational" customLabel="Active" />
               </div>
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 Origin: <code className="text-[11px]">{health.frontend?.configuredOrigin || "localhost"}</code>
               </p>
-              <p className="text-[11px] text-[var(--ps-text-secondary)]">
+              <p className="text-[11px] text-(--ps-text-secondary)">
                 Active Exam Attempts: <strong>{health.examinationEngine.activeInProgressAttempts}</strong> · Open
                 Interventions: <strong>{health.examinationEngine.openInterventions}</strong>
               </p>
@@ -245,8 +245,8 @@ export default function AdminSystemHealthPage() {
 
             <PortalCard className="space-y-2 p-4">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-bold text-[var(--ps-text-primary)]">
-                  <Activity className="h-4 w-4 text-[var(--ps-accent)]" />
+                <span className="flex items-center gap-2 text-xs font-bold text-(--ps-text-primary)">
+                  <Activity className="h-4 w-4 text-(--ps-accent)" />
                   <span>Razorpay &amp; Webhooks</span>
                 </span>
                 <StatusBadge
@@ -254,11 +254,11 @@ export default function AdminSystemHealthPage() {
                   customLabel={health.payments.configured ? "Configured" : "Not Configured"}
                 />
               </div>
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 Keys: <strong>{health.payments.configured ? "Set" : "Missing"}</strong> · Webhook Secret:{" "}
                 <strong>{health.payments.webhookConfigured ? "Set" : "Missing"}</strong>
               </p>
-              <p className="text-[11px] text-[var(--ps-text-secondary)]">
+              <p className="text-[11px] text-(--ps-text-secondary)">
                 24h Webhooks — Processed: {health.webhooks?.recentProcessed24h ?? 0} · Failed:{" "}
                 {health.webhooks?.recentFailed24h ?? 0}
               </p>
@@ -266,8 +266,8 @@ export default function AdminSystemHealthPage() {
 
             <PortalCard className="space-y-2 p-4">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-bold text-[var(--ps-text-primary)]">
-                  <Calendar className="h-4 w-4 text-[var(--ps-accent)]" />
+                <span className="flex items-center gap-2 text-xs font-bold text-(--ps-text-primary)">
+                  <Calendar className="h-4 w-4 text-(--ps-accent)" />
                   <span>Google Calendar &amp; Meet</span>
                 </span>
                 <StatusBadge
@@ -275,18 +275,18 @@ export default function AdminSystemHealthPage() {
                   customLabel={health.googleCalendar?.configured ? "Configured" : "Not Configured"}
                 />
               </div>
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 Connected Faculty Calendars: <strong>{health.googleCalendar?.connectedFacultyCount ?? 0}</strong>
               </p>
-              <p className="text-[11px] text-[var(--ps-text-secondary)]">
+              <p className="text-[11px] text-(--ps-text-secondary)">
                 OAuth2 conference links provisioned dynamically when authorised.
               </p>
             </PortalCard>
 
             <PortalCard className="space-y-2 p-4">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-bold text-[var(--ps-text-primary)]">
-                  <MessageSquare className="h-4 w-4 text-[var(--ps-accent)]" />
+                <span className="flex items-center gap-2 text-xs font-bold text-(--ps-text-primary)">
+                  <MessageSquare className="h-4 w-4 text-(--ps-accent)" />
                   <span>WhatsApp &amp; Private Storage</span>
                 </span>
                 <StatusBadge
@@ -294,10 +294,10 @@ export default function AdminSystemHealthPage() {
                   customLabel={health.whatsapp?.configured ? "WA Active" : "WA Not Configured"}
                 />
               </div>
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 WhatsApp Cloud API: <strong>{health.whatsapp?.configured ? "Ready" : "Not Configured"}</strong>
               </p>
-              <p className="text-[11px] text-[var(--ps-text-secondary)]">
+              <p className="text-[11px] text-(--ps-text-secondary)">
                 Storage ({health.storage.provider}):{" "}
                 <strong>{health.storage.configured ? health.storage.bucket || "Configured" : "Not Configured"}</strong>
               </p>
@@ -305,8 +305,8 @@ export default function AdminSystemHealthPage() {
 
             <PortalCard className="space-y-2 p-4">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-bold text-[var(--ps-text-primary)]">
-                  <Mail className="h-4 w-4 text-[var(--ps-accent)]" />
+                <span className="flex items-center gap-2 text-xs font-bold text-(--ps-text-primary)">
+                  <Mail className="h-4 w-4 text-(--ps-accent)" />
                   <span>Email &amp; Notifications</span>
                 </span>
                 <StatusBadge
@@ -314,10 +314,10 @@ export default function AdminSystemHealthPage() {
                   customLabel={health.email.provider.toUpperCase()}
                 />
               </div>
-              <p className="text-xs text-[var(--ps-text-secondary)]">
+              <p className="text-xs text-(--ps-text-secondary)">
                 From: <strong>{health.email.emailFrom}</strong>
               </p>
-              <p className="text-[11px] text-[var(--ps-text-secondary)]">
+              <p className="text-[11px] text-(--ps-text-secondary)">
                 Queued: {health.notifications?.queuedCount ?? 0} · Failed Notifications:{" "}
                 {health.notifications?.failedCount ?? 0}
               </p>
@@ -325,27 +325,27 @@ export default function AdminSystemHealthPage() {
 
             <PortalCard className="space-y-2 p-4 md:col-span-2">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-bold text-[var(--ps-text-primary)]">
-                  <Cpu className="h-4 w-4 text-[var(--ps-accent)]" />
+                <span className="flex items-center gap-2 text-xs font-bold text-(--ps-text-primary)">
+                  <Cpu className="h-4 w-4 text-(--ps-accent)" />
                   <span>Background Queue Telemetry</span>
                 </span>
                 <StatusBadge status={health.jobs.deadLetter > 0 ? "degraded" : "operational"} />
               </div>
               <div className="grid grid-cols-4 gap-2 pt-1 text-center text-xs">
                 <div className="ps-card-muted rounded-lg p-2">
-                  <div className="text-[10px] uppercase text-[var(--ps-text-secondary)]">Pending</div>
-                  <div className="text-sm font-bold text-[var(--ps-text-primary)]">{health.jobs.pending}</div>
+                  <div className="text-[10px] uppercase text-(--ps-text-secondary)">Pending</div>
+                  <div className="text-sm font-bold text-(--ps-text-primary)">{health.jobs.pending}</div>
                 </div>
                 <div className="ps-card-muted rounded-lg p-2">
-                  <div className="text-[10px] uppercase text-[var(--ps-text-secondary)]">Leased</div>
-                  <div className="text-sm font-bold text-[var(--ps-text-primary)]">{health.jobs.leased}</div>
+                  <div className="text-[10px] uppercase text-(--ps-text-secondary)">Leased</div>
+                  <div className="text-sm font-bold text-(--ps-text-primary)">{health.jobs.leased}</div>
                 </div>
                 <div className="ps-card-muted rounded-lg p-2">
-                  <div className="text-[10px] uppercase text-[var(--ps-text-secondary)]">Completed</div>
+                  <div className="text-[10px] uppercase text-(--ps-text-secondary)">Completed</div>
                   <div className="text-sm font-bold text-emerald-600">{health.jobs.completed}</div>
                 </div>
                 <div className="ps-card-muted rounded-lg p-2">
-                  <div className="text-[10px] uppercase text-[var(--ps-text-secondary)]">Dead Letter</div>
+                  <div className="text-[10px] uppercase text-(--ps-text-secondary)">Dead Letter</div>
                   <div className="text-sm font-bold text-rose-600">{health.jobs.deadLetter}</div>
                 </div>
               </div>
@@ -355,8 +355,8 @@ export default function AdminSystemHealthPage() {
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <PortalCard className="space-y-3 p-5">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--ps-text-primary)]">
-              <Cpu className="h-4 w-4 text-[var(--ps-accent)]" />
+            <h2 className="flex items-center gap-2 text-sm font-bold text-(--ps-text-primary)">
+              <Cpu className="h-4 w-4 text-(--ps-accent)" />
               <span>Background Jobs Queue ({jobs.length})</span>
             </h2>
             {jobs.length === 0 ? (
@@ -374,7 +374,7 @@ export default function AdminSystemHealthPage() {
                   >
                     <div>
                       <strong className="font-mono">{j.jobType}</strong>
-                      <span className="ml-2 text-[var(--ps-text-secondary)]">
+                      <span className="ml-2 text-(--ps-text-secondary)">
                         Attempts {j.attempts}/{j.maxAttempts}
                       </span>
                       {j.lastError && <p className="text-[11px] text-rose-600">{j.lastError}</p>}
@@ -399,7 +399,7 @@ export default function AdminSystemHealthPage() {
           </PortalCard>
 
           <PortalCard className="space-y-3 p-5">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--ps-text-primary)]">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-(--ps-text-primary)">
               <AlertTriangle className="h-4 w-4 text-rose-600" />
               <span>Recent Application &amp; Integration Errors</span>
             </h2>
@@ -418,11 +418,11 @@ export default function AdminSystemHealthPage() {
                   >
                     <div className="flex items-center justify-between">
                       <strong className="font-mono text-rose-600">{err.action}</strong>
-                      <span className="text-[10px] text-[var(--ps-text-secondary)]">
+                      <span className="text-[10px] text-(--ps-text-secondary)">
                         {new Date(err.createdAt).toLocaleString()}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-[var(--ps-text-secondary)]">{err.message}</p>
+                    <p className="mt-1 text-[11px] text-(--ps-text-secondary)">{err.message}</p>
                   </div>
                 ))}
               </div>

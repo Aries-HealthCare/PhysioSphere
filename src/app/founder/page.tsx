@@ -38,7 +38,7 @@ export default function FounderPage() {
 
   return (
     <PageShell currentPath="/founder/" breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
-      <section className="border-b border-[#E2B765]/30 bg-gradient-to-b from-[#040C1B] to-[#050D1A] py-14 sm:py-20">
+      <section className="border-b border-[#E2B765]/30 bg-linear-to-b from-[#040C1B] to-[#050D1A] py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">

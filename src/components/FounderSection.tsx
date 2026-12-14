@@ -99,14 +99,14 @@ export function FounderSection() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#040C1B]/52 via-[#051023]/62 to-[#040C1B]/82"
+          className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#040C1B]/52 via-[#051023]/62 to-[#040C1B]/82"
         />
         <div
           aria-hidden="true"
-          className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.06] to-transparent"
+          className="light-sweep-beam pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 bg-linear-to-r from-transparent via-[#FFE5A0]/6 to-transparent"
         />
 
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-20 lg:px-10">
+        <div className="relative z-10 mx-auto max-w-360 px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-20 lg:px-10">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Left: Approved Studio Founder Portrait Organically Integrated into Academic Library */}
             <div className="relative lg:col-span-5">
@@ -114,15 +114,15 @@ export function FounderSection() {
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(circle_at_42%_48%,rgba(226,183,101,0.26),rgba(56,189,248,0.14)_52%,transparent_75%)] blur-2xl"
               />
-              <div className="group relative mx-auto max-w-[490px] overflow-hidden rounded-[2rem]">
+              <div className="group relative mx-auto max-w-122.5 overflow-hidden rounded-4xl">
                 <img
                   src="/images/dr-khyati-shah.jpg"
                   alt="Dr. Khyati M. Shah, Founder of PhysioSphere, in embroidered navy clinical scrubs with arms folded"
-                  className="env-fade-oval aspect-[4/3] w-full object-cover object-left transition-transform duration-700 ease-out group-hover:scale-[1.02] sm:aspect-[10/9]"
+                  className="env-fade-oval aspect-4/3 w-full object-cover object-left transition-transform duration-700 ease-out group-hover:scale-[1.02] sm:aspect-10/9"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#040D1D] via-[#040D1D]/45 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-[#040D1D] via-[#040D1D]/45 to-transparent"
                 />
                 <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between text-xs font-semibold">
                   <span className="font-serif text-sm text-[#FFE5A0] drop-shadow">
@@ -141,7 +141,7 @@ export function FounderSection() {
                 <BrandMark size="sm" />
                 <span
                   aria-hidden="true"
-                  className="hidden h-px flex-1 bg-gradient-to-r from-[#E2B765]/55 to-transparent sm:block"
+                  className="hidden h-px flex-1 bg-linear-to-r from-[#E2B765]/55 to-transparent sm:block"
                 />
               </div>
 
@@ -229,7 +229,7 @@ export function FounderSection() {
       {/* Authentic Founder Mentorship Overview Strip (No Invented Quotes / No Fake Video) */}
       <div className="bg-white py-10 text-[#060D1A]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-[#ECE4D4] bg-gradient-to-r from-[#FFFDF8] via-[#FFFFFF] to-[#F7FAFE] p-7 shadow-[0_14px_40px_-24px_rgba(11,23,42,0.14)] lg:grid-cols-12 sm:p-9">
+          <div className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-[#ECE4D4] bg-linear-to-r from-[#FFFDF8] via-[#FFFFFF] to-[#F7FAFE] p-7 shadow-[0_14px_40px_-24px_rgba(11,23,42,0.14)] lg:grid-cols-12 sm:p-9">
             <div className="lg:col-span-7">
               <div className="flex items-center gap-3">
                 <span className="font-serif text-xl font-bold text-[#060D1A]">
@@ -237,7 +237,7 @@ export function FounderSection() {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="h-px w-14 bg-gradient-to-r from-[#C99A3B] to-transparent"
+                  className="h-px w-14 bg-linear-to-r from-[#C99A3B] to-transparent"
                 />
               </div>
 

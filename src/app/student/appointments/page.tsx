@@ -94,7 +94,7 @@ function AppointmentsContent() {
 
   const selectedProf = professionals.find((p) => p.userId === hostUserId) || null;
 
-  const handleBook = async (e: React.FormEvent) => {
+  const handleBook = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!scheduledDate) {
       setError("Please choose a preferred date and time.");
@@ -155,13 +155,13 @@ function AppointmentsContent() {
   return (
     <div className="space-y-6">
       <div className="ps-card rounded-2xl p-6">
-        <p className="text-[11px] font-bold tracking-[0.2em] text-[var(--ps-accent)] uppercase">
+        <p className="text-[11px] font-bold tracking-[0.2em] text-(--ps-accent) uppercase">
           Advisory, Mentorship &amp; Google Meet Scheduling
         </p>
-        <h1 className="mt-1 font-serif text-2xl font-semibold text-[var(--ps-text-primary)]">
+        <h1 className="mt-1 font-serif text-2xl font-semibold text-(--ps-text-primary)">
           Appointments &amp; 1-on-1 Faculty Sessions
         </h1>
-        <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+        <p className="mt-1 text-xs text-(--ps-text-secondary)">
           Book clinical strategy consultations, inspect verified Google Meet links, reschedule within
           policy, and review published post-session reports.
         </p>
@@ -169,24 +169,24 @@ function AppointmentsContent() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <form onSubmit={handleBook} className="ps-card space-y-4 rounded-2xl p-6 text-xs lg:col-span-5">
-          <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
-            <Plus className="h-4 w-4 text-[var(--ps-accent)]" /> Book New Appointment
+          <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-(--ps-text-primary)">
+            <Plus className="h-4 w-4 text-(--ps-accent)" /> Book New Appointment
           </h2>
 
           {feedback && (
-            <div className="flex items-center gap-2 rounded-xl border border-[var(--ps-badge-emerald-border)] bg-[var(--ps-badge-emerald-bg)] p-3 text-[var(--ps-badge-emerald-text)]">
+            <div className="flex items-center gap-2 rounded-xl border border-(--ps-badge-emerald-border) bg-(--ps-badge-emerald-bg) p-3 text-(--ps-badge-emerald-text)">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{feedback}</span>
             </div>
           )}
           {error && (
-            <div className="rounded-xl border border-[var(--ps-badge-rose-border)] bg-[var(--ps-badge-rose-bg)] p-3 text-[var(--ps-badge-rose-text)]">
+            <div className="rounded-xl border border-(--ps-badge-rose-border) bg-(--ps-badge-rose-bg) p-3 text-(--ps-badge-rose-text)">
               {error}
             </div>
           )}
 
           <div>
-            <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+            <label className="mb-1 block font-medium text-(--ps-text-secondary)">
               Select Professor / Mentor
             </label>
             <select
@@ -207,12 +207,12 @@ function AppointmentsContent() {
             </select>
             {selectedProf && (
               <div className="ps-card-muted mt-2 rounded-xl p-3 text-[11px] space-y-1">
-                <p className="font-semibold text-[var(--ps-text-primary)] flex items-center gap-1.5">
-                  <UserCheck className="h-3.5 w-3.5 text-[var(--ps-blue)]" />
+                <p className="font-semibold text-(--ps-text-primary) flex items-center gap-1.5">
+                  <UserCheck className="h-3.5 w-3.5 text-(--ps-blue)" />
                   {selectedProf.qualifications || selectedProf.designation} ·{" "}
                   {selectedProf.experienceYears} yrs
                 </p>
-                <p className="text-[var(--ps-text-secondary)]">
+                <p className="text-(--ps-text-secondary)">
                   Timezone: {selectedProf.timezone} · Slots:{" "}
                   {selectedProf.availabilitySlots.length > 0
                     ? selectedProf.availabilitySlots
@@ -225,7 +225,7 @@ function AppointmentsContent() {
           </div>
 
           <div>
-            <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+            <label className="mb-1 block font-medium text-(--ps-text-secondary)">
               Consultation Type
             </label>
             <select
@@ -241,7 +241,7 @@ function AppointmentsContent() {
           </div>
 
           <div>
-            <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+            <label className="mb-1 block font-medium text-(--ps-text-secondary)">
               Session Topic *
             </label>
             <input
@@ -256,7 +256,7 @@ function AppointmentsContent() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+              <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                 Preferred Date &amp; Time *
               </label>
               <input
@@ -268,7 +268,7 @@ function AppointmentsContent() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+              <label className="mb-1 block font-medium text-(--ps-text-secondary)">
                 Duration
               </label>
               <select
@@ -283,7 +283,7 @@ function AppointmentsContent() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-[var(--ps-text-secondary)]">
+          <label className="flex items-center gap-2 text-(--ps-text-secondary)">
             <input
               type="checkbox"
               checked={useConsultationCredit}
@@ -293,7 +293,7 @@ function AppointmentsContent() {
           </label>
 
           <div>
-            <label className="mb-1 block font-medium text-[var(--ps-text-secondary)]">
+            <label className="mb-1 block font-medium text-(--ps-text-secondary)">
               Agenda / Clinical Questions
             </label>
             <textarea
@@ -316,9 +316,9 @@ function AppointmentsContent() {
 
         <div className="space-y-4 lg:col-span-7">
           {appointments.length === 0 ? (
-            <div className="ps-card rounded-2xl p-8 text-center text-xs text-[var(--ps-text-secondary)]">
-              <Calendar className="mx-auto h-10 w-10 text-[var(--ps-blue)]" />
-              <p className="mt-3 text-sm font-semibold text-[var(--ps-text-primary)]">
+            <div className="ps-card rounded-2xl p-8 text-center text-xs text-(--ps-text-secondary)">
+              <Calendar className="mx-auto h-10 w-10 text-(--ps-blue)" />
+              <p className="mt-3 text-sm font-semibold text-(--ps-text-primary)">
                 No appointments scheduled yet.
               </p>
             </div>
@@ -347,18 +347,18 @@ function AppointmentsContent() {
                       >
                         {appt.status}
                       </span>
-                      <span className="text-[var(--ps-text-secondary)]">{appt.hostRole}</span>
-                      <span className="rounded-full px-2 py-0.5 text-[10px] bg-[var(--ps-badge-gold-bg)] text-[var(--ps-badge-gold-text)]">
+                      <span className="text-(--ps-text-secondary)">{appt.hostRole}</span>
+                      <span className="rounded-full px-2 py-0.5 text-[10px] bg-(--ps-badge-gold-bg) text-(--ps-badge-gold-text)">
                         {appt.billingStatus.replace(/_/g, " ")}
                       </span>
                     </div>
-                    <h3 className="mt-1.5 font-serif text-lg font-semibold text-[var(--ps-text-primary)]">
+                    <h3 className="mt-1.5 font-serif text-lg font-semibold text-(--ps-text-primary)">
                       {appt.topic}
                     </h3>
-                    <p className="mt-0.5 text-[var(--ps-text-secondary)]">
+                    <p className="mt-0.5 text-(--ps-text-secondary)">
                       Faculty: {appt.hostName}
                     </p>
-                    <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--ps-accent)] font-medium">
+                    <p className="mt-1 flex items-center gap-1.5 text-[11px] text-(--ps-accent) font-medium">
                       <Clock className="h-3.5 w-3.5" />
                       {new Date(appt.scheduledFor).toLocaleString()} ({appt.timezone || "Asia/Kolkata"}
                       ) · {appt.durationMinutes} min
@@ -377,7 +377,7 @@ function AppointmentsContent() {
                       </a>
                     ) : (
                       appt.status === "scheduled" && (
-                        <span className="inline-flex items-center gap-1 rounded-xl border border-[var(--ps-border)] px-3 py-1.5 text-[11px] text-[var(--ps-text-secondary)]">
+                        <span className="inline-flex items-center gap-1 rounded-xl border border-(--ps-border) px-3 py-1.5 text-[11px] text-(--ps-text-secondary)">
                           <Video className="h-3.5 w-3.5" />
                           {appt.googleMeetStatus === "pending"
                             ? "Meet Link Pending"
@@ -399,7 +399,7 @@ function AppointmentsContent() {
                         <button
                           type="button"
                           onClick={() => void handleCancel(appt._id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[var(--ps-badge-rose-border)] px-3 py-1.5 text-[11px] text-[var(--ps-badge-rose-text)]"
+                          className="inline-flex items-center gap-1 rounded-xl border border-(--ps-badge-rose-border) px-3 py-1.5 text-[11px] text-(--ps-badge-rose-text)"
                         >
                           <XCircle className="h-3.5 w-3.5" /> Cancel
                         </button>
@@ -427,12 +427,12 @@ function AppointmentsContent() {
                 )}
 
                 {appt.consultationReport?.published && (
-                  <div className="ps-card-muted rounded-xl p-4 space-y-2 border-l-4 border-l-[var(--ps-accent)]">
-                    <div className="flex items-center gap-1.5 font-semibold text-[var(--ps-text-primary)]">
-                      <FileText className="h-4 w-4 text-[var(--ps-accent)]" />
+                  <div className="ps-card-muted rounded-xl p-4 space-y-2 border-l-4 border-l-(--ps-accent)">
+                    <div className="flex items-center gap-1.5 font-semibold text-(--ps-text-primary)">
+                      <FileText className="h-4 w-4 text-(--ps-accent)" />
                       <span>Published Consultation Report</span>
                     </div>
-                    <p className="text-[var(--ps-text-secondary)]">
+                    <p className="text-(--ps-text-secondary)">
                       {appt.consultationReport.studentVisibleRecommendations}
                     </p>
                     {appt.consultationReport.weakSubjects &&
@@ -441,7 +441,7 @@ function AppointmentsContent() {
                           {appt.consultationReport.weakSubjects.map((sub) => (
                             <span
                               key={sub}
-                              className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-[var(--ps-badge-amber-bg)] text-[var(--ps-badge-amber-text)]"
+                              className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-(--ps-badge-amber-bg) text-(--ps-badge-amber-text)"
                             >
                               Focus: {sub}
                             </span>
@@ -450,7 +450,7 @@ function AppointmentsContent() {
                       )}
                     {appt.consultationReport.assignedTasks &&
                       appt.consultationReport.assignedTasks.length > 0 && (
-                        <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-[var(--ps-text-primary)]">
+                        <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-(--ps-text-primary)">
                           {appt.consultationReport.assignedTasks.map((t) => (
                             <li key={t}>{t}</li>
                           ))}

@@ -64,7 +64,7 @@ export function MobileStickyCta({
               label: "mobile_sticky_bar",
             })
           }
-          className="inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-b from-[#2AD369] to-[#1DA952] px-2 py-2.5 text-[11px] font-semibold text-white shadow-md"
+          className="inline-flex items-center justify-center gap-1 rounded-xl bg-linear-to-b from-[#2AD369] to-[#1DA952] px-2 py-2.5 text-[11px] font-semibold text-white shadow-md"
         >
           <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>WhatsApp</span>

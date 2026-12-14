@@ -107,7 +107,7 @@ export function CountryComparisonTool() {
 
       {/* Responsive Comparison Table */}
       <div className="overflow-x-auto rounded-3xl border border-white/15 bg-[#061226] shadow-2xl">
-        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <table className="w-full min-w-190 border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-white/15 bg-[#081A36]">
               <th scope="col" className="px-4 py-4 text-xs font-bold tracking-wider text-[#FFE5A0] uppercase">
@@ -135,7 +135,7 @@ export function CountryComparisonTool() {
           </thead>
           <tbody className="divide-y divide-white/10 text-slate-200">
             {displayList.map((p) => (
-              <tr key={p.id} className="hover:bg-white/[0.03]">
+              <tr key={p.id} className="hover:bg-white/3">
                 <td className="px-4 py-4 align-top">
                   <div className="flex items-center gap-2.5">
                     <CountryFlag code={p.flag} size={20} />

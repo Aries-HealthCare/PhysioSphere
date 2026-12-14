@@ -291,7 +291,7 @@ export function AdminPackagesAndFulfillmentPanel({
     setShowBuilder(true);
   };
 
-  const handleCreateOrUpdatePredefinedPackage = async (e: React.FormEvent) => {
+  const handleCreateOrUpdatePredefinedPackage = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setBusy(true);
     setFeedback(null);
@@ -389,7 +389,7 @@ export function AdminPackagesAndFulfillmentPanel({
     }
   };
 
-  const handleSendAdminQuote = async (e: React.FormEvent) => {
+  const handleSendAdminQuote = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const items = Object.entries(quoteSelected)
       .filter(([, q]) => q > 0)
@@ -487,7 +487,7 @@ export function AdminPackagesAndFulfillmentPanel({
     }
   };
 
-  const handleExtendEntitlement = async (e: React.FormEvent) => {
+  const handleExtendEntitlement = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!extendTargetId) return;
     setBusy(true);
@@ -546,7 +546,7 @@ export function AdminPackagesAndFulfillmentPanel({
               if (showBuilder) resetBuilder();
               setShowBuilder((v) => !v);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B68E23] px-4 py-2 text-xs font-semibold text-[#071426] hover:brightness-110"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#D4AF37] to-[#B68E23] px-4 py-2 text-xs font-semibold text-[#071426] hover:brightness-110"
           >
             <Plus className="h-4 w-4" />
             <span>{showBuilder ? "Close Builder" : "New Predefined Package"}</span>
@@ -1274,7 +1274,7 @@ export function AdminPackagesAndFulfillmentPanel({
           <button
             type="button"
             onClick={() => setShowQuoteModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B68E23] px-4 py-2 text-xs font-semibold text-[#071426]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#D4AF37] to-[#B68E23] px-4 py-2 text-xs font-semibold text-[#071426]"
           >
             <Send className="h-3.5 w-3.5" />
             <span>Send Personalised Quote</span>

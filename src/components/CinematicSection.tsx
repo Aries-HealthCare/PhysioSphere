@@ -129,8 +129,8 @@ export function ArchitecturalEnvironment({
         className={`pointer-events-none absolute inset-0 ${
           gradeClassName ||
           (theme === "dark"
-            ? "bg-gradient-to-b from-[#030812]/58 via-[#041022]/42 to-[#030812]/68"
-            : "bg-gradient-to-b from-[#F8FAFC]/62 via-[#F8FAFC]/80 to-[#F8FAFC]/92")
+            ? "bg-linear-to-b from-[#030812]/58 via-[#041022]/42 to-[#030812]/68"
+            : "bg-linear-to-b from-[#F8FAFC]/62 via-[#F8FAFC]/80 to-[#F8FAFC]/92")
         }`}
       />
     </>
@@ -153,7 +153,7 @@ export function AmbientLighting({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="light-sweep-beam absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/18 to-transparent" />
+        <div className="light-sweep-beam absolute inset-y-0 -left-1/3 w-1/2 bg-linear-to-r from-transparent via-[#FFE5A0]/18 to-transparent" />
       </div>
     );
   }
@@ -163,8 +163,8 @@ export function AmbientLighting({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      <div className="light-sweep-beam absolute inset-y-0 -left-1/3 w-1/2 bg-gradient-to-r from-transparent via-[#FFE5A0]/[0.055] to-transparent" />
-      <div className="absolute -right-24 top-1/4 h-80 w-80 rounded-full bg-[#38BDF8]/[0.08] blur-3xl" />
+      <div className="light-sweep-beam absolute inset-y-0 -left-1/3 w-1/2 bg-linear-to-r from-transparent via-[#FFE5A0]/5.5 to-transparent" />
+      <div className="absolute -right-24 top-1/4 h-80 w-80 rounded-full bg-[#38BDF8]/8 blur-3xl" />
       {showParticles &&
         FLOATING_MOTES.map((m, idx) => (
           <span
@@ -250,7 +250,7 @@ export function PorcelainBenefitStrip({
   return (
     <div className="relative z-20 -mt-11 sm:-mt-15">
       <GoldWaveDivider fill="#FFFFFF" flip={flipWave} />
-      <div className="relative bg-gradient-to-b from-white via-[#FFFDF7] to-[#F8FAFC] pb-16 pt-6 text-[#060D1A] sm:pb-20">
+      <div className="relative bg-linear-to-b from-white via-[#FFFDF7] to-[#F8FAFC] pb-16 pt-6 text-[#060D1A] sm:pb-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
             {pillars.map((pillar, idx) => {
@@ -264,7 +264,7 @@ export function PorcelainBenefitStrip({
                       : ""
                   }`}
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E2B765]/65 bg-gradient-to-b from-[#FFFDF7] to-[#F4E8CE] text-[#9A6B16] shadow-[0_8px_20px_-8px_rgba(183,130,36,0.45)]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E2B765]/65 bg-linear-to-b from-[#FFFDF7] to-[#F4E8CE] text-[#9A6B16] shadow-[0_8px_20px_-8px_rgba(183,130,36,0.45)]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span className="mt-2.5 text-sm font-semibold leading-snug text-[#060D1A]">
@@ -291,7 +291,7 @@ export function ReflectivePedestal() {
       className="relative mx-auto mt-1 flex flex-col items-center"
     >
       <div className="gold-book-pedestal h-4 w-44 rounded-full" />
-      <div className="-mt-1 h-2 w-48 rounded-full bg-gradient-to-r from-transparent via-[#FFE5A0]/40 to-transparent blur-[3px]" />
+      <div className="-mt-1 h-2 w-48 rounded-full bg-linear-to-r from-transparent via-[#FFE5A0]/40 to-transparent blur-[3px]" />
       <div className="-mt-0.5 h-3 w-40 rounded-full bg-[#38BDF8]/18 blur-md" />
     </div>
   );

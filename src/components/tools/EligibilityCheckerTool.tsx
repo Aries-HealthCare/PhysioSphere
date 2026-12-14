@@ -198,7 +198,7 @@ export function EligibilityCheckerTool() {
     }
   };
 
-  const handleCalculate = (e: React.FormEvent) => {
+  const handleCalculate = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const recs = evaluatePathways(form);
     setResults(recs);
@@ -438,7 +438,7 @@ export function EligibilityCheckerTool() {
                   key={rec.id}
                   className={`rounded-3xl border p-6 ${
                     index === 0
-                      ? "border-[#E2B765]/65 bg-gradient-to-br from-[#0A1E3D] to-[#061226]"
+                      ? "border-[#E2B765]/65 bg-linear-to-br from-[#0A1E3D] to-[#061226]"
                       : "border-white/12 bg-[#07152B]/85"
                   }`}
                 >

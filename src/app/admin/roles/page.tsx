@@ -73,7 +73,7 @@ export default function AdminRolesPage() {
   const togglePermInList = (list: string[], perm: string): string[] =>
     list.includes(perm) ? list.filter((p) => p !== perm) : [...list, perm];
 
-  const handleCreateCustomRole = async (e: React.FormEvent) => {
+  const handleCreateCustomRole = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
@@ -105,7 +105,7 @@ export default function AdminRolesPage() {
     setEditPerms([...role.permissions]);
   };
 
-  const handleSaveRolePermissions = async (e: React.FormEvent) => {
+  const handleSaveRolePermissions = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingRole) return;
     setSaving(true);

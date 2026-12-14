@@ -134,7 +134,7 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleCreateNew = async (e: React.FormEvent) => {
+  const handleCreateNew = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFeedback(null);
     setError(null);
@@ -227,10 +227,10 @@ export default function AdminSettingsPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[var(--ps-text-primary)]">
+            <h1 className="text-xl font-bold text-(--ps-text-primary)">
               System Settings ({settings.length})
             </h1>
-            <p className="text-xs text-[var(--ps-text-secondary)]">
+            <p className="text-xs text-(--ps-text-secondary)">
               Manage platform business rules cleanly. Secret credentials are masked and managed via environment config.
             </p>
           </div>
@@ -255,7 +255,7 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Category Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--ps-border)] pb-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-(--ps-border) pb-2">
           {(
             [
               ["all", "All Parameters"],
@@ -271,8 +271,8 @@ export default function AdminSettingsPage() {
               onClick={() => setActiveTab(id)}
               className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                 activeTab === id
-                  ? "bg-[var(--ps-accent)] text-[#0E1624]"
-                  : "text-[var(--ps-text-secondary)] hover:bg-[var(--ps-surface-muted)]"
+                  ? "bg-(--ps-accent) text-[#0E1624]"
+                  : "text-(--ps-text-secondary) hover:bg-(--ps-surface-muted)"
               }`}
             >
               {label}
@@ -296,7 +296,7 @@ export default function AdminSettingsPage() {
 
         {addingNew && (
           <PortalCard className="p-4">
-            <h2 className="mb-3 text-sm font-bold text-[var(--ps-text-primary)]">
+            <h2 className="mb-3 text-sm font-bold text-(--ps-text-primary)">
               Create Custom Platform Parameter
             </h2>
             <form onSubmit={(e) => void handleCreateNew(e)} className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
@@ -337,8 +337,8 @@ export default function AdminSettingsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <PortalCard className="space-y-3 p-5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-bold text-[var(--ps-text-primary)]">
-                  <ShieldCheck className="h-4 w-4 text-[var(--ps-accent)]" />
+                <div className="flex items-center gap-2 text-sm font-bold text-(--ps-text-primary)">
+                  <ShieldCheck className="h-4 w-4 text-(--ps-accent)" />
                   <span>Gateway &amp; Cloud Credentials (Masked)</span>
                 </div>
                 <StatusBadge status="operational" customLabel="Secrets Protected" />
@@ -348,8 +348,8 @@ export default function AdminSettingsPage() {
                 <div className="space-y-2.5 text-xs">
                   <div className="ps-card-muted flex items-center justify-between rounded-xl p-3">
                     <div>
-                      <p className="font-semibold text-[var(--ps-text-primary)]">Razorpay Payments</p>
-                      <p className="font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                      <p className="font-semibold text-(--ps-text-primary)">Razorpay Payments</p>
+                      <p className="font-mono text-[11px] text-(--ps-text-secondary)">
                         Key ID: {integrations.razorpay.keyIdMasked || "Not configured"}
                       </p>
                     </div>
@@ -360,8 +360,8 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="ps-card-muted flex items-center justify-between rounded-xl p-3">
                     <div>
-                      <p className="font-semibold text-[var(--ps-text-primary)]">Google Calendar / Meet OAuth</p>
-                      <p className="font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                      <p className="font-semibold text-(--ps-text-primary)">Google Calendar / Meet OAuth</p>
+                      <p className="font-mono text-[11px] text-(--ps-text-secondary)">
                         Redirect: {integrations.googleCalendar.redirectUri}
                       </p>
                     </div>
@@ -372,8 +372,8 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="ps-card-muted flex items-center justify-between rounded-xl p-3">
                     <div>
-                      <p className="font-semibold text-[var(--ps-text-primary)]">WhatsApp Business Cloud API</p>
-                      <p className="font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                      <p className="font-semibold text-(--ps-text-primary)">WhatsApp Business Cloud API</p>
+                      <p className="font-mono text-[11px] text-(--ps-text-secondary)">
                         Phone ID: {integrations.whatsapp.phoneNumberIdMasked || "Not configured"}
                       </p>
                     </div>
@@ -384,8 +384,8 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="ps-card-muted flex items-center justify-between rounded-xl p-3">
                     <div>
-                      <p className="font-semibold text-[var(--ps-text-primary)]">Private Object Storage</p>
-                      <p className="font-mono text-[11px] text-[var(--ps-text-secondary)]">
+                      <p className="font-semibold text-(--ps-text-primary)">Private Object Storage</p>
+                      <p className="font-mono text-[11px] text-(--ps-text-secondary)">
                         Provider: {integrations.storage.provider} · Bucket: {integrations.storage.bucket || "none"}
                       </p>
                     </div>
@@ -396,14 +396,14 @@ export default function AdminSettingsPage() {
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-[var(--ps-text-secondary)]">Loading integration diagnostics...</p>
+                <p className="text-xs text-(--ps-text-secondary)">Loading integration diagnostics...</p>
               )}
             </PortalCard>
 
             <PortalCard className="space-y-3 p-5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-bold text-[var(--ps-text-primary)]">
-                  <Mail className="h-4 w-4 text-[var(--ps-accent)]" />
+                <div className="flex items-center gap-2 text-sm font-bold text-(--ps-text-primary)">
+                  <Mail className="h-4 w-4 text-(--ps-accent)" />
                   <span>SMTP &amp; Transactional Email Test</span>
                 </div>
                 {integrations && (
@@ -414,13 +414,13 @@ export default function AdminSettingsPage() {
                 )}
               </div>
               {integrations && (
-                <p className="text-xs text-[var(--ps-text-secondary)]">
+                <p className="text-xs text-(--ps-text-secondary)">
                   Sender: <strong>{integrations.email.emailFrom}</strong> · Host:{" "}
                   <code>{integrations.email.smtpHost}:{integrations.email.smtpPort}</code>
                 </p>
               )}
               <div className="space-y-2 text-xs">
-                <label className="block font-semibold text-[var(--ps-text-primary)]">
+                <label className="block font-semibold text-(--ps-text-primary)">
                   Diagnostic Recipient Email (blank = signed-in admin)
                 </label>
                 <div className="flex gap-2">
@@ -470,13 +470,13 @@ export default function AdminSettingsPage() {
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2">
                           {isObject ? (
-                            <Building2 className="h-3.5 w-3.5 shrink-0 text-[var(--ps-accent)]" />
+                            <Building2 className="h-3.5 w-3.5 shrink-0 text-(--ps-accent)" />
                           ) : (
-                            <Settings className="h-3.5 w-3.5 shrink-0 text-[var(--ps-accent)]" />
+                            <Settings className="h-3.5 w-3.5 shrink-0 text-(--ps-accent)" />
                           )}
-                          <code className="font-mono font-bold text-[var(--ps-text-primary)]">{s.key}</code>
+                          <code className="font-mono font-bold text-(--ps-text-primary)">{s.key}</code>
                         </div>
-                        <p className="text-[var(--ps-text-secondary)]">{s.description}</p>
+                        <p className="text-(--ps-text-secondary)">{s.description}</p>
                       </div>
 
                       <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-start">
@@ -488,7 +488,7 @@ export default function AdminSettingsPage() {
                             onChange={(e) =>
                               setDrafts((prev) => ({ ...prev, [s.key]: e.target.value }))
                             }
-                            className="ps-input w-full min-w-[280px] sm:w-80 font-mono text-[11px]"
+                            className="ps-input w-full min-w-70 sm:w-80 font-mono text-[11px]"
                           />
                         ) : isBoolean ? (
                           <select

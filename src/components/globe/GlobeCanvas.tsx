@@ -139,7 +139,7 @@ export function GlobeCanvas({
     <WebGLErrorBoundary fallback={fallback}>
       <div
         ref={containerRef}
-        className={`relative mx-auto aspect-square w-full max-w-[480px] select-none sm:max-w-[540px] lg:max-w-[600px] xl:max-w-[650px] 2xl:max-w-[690px] ${
+        className={`relative mx-auto aspect-square w-full max-w-120 select-none sm:max-w-135 lg:max-w-150 xl:max-w-162.5 2xl:max-w-172.5 ${
           isTouchDevice
             ? "pointer-events-none touch-pan-y"
             : "cursor-grab active:cursor-grabbing"

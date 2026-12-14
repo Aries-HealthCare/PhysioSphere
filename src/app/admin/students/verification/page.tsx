@@ -64,7 +64,7 @@ export default function AdminStudentVerificationPage() {
     setReason("");
   };
 
-  const handleSaveVerification = async (e: React.FormEvent) => {
+  const handleSaveVerification = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedStudent || reason.trim().length < 3) return;
     await apiClient.patch(`/admin/students/${selectedStudent.studentUserId}/verifications`, {
