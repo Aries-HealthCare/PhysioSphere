@@ -41,6 +41,7 @@ export interface StudentProfile {
   gender: string;
   residentialAddress: string;
   residentialCountry: string;
+  billingCountry?: string | null;
   phoneCountryCode: string;
   phoneNumber: string;
   avatarDataUrl: string | null;

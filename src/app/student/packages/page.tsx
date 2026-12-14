@@ -16,7 +16,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { StudentPortalLayout } from "@/components/student/StudentPortalLayout";
 import { useAuth } from "@/context/AuthContext";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
-import type { MasterServiceRecord } from "@/types/personalisation";
+import type { MasterServiceRecord, ServiceWelcomeOffer } from "@/types/personalisation";
 
 const EXAM_FILTER_OPTIONS = [
   "ALL",
@@ -70,7 +70,9 @@ function PackagesContent() {
   const [services, setServices] = useState<MasterServiceRecord[]>([]);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
   const [promotions, setPromotions] = useState<PromotionBanner[]>([]);
+  const [welcomeOffer, setWelcomeOffer] = useState<ServiceWelcomeOffer | null>(null);
   const [currency, setCurrency] = useState<"INR" | "USD">("INR");
+  const [currencyManuallySelected, setCurrencyManuallySelected] = useState(false);
   const [examFilter, setExamFilter] = useState<string>("ALL");
   const [couponCode, setCouponCode] = useState("");
   const [createdOrder, setCreatedOrder] = useState<{
@@ -83,7 +85,7 @@ function PackagesContent() {
   const [error, setError] = useState<string | null>(null);
 
   const loadData = async () => {
-    const [pkgRes, svcRes, invRes, promoRes] = await Promise.all([
+    const [pkgRes, svcRes, invRes, promoRes, welcomeRes] = await Promise.all([
       apiClient.get<{ packages: PackageRecord[] }>("/packages", { skipAuth: true }),
       apiClient
         .get<{ services: MasterServiceRecord[] }>("/services?individualEligible=true", {
@@ -96,29 +98,49 @@ function PackagesContent() {
       apiClient.get<{ promotions: PromotionBanner[] }>("/coupons/promotions", {
         skipAuth: true,
       }).catch(() => ({ promotions: [] })),
+      apiClient
+        .get<{ welcomeOffer: ServiceWelcomeOffer | null }>("/services/welcome-offer")
+        .catch(() => ({ welcomeOffer: null })),
     ]);
     setPackages(pkgRes.packages || []);
     setServices(svcRes.services || []);
     setInvoices(invRes.invoices || []);
     setPromotions(promoRes.promotions || []);
+    setWelcomeOffer(welcomeRes.welcomeOffer ?? null);
   };
 
   useEffect(() => {
     void loadData();
   }, []);
 
+  useEffect(() => {
+    if (currencyManuallySelected) return;
+    const country = (
+      studentProfile?.billingCountry ||
+      studentProfile?.residentialCountry ||
+      "IN"
+    )
+      .trim()
+      .toUpperCase();
+    setCurrency(country === "IN" || country === "INDIA" ? "INR" : "USD");
+  }, [studentProfile, currencyManuallySelected]);
+
   const handleCreateOrder = async (itemType: "package" | "service", code: string) => {
     setFeedback(null);
     setError(null);
     try {
       const res = await apiClient.post<{
-        order: { orderNumber: string; totalMinorUnits: number; gatewayOrderId: string };
+        order: {
+          orderNumber: string;
+          totalMinorUnits: number;
+          gatewayOrderId: string;
+          currency: "INR" | "USD";
+        };
       }>("/orders", {
-        currency,
         items: [{ itemType, code, quantity: 1 }],
         ...(couponCode.trim() ? { couponCode: couponCode.trim() } : {}),
       });
-      setCreatedOrder({ ...res.order, currency });
+      setCreatedOrder(res.order);
       setFeedback(
         `Order ${res.order.orderNumber} created (Gateway Order: ${res.order.gatewayOrderId}). Entitlement activates strictly after verified payment confirmation.`
       );
@@ -208,7 +230,10 @@ function PackagesContent() {
               <button
                 key={cur}
                 type="button"
-                onClick={() => setCurrency(cur)}
+                onClick={() => {
+                  setCurrencyManuallySelected(true);
+                  setCurrency(cur);
+                }}
                 className="rounded-lg px-3 py-1 font-semibold transition-colors"
                 style={{
                   background: currency === cur ? "var(--ps-primary)" : "transparent",
@@ -230,7 +255,7 @@ function PackagesContent() {
       </div>
 
       {/* Configurable Introductory Offer & Custom Bundle Banner */}
-      {featuredPromo && (
+      {welcomeOffer ? (
         <div
           className="flex flex-col justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center"
           style={{
@@ -244,31 +269,81 @@ function PackagesContent() {
               style={{ color: "var(--ps-accent)" }}
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Featured Student Offer · {featuredPromo.code}</span>
+              <span>
+                {welcomeOffer.promoApplied
+                  ? `${welcomeOffer.promoBadgeLabel || "Special Welcome Offer"} · ${welcomeOffer.serviceCode}`
+                  : `1-on-1 Advisory · ${welcomeOffer.serviceCode}`}
+              </span>
             </span>
             <h2 className="font-serif text-lg font-semibold" style={{ color: "var(--ps-text)" }}>
-              {featuredPromo.title}
+              {welcomeOffer.heading} — {welcomeOffer.serviceName}
             </h2>
-            <p style={{ color: "var(--ps-text-muted)" }}>{featuredPromo.subtitle}</p>
+            <p style={{ color: "var(--ps-text-muted)" }}>
+              {welcomeOffer.sessionDurationMinutes} min Google Meet consultation · Valid{" "}
+              {welcomeOffer.validityDays} days · {welcomeOffer.paidConsultationDisclaimer}
+            </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-3">
             <div className="text-right">
-              <p className="text-xs line-through" style={{ color: "var(--ps-text-muted)" }}>
-                {formatMoney(featuredPromo.originalPriceMinorUnits, featuredPromo.currency)}
-              </p>
+              {welcomeOffer.promoApplied && welcomeOffer.savingsMinorUnits > 0 && (
+                <p className="text-xs line-through" style={{ color: "var(--ps-text-muted)" }}>
+                  {formatMoney(welcomeOffer.originalAmountMinorUnits, welcomeOffer.currency)}
+                </p>
+              )}
               <p className="font-mono text-xl font-bold" style={{ color: "var(--ps-emerald)" }}>
-                {formatMoney(featuredPromo.promoPriceMinorUnits, featuredPromo.currency)}
+                {formatMoney(welcomeOffer.finalAmountMinorUnits, welcomeOffer.currency)}
               </p>
             </div>
             <Link
-              href={featuredPromo.targetHref}
+              href="/student/consultation/"
               className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
             >
               <Calendar className="h-3.5 w-3.5" />
-              <span>Book Consultation Offer</span>
+              <span>{welcomeOffer.ctaLabel}</span>
             </Link>
           </div>
         </div>
+      ) : (
+        featuredPromo && (
+          <div
+            className="flex flex-col justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center"
+            style={{
+              borderColor: "var(--ps-accent)",
+              background: "var(--ps-accent-soft)",
+            }}
+          >
+            <div className="space-y-1 text-xs">
+              <span
+                className="inline-flex items-center gap-1.5 font-bold uppercase"
+                style={{ color: "var(--ps-accent)" }}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Featured Student Offer · {featuredPromo.code}</span>
+              </span>
+              <h2 className="font-serif text-lg font-semibold" style={{ color: "var(--ps-text)" }}>
+                {featuredPromo.title}
+              </h2>
+              <p style={{ color: "var(--ps-text-muted)" }}>{featuredPromo.subtitle}</p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <div className="text-right">
+                <p className="text-xs line-through" style={{ color: "var(--ps-text-muted)" }}>
+                  {formatMoney(featuredPromo.originalPriceMinorUnits, featuredPromo.currency)}
+                </p>
+                <p className="font-mono text-xl font-bold" style={{ color: "var(--ps-emerald)" }}>
+                  {formatMoney(featuredPromo.promoPriceMinorUnits, featuredPromo.currency)}
+                </p>
+              </div>
+              <Link
+                href={featuredPromo.targetHref}
+                className="ps-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+              >
+                <Calendar className="h-3.5 w-3.5" />
+                <span>Book Consultation Offer</span>
+              </Link>
+            </div>
+          </div>
+        )
       )}
 
       {/* Model Switch Tabs */}

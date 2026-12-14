@@ -35,6 +35,7 @@ import {
   STUDENT_GOALS,
   STUDENT_GOAL_LABELS,
   type PersonalisedStudentExperience,
+  type ServiceWelcomeOffer,
   type StudentGoal,
 } from "@/types/personalisation";
 
@@ -221,14 +222,24 @@ const READINESS_LABELS: Record<string, string> = {
   meets_internal_readiness_benchmark: "Meets Internal Readiness Benchmark",
 };
 
+function formatOfferMoney(currency: "INR" | "USD", minorUnits: number): string {
+  const major = Math.round(minorUnits) / 100;
+  if (currency === "INR") {
+    return `₹${major.toLocaleString("en-IN", { maximumFractionDigits: Number.isInteger(major) ? 0 : 2 })}`;
+  }
+  return `$${major.toLocaleString("en-US", { maximumFractionDigits: Number.isInteger(major) ? 0 : 2 })} USD`;
+}
+
 export function StudentDashboardView({
   initialSummary,
   initialCard,
   initialCountries,
+  initialWelcomeOffer,
 }: {
   initialSummary?: StudentDashboardSummaryPayload;
   initialCard?: StudentIdCardData | null;
   initialCountries?: CountryItem[];
+  initialWelcomeOffer?: ServiceWelcomeOffer | null;
 }) {
   const { refreshProfile } = useAuth();
   const [summary, setSummary] = useState<StudentDashboardSummaryPayload | null>(
@@ -236,6 +247,9 @@ export function StudentDashboardView({
   );
   const [card, setCard] = useState<StudentIdCardData | null>(initialCard ?? null);
   const [countries, setCountries] = useState<CountryItem[]>(initialCountries ?? []);
+  const [welcomeOffer, setWelcomeOffer] = useState<ServiceWelcomeOffer | null>(
+    initialWelcomeOffer ?? null
+  );
   const [loading, setLoading] = useState(!initialSummary);
   const [selectingCode, setSelectingCode] = useState<string | null>(null);
   const [shortlistingCode, setShortlistingCode] = useState<string | null>(null);
@@ -255,10 +269,16 @@ export function StudentDashboardView({
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     try {
-      const sumRes = await apiClient.get<{ summary: StudentDashboardSummaryPayload }>(
-        "/students/me/dashboard-summary"
-      );
+      const [sumRes, offerRes] = await Promise.all([
+        apiClient.get<{ summary: StudentDashboardSummaryPayload }>(
+          "/students/me/dashboard-summary"
+        ),
+        apiClient
+          .get<{ welcomeOffer: ServiceWelcomeOffer | null }>("/services/welcome-offer")
+          .catch(() => ({ welcomeOffer: null })),
+      ]);
       setSummary(sumRes.summary);
+      setWelcomeOffer(offerRes.welcomeOffer ?? null);
       if (sumRes.summary.personalisation?.primaryGoal) {
         setDraftPrimaryGoal(sumRes.summary.personalisation.primaryGoal);
       }
@@ -286,6 +306,12 @@ export function StudentDashboardView({
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (initialWelcomeOffer !== undefined) {
+      setWelcomeOffer(initialWelcomeOffer);
+    }
+  }, [initialWelcomeOffer]);
 
   useEffect(() => {
     if (!initialSummary) {
@@ -628,32 +654,123 @@ export function StudentDashboardView({
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:col-span-7">
-              <div className="ps-card rounded-2xl border border-[var(--ps-accent)]/40 p-5 flex flex-wrap items-center justify-between gap-4">
-                <div className="space-y-1 max-w-md">
-                  <span className="inline-block rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 uppercase">
-                    Introductory Student Offer
-                  </span>
-                  <h3 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
-                    One-on-One Country Selection Consultation
-                  </h3>
-                  <p className="text-xs text-[var(--ps-text-secondary)]">
-                    Unsure between UK, Canada, Australia, USA, or UAE? Speak directly with a senior advisor before choosing your pathway.
-                  </p>
+              {welcomeOffer ? (
+                <div className="ps-card rounded-2xl border border-[var(--ps-accent)]/45 p-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div className="space-y-1.5 max-w-md">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase"
+                        style={{
+                          backgroundColor: welcomeOffer.promoApplied
+                            ? "var(--ps-badge-emerald-bg)"
+                            : "var(--ps-badge-gold-bg)",
+                          borderColor: welcomeOffer.promoApplied
+                            ? "var(--ps-badge-emerald-border)"
+                            : "var(--ps-badge-gold-border)",
+                          color: welcomeOffer.promoApplied
+                            ? "var(--ps-badge-emerald-text)"
+                            : "var(--ps-badge-gold-text)",
+                        }}
+                      >
+                        {welcomeOffer.promoApplied
+                          ? welcomeOffer.promoBadgeLabel || "Special Welcome Offer"
+                          : "Paid 1-on-1 Advisory"}
+                      </span>
+                      <span className="text-[10px] font-medium text-[var(--ps-text-muted)]">
+                        {welcomeOffer.sessionDurationMinutes} min Google Meet · {welcomeOffer.validityDays}d validity
+                      </span>
+                    </div>
+                    <h3 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+                      {welcomeOffer.heading}
+                    </h3>
+                    <p className="text-xs font-semibold text-[var(--ps-blue)]">
+                      {welcomeOffer.serviceName}
+                    </p>
+                    <p className="text-xs text-[var(--ps-text-secondary)]">
+                      {welcomeOffer.description}
+                    </p>
+                    {welcomeOffer.promoApplied && welcomeOffer.promoExpiresAt && (
+                      <p className="text-[11px] font-medium text-[var(--ps-accent)]">
+                        Offer valid until{" "}
+                        {new Date(welcomeOffer.promoExpiresAt).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </p>
+                    )}
+                    <p className="text-[10px] text-[var(--ps-text-muted)]">
+                      {welcomeOffer.paidConsultationDisclaimer}
+                    </p>
+                  </div>
+                  <div className="shrink-0 space-y-2 sm:text-right">
+                    {welcomeOffer.promoApplied && welcomeOffer.savingsMinorUnits > 0 ? (
+                      <div className="space-y-0.5">
+                        <div className="text-xs text-[var(--ps-text-muted)] line-through">
+                          {formatOfferMoney(
+                            welcomeOffer.currency,
+                            welcomeOffer.originalAmountMinorUnits
+                          )}
+                        </div>
+                        <div className="font-serif text-2xl font-bold text-[var(--ps-accent)]">
+                          {formatOfferMoney(welcomeOffer.currency, welcomeOffer.finalAmountMinorUnits)}
+                        </div>
+                        <span
+                          className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold"
+                          style={{
+                            backgroundColor: "var(--ps-badge-emerald-bg)",
+                            color: "var(--ps-badge-emerald-text)",
+                          }}
+                        >
+                          You Save:{" "}
+                          {formatOfferMoney(welcomeOffer.currency, welcomeOffer.savingsMinorUnits)}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="space-y-0.5">
+                        <div className="font-serif text-2xl font-bold text-[var(--ps-accent)]">
+                          {formatOfferMoney(welcomeOffer.currency, welcomeOffer.finalAmountMinorUnits)}
+                        </div>
+                        {welcomeOffer.currency === "USD" && (
+                          <p className="text-[10px] text-[var(--ps-text-muted)]">
+                            International billing ({welcomeOffer.billingCountryCode})
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    <div>
+                      <Link
+                        href="/student/consultation/"
+                        className="ps-btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+                      >
+                        <Compass className="h-3.5 w-3.5" />
+                        <span>{welcomeOffer.ctaLabel}</span>
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-                <div className="text-right space-y-2">
-                  <div>
-                    <span className="text-xs text-[var(--ps-text-muted)] line-through mr-2">₹1,599</span>
-                    <span className="font-serif text-2xl font-bold text-[var(--ps-accent)]">₹999</span>
+              ) : (
+                <div className="ps-card rounded-2xl border border-[var(--ps-accent)]/40 p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1 max-w-md">
+                    <span className="inline-block rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 uppercase">
+                      Advisory Guidance
+                    </span>
+                    <h3 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+                      Your Global Career Starts Here.
+                    </h3>
+                    <p className="text-xs text-[var(--ps-text-secondary)]">
+                      Explore global licensing requirements or request a paid 1-on-1 international career consultation once counselling slots are published.
+                    </p>
                   </div>
                   <Link
                     href="/student/consultation/"
                     className="ps-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
                   >
                     <Compass className="h-3.5 w-3.5" />
-                    <span>Book Consultation</span>
+                    <span>Book My Consultation</span>
                   </Link>
                 </div>
-              </div>
+              )}
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="ps-card rounded-2xl p-4 flex flex-col justify-between space-y-3 text-xs">
@@ -846,6 +963,82 @@ export function StudentDashboardView({
       ) : (
         /* PERSONALISED DECIDED DASHBOARDS (6 VARIANTS) */
         <div className="space-y-6">
+          {welcomeOffer && (welcomeOffer.promoApplied || commerce.activeEntitlementsCount === 0) && (
+            <div className="ps-card rounded-2xl border border-[var(--ps-accent)]/45 p-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase"
+                    style={{
+                      backgroundColor: welcomeOffer.promoApplied
+                        ? "var(--ps-badge-emerald-bg)"
+                        : "var(--ps-badge-gold-bg)",
+                      borderColor: welcomeOffer.promoApplied
+                        ? "var(--ps-badge-emerald-border)"
+                        : "var(--ps-badge-gold-border)",
+                      color: welcomeOffer.promoApplied
+                        ? "var(--ps-badge-emerald-text)"
+                        : "var(--ps-badge-gold-text)",
+                    }}
+                  >
+                    {welcomeOffer.promoApplied
+                      ? welcomeOffer.promoBadgeLabel || "Special Welcome Offer"
+                      : "1-on-1 Advisory"}
+                  </span>
+                  {welcomeOffer.promoApplied && welcomeOffer.promoExpiresAt && (
+                    <span className="text-[11px] font-medium text-[var(--ps-accent)]">
+                      Expires{" "}
+                      {new Date(welcomeOffer.promoExpiresAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  )}
+                </div>
+                <h2 className="font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+                  {welcomeOffer.heading} — {welcomeOffer.serviceName}
+                </h2>
+                <p className="text-xs text-[var(--ps-text-secondary)]">
+                  {welcomeOffer.sessionDurationMinutes}-minute Google Meet consultation · Valid{" "}
+                  {welcomeOffer.validityDays} days from confirmed payment. {welcomeOffer.paidConsultationDisclaimer}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-4">
+                <div className="text-right">
+                  {welcomeOffer.promoApplied && welcomeOffer.savingsMinorUnits > 0 ? (
+                    <>
+                      <span className="mr-2 text-xs text-[var(--ps-text-muted)] line-through">
+                        {formatOfferMoney(
+                          welcomeOffer.currency,
+                          welcomeOffer.originalAmountMinorUnits
+                        )}
+                      </span>
+                      <span className="font-serif text-2xl font-bold text-[var(--ps-accent)]">
+                        {formatOfferMoney(welcomeOffer.currency, welcomeOffer.finalAmountMinorUnits)}
+                      </span>
+                      <div className="text-[10px] font-bold text-[var(--ps-emerald)]">
+                        You Save:{" "}
+                        {formatOfferMoney(welcomeOffer.currency, welcomeOffer.savingsMinorUnits)}
+                      </div>
+                    </>
+                  ) : (
+                    <span className="font-serif text-2xl font-bold text-[var(--ps-accent)]">
+                      {formatOfferMoney(welcomeOffer.currency, welcomeOffer.finalAmountMinorUnits)}
+                    </span>
+                  )}
+                </div>
+                <Link
+                  href="/student/consultation/"
+                  className="ps-btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  <span>{welcomeOffer.ctaLabel}</span>
+                </Link>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Digital Membership ID Card */}
             <div className="lg:col-span-5">

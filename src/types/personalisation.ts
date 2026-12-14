@@ -164,6 +164,102 @@ export interface PersonalisedStudentExperience {
   }[];
 }
 
+export interface ServiceRegionalPrice {
+  currency: "INR" | "USD";
+  amountMinorUnits: number;
+  taxRateBps: number;
+  taxInclusive?: boolean;
+  promoAmountMinorUnits?: number | null;
+  discountType?: "none" | "fixed" | "percentage";
+  discountValue?: number;
+}
+
+export interface ServiceCountryPriceOverride {
+  countryCode: string;
+  currency: "INR" | "USD";
+  amountMinorUnits: number;
+  promoAmountMinorUnits?: number | null;
+  taxRateBps: number;
+  taxInclusive?: boolean;
+}
+
+export interface ServiceConsultationConfig {
+  sessionDurationMinutes: number;
+  sessionsCount: number;
+  platform: "google_meet" | "zoom" | "in_person" | "other";
+  creditConsumptionPolicy: "on_booking" | "on_completion" | "on_completion_or_no_show";
+}
+
+export interface ServicePromotionConfig {
+  enabled: boolean;
+  linkedCouponCode?: string | null;
+  badgeLabel?: string | null;
+  headline?: string | null;
+  audience: "all" | "new_registered" | "existing_students" | "segments";
+  segmentTags: string[];
+  requireEmailVerified: boolean;
+  firstPurchaseOnly: boolean;
+  registrationWindowDays?: number | null;
+  validFrom?: string | null;
+  validUntil?: string | null;
+  maxRedemptionsPerStudent: number;
+  applicableCurrencies: ("INR" | "USD")[];
+  applicationMode: "automatic" | "manual";
+  allowStacking: boolean;
+  restoreOnRefund: boolean;
+}
+
+export interface ServiceWelcomeOffer {
+  heading: string;
+  serviceCode: string;
+  serviceName: string;
+  description: string;
+  deliverables: string[];
+  ctaLabel: string;
+  sessionDurationMinutes: number;
+  sessionsCount: number;
+  platform: string;
+  validityDays: number;
+  billingCountryCode: string;
+  currency: "INR" | "USD";
+  originalAmountMinorUnits: number;
+  finalAmountMinorUnits: number;
+  savingsMinorUnits: number;
+  taxRateBps: number;
+  taxInclusive: boolean;
+  taxMinorUnits: number;
+  totalPayableMinorUnits: number;
+  promoApplied: boolean;
+  promoCode: string | null;
+  promoBadgeLabel: string | null;
+  promoExpiresAt: string | null;
+  promoIneligibleReason: string | null;
+  paidConsultationDisclaimer: string;
+}
+
+export interface ServicePricingPreviewPersona {
+  key: "new_verified_india" | "existing_india" | "international_usd";
+  label: string;
+  available: boolean;
+  error?: string;
+  quote?: {
+    billingCountryCode: string;
+    currency: "INR" | "USD";
+    originalUnitMinorUnits: number;
+    promoUnitMinorUnits: number;
+    unitSavingsMinorUnits: number;
+    taxRateBps: number;
+    taxInclusive: boolean;
+    taxMinorUnits: number;
+    totalMinorUnits: number;
+    promoApplied: boolean;
+    promoCode: string | null;
+    promoBadgeLabel: string | null;
+    promoExpiresAt: string | null;
+    promoIneligibleReason: string | null;
+  };
+}
+
 export interface MasterServiceRecord {
   _id?: string;
   code: string;
@@ -194,13 +290,16 @@ export interface MasterServiceRecord {
   portalFeatures: PortalFeatureKey[];
   deliveryWorkflowType: string;
   assignedDepartment?: string;
-  prices: { currency: "INR" | "USD"; amountMinorUnits: number; taxRateBps: number }[];
+  prices: ServiceRegionalPrice[];
+  countryOverrides?: ServiceCountryPriceOverride[];
+  consultationConfig?: ServiceConsultationConfig;
+  promotionalOffer?: ServicePromotionConfig;
   version: number;
   versionHistory?: {
     version: number;
     updatedAt: string;
     summary: string;
-    prices: { currency: "INR" | "USD"; amountMinorUnits: number; taxRateBps: number }[];
+    prices: ServiceRegionalPrice[];
     validityDays: number;
   }[];
   status: "draft" | "published" | "inactive" | "archived";
