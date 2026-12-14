@@ -164,8 +164,123 @@ export interface PersonalisedStudentExperience {
   }[];
 }
 
+export const SUPPORTED_CURRENCIES = [
+  "INR",
+  "USD",
+  "GBP",
+  "CAD",
+  "AUD",
+  "EUR",
+  "AED",
+] as const;
+export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
+
+export const MOCK_ACCESS_MODELS = [
+  "none",
+  "specific_exams",
+  "full_library",
+  "flexible_credits",
+  "single_exam",
+  "subscription",
+] as const;
+export type MockAccessModel = (typeof MOCK_ACCESS_MODELS)[number];
+
+export const PROMOTION_COMPATIBILITIES = [
+  "best_discount",
+  "individual_only",
+  "package_only",
+  "stack_if_permitted",
+  "exclude_from_package_threshold",
+] as const;
+export type PromotionCompatibility = (typeof PROMOTION_COMPATIBILITIES)[number];
+
+export interface ServiceMockTestConfig {
+  accessModel: MockAccessModel;
+  mappedExamIds: string[];
+  mappedExamCodes: string[];
+  includeFuturePublishedExams: boolean;
+  attemptsPerExam: number;
+  pooledCredits: number;
+  unlimitedAttempts: boolean;
+  allowReview: boolean;
+  allowExplanations: boolean;
+  allowPerformanceAnalytics: boolean;
+  allowTopicAnalysis: boolean;
+  allowWeaknessIdentification: boolean;
+  allowExamHistory: boolean;
+  allowRecommendedResources: boolean;
+  allowCoachingRecommendations: boolean;
+  allowReset: boolean;
+  retakePolicy: "immediate" | "cooldown_24h" | "admin_reset_only";
+}
+
+export interface ServiceContentMapping {
+  studyMaterialIds: string[];
+  questionBankCategories: string[];
+  questionBankTopics: string[];
+  questionPracticeLimit?: number | null;
+  coachingProgrammeCodes: string[];
+  assignedProfessorIds: string[];
+  documentWorkflowTemplate?: string | null;
+  combinedServiceCodes: string[];
+}
+
+export interface ContentCatalogMockTestItem {
+  _id: string;
+  examCode: string;
+  title: string;
+  examCategory: string;
+  countryCode: string;
+  bucket: number;
+  difficultyTier: "easy" | "moderate" | "hard" | "hardest";
+  durationMinutes: number;
+  questionCount: number;
+  version: number;
+  status: "draft" | "published" | "archived";
+  mode: "authentic" | "training";
+  isFreeDiagnostic: boolean;
+  attemptCount: number;
+  associatedServiceCodes: string[];
+  sectionCount: number;
+}
+
+export interface ContentCatalogPayload {
+  mockTests: ContentCatalogMockTestItem[];
+  coachingProgrammes: {
+    _id: string;
+    code: string;
+    title: string;
+    examCategory: string;
+    status: string;
+    scheduleSummary: string;
+  }[];
+  studyMaterials: {
+    _id: string;
+    title: string;
+    slug: string;
+    contentType: string;
+    category: string;
+    targetCountries: string[];
+    status: string;
+  }[];
+  questionTopics: {
+    subject: string;
+    topic: string;
+    countryCode: string;
+    questionCount: number;
+  }[];
+  counsellors: {
+    userId: string;
+    fullName: string;
+    designation: string;
+    department: string;
+    assignedCountryCodes: string[];
+    subjects: string[];
+  }[];
+}
+
 export interface ServiceRegionalPrice {
-  currency: "INR" | "USD";
+  currency: SupportedCurrency;
   amountMinorUnits: number;
   taxRateBps: number;
   taxInclusive?: boolean;
@@ -176,11 +291,14 @@ export interface ServiceRegionalPrice {
 
 export interface ServiceCountryPriceOverride {
   countryCode: string;
-  currency: "INR" | "USD";
+  currency: SupportedCurrency;
   amountMinorUnits: number;
   promoAmountMinorUnits?: number | null;
   taxRateBps: number;
   taxInclusive?: boolean;
+  effectiveFrom?: string | null;
+  effectiveUntil?: string | null;
+  isActive?: boolean;
 }
 
 export interface ServiceConsultationConfig {
@@ -203,7 +321,7 @@ export interface ServicePromotionConfig {
   validFrom?: string | null;
   validUntil?: string | null;
   maxRedemptionsPerStudent: number;
-  applicableCurrencies: ("INR" | "USD")[];
+  applicableCurrencies: SupportedCurrency[];
   applicationMode: "automatic" | "manual";
   allowStacking: boolean;
   restoreOnRefund: boolean;
@@ -266,6 +384,7 @@ export interface MasterServiceRecord {
   name: string;
   category: string;
   countryCode: string | null;
+  applicableCountries?: string[];
   authorityCode: string | null;
   examCategory: string | null;
   applicableGoals: StudentGoal[];
@@ -281,6 +400,7 @@ export interface MasterServiceRecord {
   maxQuantity: number;
   allowRenewal: boolean;
   allowExtension: boolean;
+  allowUpgrade?: boolean;
   eligibleForIndividualPurchase: boolean;
   eligibleForCustomPackage: boolean;
   eligibleForPredefinedPackage: boolean;
@@ -294,6 +414,11 @@ export interface MasterServiceRecord {
   countryOverrides?: ServiceCountryPriceOverride[];
   consultationConfig?: ServiceConsultationConfig;
   promotionalOffer?: ServicePromotionConfig;
+  promotionCompatibility?: PromotionCompatibility;
+  mockTestConfig?: ServiceMockTestConfig;
+  contentMapping?: ServiceContentMapping;
+  activeStudentCount?: number;
+  mappedExamCount?: number;
   version: number;
   versionHistory?: {
     version: number;
@@ -305,6 +430,71 @@ export interface MasterServiceRecord {
   status: "draft" | "published" | "inactive" | "archived";
 }
 
+export interface AdminPredefinedPackageRecord {
+  _id?: string;
+  code: string;
+  name: string;
+  description?: string;
+  packageCategory?: string;
+  tier: "Diagnostic" | "Essential" | "Advanced" | "Professional" | "Elite" | "Custom";
+  examCategory: string | null;
+  countryCode: string | null;
+  applicableCountries?: string[];
+  authorityCode: string | null;
+  targetGoals: StudentGoal[];
+  displayImageUrl?: string | null;
+  highlightBadge?: string | null;
+  isRecommended?: boolean;
+  mockCredits: number;
+  validityDays: number;
+  overallValidityAppliesToServices?: boolean;
+  activationGraceDays?: number;
+  pricingModel?: "fixed_price" | "percentage_discount" | "fixed_discount";
+  discountAmountMinorUnits?: number;
+  prices: ServiceRegionalPrice[];
+  countryOverrides?: ServiceCountryPriceOverride[];
+  includedServiceCodes: string[];
+  includedServices: { serviceCode: string; quantity: number; validityDaysOverride?: number | null }[];
+  deliverables: string[];
+  exclusions: string[];
+  discountPercent: number;
+  allowInstallments?: boolean;
+  upgradeEligible?: boolean;
+  renewalEligible?: boolean;
+  refundPolicy?: string;
+  displayPriority: number;
+  portalFeatures: PortalFeatureKey[];
+  isFreeDiagnostic: boolean;
+  clinicallyVerified: boolean;
+  version?: number;
+  versionHistory?: {
+    version: number;
+    updatedAt: string;
+    summary: string;
+    prices: ServiceRegionalPrice[];
+    validityDays: number;
+  }[];
+  status: "draft" | "published" | "inactive" | "archived";
+}
+
+export interface PackageAnalyticsSummary {
+  revenueByModelAndCurrency: {
+    purchaseModel: string;
+    currency: SupportedCurrency;
+    orders: number;
+    grossMinorUnits: number;
+    discountMinorUnits: number;
+  }[];
+  customPackageFunnel: { status: string; count: number }[];
+  topPredefinedPackages: {
+    packageCode: string;
+    currency: SupportedCurrency;
+    name: string;
+    purchases: number;
+    revenueMinorUnits: number;
+  }[];
+}
+
 export interface CustomPackageLineSnapshot {
   serviceCode: string;
   serviceName: string;
@@ -313,6 +503,8 @@ export interface CustomPackageLineSnapshot {
   examCategory: string | null;
   quantity: number;
   unitAmountMinorUnits: number;
+  originalUnitAmountMinorUnits?: number;
+  allocatedPackageDiscountMinorUnits?: number;
   taxRateBps: number;
   validityDays: number;
   deliveryDurationDays: number;
@@ -321,6 +513,21 @@ export interface CustomPackageLineSnapshot {
   usageLimit: number;
   portalFeatures: PortalFeatureKey[];
   deliveryWorkflowType: string;
+}
+
+export interface DiscountMilestoneProgress {
+  ruleId: string;
+  ruleName: string;
+  discountPercent: number;
+  discountType: "percentage" | "fixed_minor_units";
+  discountValue: number;
+  thresholdMinorUnits: number;
+  thresholdOperator: "gt" | "gte";
+  currentEligibleSubtotalMinorUnits: number;
+  additionalAmountNeededMinorUnits: number;
+  progressPercent: number;
+  unlocked: boolean;
+  message: string;
 }
 
 export interface DependencyPromptItem {
@@ -343,7 +550,8 @@ export interface PredefinedComparisonItem {
 }
 
 export interface CustomPackageCalculation {
-  currency: "INR" | "USD";
+  currency: SupportedCurrency;
+  billingCountry?: string;
   countryCode: string | null;
   authorityCode: string | null;
   items: CustomPackageLineSnapshot[];
@@ -357,6 +565,14 @@ export interface CustomPackageCalculation {
     discountValue: number;
     allowCouponStacking: boolean;
   } | null;
+  nextMilestone?: DiscountMilestoneProgress | null;
+  promotionCompatibilityNote?: string | null;
+  alreadyOwnedServiceCodes?: string[];
+  mockAccessSummary?: {
+    totalMappedExams: number;
+    totalPooledCredits: number;
+    hasUnlimitedSubscription: boolean;
+  };
   taxMinorUnits: number;
   totalMinorUnits: number;
   dependencyPrompts: DependencyPromptItem[];
@@ -368,17 +584,21 @@ export interface CustomPackageRecord {
   packageCode: string;
   studentId: string;
   name: string;
+  billingCountry?: string;
   countryCode: string | null;
   authorityCode: string | null;
-  currency: "INR" | "USD";
+  currency: SupportedCurrency;
   items: CustomPackageLineSnapshot[];
   subtotalMinorUnits: number;
   bundleDiscountPercent: number;
   bundleDiscountMinorUnits: number;
+  appliedDiscountRuleId?: string | null;
+  appliedDiscountRuleName?: string | null;
   taxMinorUnits: number;
   totalMinorUnits: number;
   dependencyPrompts: DependencyPromptItem[];
-  status: "draft" | "checkout_pending" | "purchased" | "cancelled";
+  status: "draft" | "quoted" | "checkout_pending" | "purchased" | "cancelled";
+  quoteExpiresAt?: string | null;
   orderNumber: string | null;
   assignedEmployeeId?: string | null;
   adminNotes?: string;
@@ -395,9 +615,14 @@ export interface StudentEntitlementRecord {
   sourcePackageCode: string | null;
   sourceCustomPackageId?: string | null;
   purchasePriceMinorUnits: number;
-  purchaseCurrency: "INR" | "USD" | null;
+  allocatedPaidMinorUnits?: number;
+  purchaseCurrency: SupportedCurrency | null;
   entitlementType: string;
   examCategory: string | null;
+  mockAccessModel?: MockAccessModel;
+  allowedExamCodes?: string[];
+  attemptsPerExam?: number;
+  unlimitedAttempts?: boolean;
   totalCredits: number;
   usedCredits: number;
   remainingCredits: number;

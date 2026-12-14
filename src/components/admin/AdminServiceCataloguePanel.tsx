@@ -1,15 +1,23 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
-import type {
-  MasterServiceRecord,
-  PortalFeatureKey,
-  ServiceConsultationConfig,
-  ServiceCountryPriceOverride,
-  ServicePricingPreviewPersona,
-  ServicePromotionConfig,
-  StudentGoal,
+import { ServiceContentMappingSection } from "@/components/admin/ServiceContentMappingSection";
+import {
+  PROMOTION_COMPATIBILITIES,
+  SUPPORTED_CURRENCIES,
+  type ContentCatalogPayload,
+  type MasterServiceRecord,
+  type PortalFeatureKey,
+  type PromotionCompatibility,
+  type ServiceConsultationConfig,
+  type ServiceContentMapping,
+  type ServiceCountryPriceOverride,
+  type ServiceMockTestConfig,
+  type ServicePricingPreviewPersona,
+  type ServicePromotionConfig,
+  type StudentGoal,
+  type SupportedCurrency,
 } from "@/types/personalisation";
 import {
   Briefcase,
@@ -184,6 +192,97 @@ const SERVICE_CATEGORIES: CategoryDefinition[] = [
     isDocOrLicensing: false,
   },
   {
+    id: "International Career Counselling",
+    label: "International Career Counselling",
+    codeSuffix: "CAREER-COUNSEL",
+    subtitle: "Comprehensive international career planning & registration strategy",
+    defaultWorkflow: "consultation_booking",
+    defaultValidityDays: 60,
+    defaultUsageLimit: 2,
+    defaultPortalFeatures: ["country_consultation", "country_discovery", "appointments"],
+    isConsultation: true,
+    isExam: false,
+    isDocOrLicensing: false,
+  },
+  {
+    id: "SOP Mapping Assistance",
+    label: "SOP Mapping Assistance",
+    codeSuffix: "SOP-MAP",
+    subtitle: "Evidence-based UK HCPC Standards of Proficiency mapping",
+    defaultWorkflow: "document_review",
+    defaultValidityDays: 90,
+    defaultUsageLimit: 1,
+    defaultPortalFeatures: ["hcpc_sop_workspace", "document_vault"],
+    isConsultation: false,
+    isExam: false,
+    isDocOrLicensing: true,
+  },
+  {
+    id: "Single Mock Examination",
+    label: "Single Mock Examination",
+    codeSuffix: "SINGLE-MOCK",
+    subtitle: "Single mapped regulator-format CBT mock test with defined attempts",
+    defaultWorkflow: "exam_access",
+    defaultValidityDays: 60,
+    defaultUsageLimit: 2,
+    defaultPortalFeatures: ["exam_centre", "performance_analytics"],
+    isConsultation: false,
+    isExam: true,
+    isDocOrLicensing: false,
+  },
+  {
+    id: "Mock Examination Package",
+    label: "Mock Examination Package",
+    codeSuffix: "MOCK-PACK",
+    subtitle: "Curated multi-exam mock bundle with attempts per mapped exam",
+    defaultWorkflow: "exam_access",
+    defaultValidityDays: 180,
+    defaultUsageLimit: 10,
+    defaultPortalFeatures: ["exam_centre", "performance_analytics"],
+    isConsultation: false,
+    isExam: true,
+    isDocOrLicensing: false,
+  },
+  {
+    id: "Flexible Mock Examination Credits",
+    label: "Flexible Mock Examination Credits",
+    codeSuffix: "MOCK-CREDITS",
+    subtitle: "Pooled mock test credits redeemable across an exam library",
+    defaultWorkflow: "exam_access",
+    defaultValidityDays: 180,
+    defaultUsageLimit: 10,
+    defaultPortalFeatures: ["exam_centre", "performance_analytics"],
+    isConsultation: false,
+    isExam: true,
+    isDocOrLicensing: false,
+  },
+  {
+    id: "Topic-Wise Practice",
+    label: "Topic-Wise Practice",
+    codeSuffix: "TOPIC-PRAC",
+    subtitle: "Subject & clinical system targeted question practice",
+    defaultWorkflow: "study_access",
+    defaultValidityDays: 90,
+    defaultUsageLimit: 500,
+    defaultPortalFeatures: ["topic_practice", "performance_analytics"],
+    isConsultation: false,
+    isExam: true,
+    isDocOrLicensing: false,
+  },
+  {
+    id: "Combined Services",
+    label: "Combined Services",
+    codeSuffix: "COMBINED",
+    subtitle: "Composite service combining mock exams, coaching & documentation",
+    defaultWorkflow: "licensing_application",
+    defaultValidityDays: 180,
+    defaultUsageLimit: 5,
+    defaultPortalFeatures: ["exam_centre", "document_vault", "coaching_programme"],
+    isConsultation: false,
+    isExam: true,
+    isDocOrLicensing: true,
+  },
+  {
     id: "Other Services",
     label: "Other Services",
     codeSuffix: "SERVICE",
@@ -302,10 +401,15 @@ interface EditorFormState {
   category: string;
   isGlobal: boolean;
   countryCode: string;
+  applicableCountries: string[];
   authorityCode: string;
   examCategory: string;
   description: string;
   applicableGoals: StudentGoal[];
+  allowUpgrade: boolean;
+  promotionCompatibility: PromotionCompatibility;
+  mockTestConfig: ServiceMockTestConfig;
+  contentMapping: ServiceContentMapping;
   // India INR
   inrOrigMajor: string;
   inrPromoMajor: string;
@@ -329,7 +433,7 @@ interface EditorFormState {
   promoStartsAt: string;
   promoEndsAt: string;
   promoMaxRedemptions: string;
-  promoCurrencies: ("INR" | "USD")[];
+  promoCurrencies: SupportedCurrency[];
   promoApplicationMode: "automatic" | "manual";
   promoCouponCode: string;
   promoBadgeLabel: string;
@@ -440,6 +544,51 @@ function toLocalDateInput(iso?: string | null): string {
   return d.toISOString().slice(0, 10);
 }
 
+function defaultMockTestConfig(isExam: boolean, categoryName = ""): ServiceMockTestConfig {
+  const low = categoryName.toLowerCase();
+  const accessModel = !isExam
+    ? "none"
+    : low.includes("single")
+      ? "single_exam"
+      : low.includes("flexible") || low.includes("credit")
+        ? "flexible_credits"
+        : low.includes("mock")
+          ? "specific_exams"
+          : "none";
+  return {
+    accessModel,
+    mappedExamIds: [],
+    mappedExamCodes: [],
+    includeFuturePublishedExams: false,
+    attemptsPerExam: 1,
+    pooledCredits: accessModel === "flexible_credits" ? 10 : 0,
+    unlimitedAttempts: false,
+    allowReview: true,
+    allowExplanations: true,
+    allowPerformanceAnalytics: true,
+    allowTopicAnalysis: true,
+    allowWeaknessIdentification: true,
+    allowExamHistory: true,
+    allowRecommendedResources: true,
+    allowCoachingRecommendations: true,
+    allowReset: false,
+    retakePolicy: "immediate",
+  };
+}
+
+function defaultContentMapping(): ServiceContentMapping {
+  return {
+    studyMaterialIds: [],
+    questionBankCategories: [],
+    questionBankTopics: [],
+    questionPracticeLimit: null,
+    coachingProgrammeCodes: [],
+    assignedProfessorIds: [],
+    documentWorkflowTemplate: null,
+    combinedServiceCodes: [],
+  };
+}
+
 function defaultFormState(categoryName = "One-on-One Consultation"): EditorFormState {
   const cat = getCategoryDef(categoryName);
   return {
@@ -449,9 +598,14 @@ function defaultFormState(categoryName = "One-on-One Consultation"): EditorFormS
     category: cat.id,
     isGlobal: true,
     countryCode: "GLOBAL",
+    applicableCountries: [],
     authorityCode: "",
     examCategory: "",
     description: "",
+    allowUpgrade: true,
+    promotionCompatibility: "best_discount",
+    mockTestConfig: defaultMockTestConfig(cat.isExam, cat.id),
+    contentMapping: defaultContentMapping(),
     applicableGoals: cat.isConsultation
       ? ["country_guidance", "personal_mentorship"]
       : cat.isExam
@@ -545,9 +699,18 @@ function formFromService(s: MasterServiceRecord): EditorFormState {
     category: cat.id,
     isGlobal: !s.countryCode,
     countryCode: s.countryCode || "GLOBAL",
+    applicableCountries: s.applicableCountries || (s.countryCode ? [s.countryCode] : []),
     authorityCode: s.authorityCode || "",
     examCategory: s.examCategory || "",
     description: s.description,
+    allowUpgrade: s.allowUpgrade ?? true,
+    promotionCompatibility: s.promotionCompatibility || "best_discount",
+    mockTestConfig: s.mockTestConfig
+      ? { ...defaultMockTestConfig(cat.isExam, cat.id), ...s.mockTestConfig }
+      : defaultMockTestConfig(cat.isExam, cat.id),
+    contentMapping: s.contentMapping
+      ? { ...defaultContentMapping(), ...s.contentMapping }
+      : defaultContentMapping(),
     applicableGoals: s.applicableGoals || [],
     inrOrigMajor: String(inrOrigMajor),
     inrPromoMajor: inrPromoMajor === "" ? "" : String(inrPromoMajor),
@@ -631,9 +794,29 @@ export function AdminServiceCataloguePanel({
   );
   const [previewLoading, setPreviewLoading] = useState(false);
   const [historyService, setHistoryService] = useState<MasterServiceRecord | null>(null);
+  const [contentCatalog, setContentCatalog] = useState<ContentCatalogPayload | null>(null);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [expandedInspectorCode, setExpandedInspectorCode] = useState<string | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingCatalog(true);
+    void apiClient
+      .get<{ catalog: ContentCatalogPayload }>("/services/admin/content-catalog")
+      .then((res) => {
+        if (active && res?.catalog) setContentCatalog(res.catalog);
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (active) setLoadingCatalog(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const activeCategoryDef = useMemo(() => getCategoryDef(form.category), [form.category]);
 
@@ -718,6 +901,9 @@ export function AdminServiceCataloguePanel({
         portalFeatures: editingCode ? prev.portalFeatures : [...cat.defaultPortalFeatures],
         deliveryWorkflowType: editingCode ? prev.deliveryWorkflowType : cat.defaultWorkflow,
         promoEnabled: editingCode ? prev.promoEnabled : cat.isConsultation,
+        mockTestConfig: editingCode
+          ? prev.mockTestConfig
+          : defaultMockTestConfig(cat.isExam, cat.id),
         applicableGoals: editingCode
           ? prev.applicableGoals
           : cat.isConsultation
@@ -891,10 +1077,15 @@ export function AdminServiceCataloguePanel({
         form.isGlobal || !form.countryCode || form.countryCode === "GLOBAL"
           ? null
           : form.countryCode.trim().toUpperCase(),
+      applicableCountries: form.isGlobal ? [] : form.applicableCountries,
       authorityCode: form.authorityCode.trim() ? form.authorityCode.trim().toUpperCase() : null,
       examCategory: form.examCategory.trim() ? form.examCategory.trim().toUpperCase() : null,
       description: form.description.trim(),
       applicableGoals: form.applicableGoals,
+      allowUpgrade: form.allowUpgrade,
+      promotionCompatibility: form.promotionCompatibility,
+      mockTestConfig: form.mockTestConfig,
+      contentMapping: form.contentMapping,
       deliverables: splitLines(form.deliverablesText),
       exclusions: splitLines(form.exclusionsText),
       requiredDocuments: splitLines(form.requiredDocumentsText),
@@ -1705,92 +1896,116 @@ export function AdminServiceCataloguePanel({
                       </div>
                       {form.countryOverrides.length === 0 ? (
                         <p className="text-[10px] text-[var(--ps-text-muted)]">
-                          Optional: Override the flat international price for specific countries (e.g. UAE, UK).
+                          Optional: Add independent billing-country overrides (GBP, CAD, AUD, EUR, AED, USD) with optional effective date windows.
                         </p>
                       ) : (
                         <div className="space-y-2">
                           {form.countryOverrides.map((ov, idx) => (
                             <div
                               key={`${ov.countryCode}-${idx}`}
-                              className="grid grid-cols-12 items-center gap-1.5"
+                              className="space-y-1.5 rounded-lg border border-[var(--ps-border)] bg-[var(--ps-surface)] p-2"
                             >
-                              <select
-                                value={ov.countryCode}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setForm((prev) => ({
-                                    ...prev,
-                                    countryOverrides: prev.countryOverrides.map((row, i) =>
-                                      i === idx ? { ...row, countryCode: val } : row
-                                    ),
-                                  }));
-                                }}
-                                className="ps-input col-span-5 rounded-lg px-2 py-1 text-[11px]"
-                              >
-                                {OVERRIDE_COUNTRY_OPTIONS.map((c) => (
-                                  <option key={c.code} value={c.code}>
-                                    {c.label}
-                                  </option>
-                                ))}
-                              </select>
-                              <input
-                                type="number"
-                                min={0}
-                                value={Math.round(ov.amountMinorUnits / 100)}
-                                onChange={(e) => {
-                                  const major = Math.max(0, Number(e.target.value || 0));
-                                  setForm((prev) => ({
-                                    ...prev,
-                                    countryOverrides: prev.countryOverrides.map((row, i) =>
-                                      i === idx ? { ...row, amountMinorUnits: major * 100 } : row
-                                    ),
-                                  }));
-                                }}
-                                placeholder="USD $"
-                                className="ps-input col-span-3 rounded-lg px-2 py-1 text-[11px]"
-                              />
-                              <input
-                                type="number"
-                                min={0}
-                                value={
-                                  ov.promoAmountMinorUnits !== null &&
-                                  ov.promoAmountMinorUnits !== undefined
-                                    ? Math.round(ov.promoAmountMinorUnits / 100)
-                                    : ""
-                                }
-                                onChange={(e) => {
-                                  const raw = e.target.value.trim();
-                                  setForm((prev) => ({
-                                    ...prev,
-                                    countryOverrides: prev.countryOverrides.map((row, i) =>
-                                      i === idx
-                                        ? {
-                                            ...row,
-                                            promoAmountMinorUnits:
-                                              raw === "" ? null : Math.max(0, Number(raw)) * 100,
-                                          }
-                                        : row
-                                    ),
-                                  }));
-                                }}
-                                placeholder="Promo $"
-                                className="ps-input col-span-3 rounded-lg px-2 py-1 text-[11px]"
-                              />
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setForm((prev) => ({
-                                    ...prev,
-                                    countryOverrides: prev.countryOverrides.filter(
-                                      (_, i) => i !== idx
-                                    ),
-                                  }))
-                                }
-                                className="col-span-1 flex justify-center text-[var(--ps-rose)]"
-                                aria-label="Remove override"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
+                              <div className="grid grid-cols-12 items-center gap-1.5">
+                                <select
+                                  value={ov.countryCode}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      countryOverrides: prev.countryOverrides.map((row, i) =>
+                                        i === idx ? { ...row, countryCode: val } : row
+                                      ),
+                                    }));
+                                  }}
+                                  className="ps-input col-span-6 rounded-lg px-2 py-1 text-[11px]"
+                                >
+                                  {OVERRIDE_COUNTRY_OPTIONS.map((c) => (
+                                    <option key={c.code} value={c.code}>
+                                      {c.label}
+                                    </option>
+                                  ))}
+                                </select>
+                                <select
+                                  value={ov.currency}
+                                  onChange={(e) => {
+                                    const val = e.target.value as SupportedCurrency;
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      countryOverrides: prev.countryOverrides.map((row, i) =>
+                                        i === idx ? { ...row, currency: val } : row
+                                      ),
+                                    }));
+                                  }}
+                                  aria-label="Override currency"
+                                  className="ps-input col-span-5 rounded-lg px-2 py-1 text-[11px]"
+                                >
+                                  {SUPPORTED_CURRENCIES.map((c) => (
+                                    <option key={c} value={c}>
+                                      {c}
+                                    </option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      countryOverrides: prev.countryOverrides.filter(
+                                        (_, i) => i !== idx
+                                      ),
+                                    }))
+                                  }
+                                  className="col-span-1 flex justify-center text-[var(--ps-rose)]"
+                                  aria-label="Remove override"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={Math.round(ov.amountMinorUnits / 100)}
+                                  onChange={(e) => {
+                                    const major = Math.max(0, Number(e.target.value || 0));
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      countryOverrides: prev.countryOverrides.map((row, i) =>
+                                        i === idx ? { ...row, amountMinorUnits: major * 100 } : row
+                                      ),
+                                    }));
+                                  }}
+                                  placeholder="Standard Price"
+                                  className="ps-input rounded-lg px-2 py-1 text-[11px]"
+                                />
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={
+                                    ov.promoAmountMinorUnits !== null &&
+                                    ov.promoAmountMinorUnits !== undefined
+                                      ? Math.round(ov.promoAmountMinorUnits / 100)
+                                      : ""
+                                  }
+                                  onChange={(e) => {
+                                    const raw = e.target.value.trim();
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      countryOverrides: prev.countryOverrides.map((row, i) =>
+                                        i === idx
+                                          ? {
+                                              ...row,
+                                              promoAmountMinorUnits:
+                                                raw === "" ? null : Math.max(0, Number(raw)) * 100,
+                                            }
+                                          : row
+                                      ),
+                                    }));
+                                  }}
+                                  placeholder="Promo Price (optional)"
+                                  className="ps-input rounded-lg px-2 py-1 text-[11px]"
+                                />
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -2030,11 +2245,43 @@ export function AdminServiceCataloguePanel({
                 )}
               </section>
 
-              {/* SECTION 4: Category-Specific Configuration */}
-              <section className="ps-card rounded-xl p-4 space-y-3">
+              {/* SECTION 4: Content Mapping & Category-Specific Configuration */}
+              <section className="ps-card rounded-xl p-4 space-y-4">
                 <h4 className="font-semibold text-[var(--ps-text-primary)]">
-                  4. {activeCategoryDef.label} Configuration
+                  4. {activeCategoryDef.label} Content Mapping &amp; Configuration
                 </h4>
+
+                <ServiceContentMappingSection
+                  category={form.category}
+                  currentServiceCode={form.code}
+                  catalog={contentCatalog}
+                  loadingCatalog={loadingCatalog}
+                  allServices={services}
+                  mockTestConfig={form.mockTestConfig}
+                  contentMapping={form.contentMapping}
+                  onChangeMockConfig={(nextMock) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      mockTestConfig: nextMock,
+                      usageLimit:
+                        nextMock.accessModel === "specific_exams" ||
+                        nextMock.accessModel === "single_exam"
+                          ? String(
+                              Math.max(
+                                1,
+                                nextMock.mappedExamCodes.length *
+                                  Math.max(1, nextMock.attemptsPerExam || 1)
+                              )
+                            )
+                          : nextMock.accessModel === "flexible_credits"
+                            ? String(Math.max(1, nextMock.pooledCredits || 1))
+                            : prev.usageLimit,
+                    }))
+                  }
+                  onChangeContentMapping={(nextMap) =>
+                    setForm((prev) => ({ ...prev, contentMapping: nextMap }))
+                  }
+                />
 
                 {activeCategoryDef.isConsultation ? (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -2305,6 +2552,33 @@ export function AdminServiceCataloguePanel({
                       }
                     />
                     <span>Include in Custom Package Builder</span>
+                  </label>
+                  <label className="inline-flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={form.allowUpgrade}
+                      onChange={(e) => setForm({ ...form, allowUpgrade: e.target.checked })}
+                    />
+                    <span>Upgrade Eligible</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2">
+                    <span>Promo Stacking Rule:</span>
+                    <select
+                      value={form.promotionCompatibility}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          promotionCompatibility: e.target.value as PromotionCompatibility,
+                        })
+                      }
+                      className="ps-input rounded-lg px-2 py-1 text-[11px]"
+                    >
+                      {PROMOTION_COMPATIBILITIES.map((pc) => (
+                        <option key={pc} value={pc}>
+                          {pc.replace(/_/g, " ")}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                 </div>
 
@@ -2788,6 +3062,27 @@ export function AdminServiceCataloguePanel({
                     {START_TRIGGER_LABELS[s.validityStartTrigger] || "activation"} ·{" "}
                     {s.usageLimit} credit{s.usageLimit === 1 ? "" : "s"}
                   </span>
+                  {(s.mappedExamCount ?? s.mockTestConfig?.mappedExamCodes?.length ?? 0) > 0 && (
+                    <span
+                      className="rounded-lg px-2 py-0.5 font-semibold"
+                      style={{
+                        backgroundColor: "var(--ps-badge-blue-bg)",
+                        color: "var(--ps-badge-blue-text)",
+                      }}
+                    >
+                      {s.mappedExamCount ?? s.mockTestConfig?.mappedExamCodes?.length ?? 0} Mapped Mocks
+                    </span>
+                  )}
+                  {typeof s.activeStudentCount === "number" && (
+                    <span className="rounded-lg border border-[var(--ps-border)] px-2 py-0.5 text-[var(--ps-text-secondary)]">
+                      {s.activeStudentCount} Active Student{s.activeStudentCount === 1 ? "" : "s"}
+                    </span>
+                  )}
+                  {(s.countryOverrides?.length ?? 0) > 0 && (
+                    <span className="rounded-lg border border-[var(--ps-border)] px-2 py-0.5 text-[var(--ps-text-muted)]">
+                      +{s.countryOverrides!.length} Country Override(s)
+                    </span>
+                  )}
                   {s.promotionalOffer?.enabled && (
                     <span
                       className="rounded-lg px-2 py-0.5 font-semibold"
@@ -2836,6 +3131,18 @@ export function AdminServiceCataloguePanel({
                   </button>
                   <button
                     type="button"
+                    onClick={() =>
+                      setExpandedInspectorCode((prev) => (prev === s.code ? null : s.code))
+                    }
+                    className="ps-btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium"
+                  >
+                    <Layers className="h-3 w-3" />
+                    <span>
+                      {expandedInspectorCode === s.code ? "Hide Content" : "Inspect Content"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setHistoryService(s)}
                     className="ps-btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium"
                   >
@@ -2843,6 +3150,49 @@ export function AdminServiceCataloguePanel({
                     <span>History ({s.version})</span>
                   </button>
                 </div>
+
+                {expandedInspectorCode === s.code && (
+                  <div className="mt-3 w-full rounded-xl border border-[var(--ps-border)] bg-[var(--ps-surface-muted)] p-3 text-[11px]">
+                    <p className="font-semibold text-[var(--ps-text-primary)]">
+                      Mapped Content &amp; Entitlement Rules ({s.code})
+                    </p>
+                    <p className="mt-1 text-[var(--ps-text-secondary)]">
+                      Mock Access Model:{" "}
+                      <strong>{s.mockTestConfig?.accessModel || "none"}</strong> · Attempts per
+                      Mock: <strong>{s.mockTestConfig?.attemptsPerExam ?? 1}</strong> · Mapped
+                      Exams:{" "}
+                      <span className="font-mono">
+                        {s.mockTestConfig?.mappedExamCodes?.length
+                          ? s.mockTestConfig.mappedExamCodes.join(", ")
+                          : "None"}
+                      </span>
+                    </p>
+                    {(s.contentMapping?.coachingProgrammeCodes?.length ||
+                      s.contentMapping?.studyMaterialIds?.length ||
+                      s.contentMapping?.documentWorkflowTemplate ||
+                      s.contentMapping?.combinedServiceCodes?.length) ? (
+                      <p className="mt-1 text-[var(--ps-text-muted)]">
+                        Resources:{" "}
+                        {[
+                          s.contentMapping?.coachingProgrammeCodes?.length
+                            ? `Coaching: ${s.contentMapping.coachingProgrammeCodes.join(", ")}`
+                            : null,
+                          s.contentMapping?.studyMaterialIds?.length
+                            ? `${s.contentMapping.studyMaterialIds.length} Study Material(s)`
+                            : null,
+                          s.contentMapping?.documentWorkflowTemplate
+                            ? `Workflow: ${s.contentMapping.documentWorkflowTemplate}`
+                            : null,
+                          s.contentMapping?.combinedServiceCodes?.length
+                            ? `Combined: ${s.contentMapping.combinedServiceCodes.join(", ")}`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    ) : null}
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   {s.status !== "published" && (

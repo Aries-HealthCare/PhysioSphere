@@ -149,10 +149,21 @@ function PackagesContent() {
     }
   };
 
-  const formatMoney = (minor: number, cur: "INR" | "USD") =>
-    cur === "INR"
-      ? `₹${(minor / 100).toLocaleString("en-IN")}`
-      : `$${(minor / 100).toFixed(2)}`;
+  const formatMoney = (minor: number, cur: string) => {
+    const symbols: Record<string, string> = {
+      INR: "₹",
+      USD: "$",
+      GBP: "£",
+      CAD: "CA$",
+      AUD: "A$",
+      EUR: "€",
+      AED: "AED ",
+    };
+    const sym = symbols[cur] || `${cur} `;
+    return cur === "INR"
+      ? `${sym}${(minor / 100).toLocaleString("en-IN")}`
+      : `${sym}${(minor / 100).toFixed(2)}`;
+  };
 
   const studentCountry =
     studentProfile?.destinationDecision === "decided"

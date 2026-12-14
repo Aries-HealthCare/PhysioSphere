@@ -19,10 +19,12 @@ import {
   type AdminPackageRow,
 } from "@/components/admin/AdminPackagesAndFulfillmentPanel";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
-import type {
-  CustomPackageRecord,
-  MasterServiceRecord,
-  StudentEntitlementRecord,
+import {
+  SUPPORTED_CURRENCIES,
+  type CustomPackageRecord,
+  type MasterServiceRecord,
+  type StudentEntitlementRecord,
+  type SupportedCurrency,
 } from "@/types/personalisation";
 
 interface OrderRow {
@@ -64,15 +66,21 @@ interface DiscountRuleRow {
   name: string;
   isActive: boolean;
   priority: number;
+  applicablePackageType?: "custom_only" | "predefined_only" | "all_packages";
   minSubtotalMinorUnits: number;
+  maxSubtotalMinorUnits?: number | null;
+  thresholdOperator?: "gt" | "gte";
+  calculationBasis?: "entire_subtotal" | "excess_over_threshold";
   minDistinctServices: number;
   discountType: "percentage" | "fixed_minor_units";
   discountValue: number;
   maxDiscountCapMinorUnits: number | null;
-  applicableCurrencies: ("INR" | "USD")[];
+  applicableCurrencies: SupportedCurrency[];
   applicableCountries: string[];
+  eligibleServiceCategories?: string[];
   includedServiceCodes: string[];
   excludedServiceCodes: string[];
+  studentEligibility?: "all" | "new_registered" | "existing_students";
   allowCouponStacking: boolean;
   validFrom: string | null;
   validUntil: string | null;
@@ -85,7 +93,7 @@ interface PromotionRow {
   subtitle: string;
   originalPriceMinorUnits: number;
   promoPriceMinorUnits: number;
-  currency: "INR" | "USD";
+  currency: SupportedCurrency;
   eligibility: "all" | "newly_registered" | "undecided_destination";
   targetHref: string;
   usageLimitPerStudent: number;
@@ -203,19 +211,25 @@ function CommerceContent() {
       ...prev,
       {
         id: `custom_rule_${Date.now().toString(36)}`,
-        name: "New Custom Threshold Rule",
-        isActive: true,
+        name: "New Automatic Package Discount Tier",
+        isActive: false,
         priority: prev.length + 1,
-        minSubtotalMinorUnits: 2_000_000,
+        applicablePackageType: "custom_only",
+        minSubtotalMinorUnits: 3_000_000,
+        maxSubtotalMinorUnits: null,
+        thresholdOperator: "gt",
+        calculationBasis: "entire_subtotal",
         minDistinctServices: 1,
         discountType: "percentage",
-        discountValue: 10,
+        discountValue: 5,
         maxDiscountCapMinorUnits: null,
         applicableCurrencies: ["INR"],
-        applicableCountries: [],
+        applicableCountries: ["IN"],
+        eligibleServiceCategories: [],
         includedServiceCodes: [],
         excludedServiceCodes: [],
-        allowCouponStacking: true,
+        studentEligibility: "all",
+        allowCouponStacking: false,
         validFrom: null,
         validUntil: null,
       },
@@ -344,10 +358,10 @@ function CommerceContent() {
                 style={{ color: "var(--ps-text)" }}
               >
                 <Percent className="h-5 w-5" style={{ color: "var(--ps-accent)" }} />
-                <span>Configurable Automatic Threshold &amp; Bundle Discounts</span>
+                <span>Automatic Package Discount Rules</span>
               </h2>
               <p className="mt-1" style={{ color: "var(--ps-text-muted)" }}>
-                Evaluated server-side during custom package pricing and checkout. Maximum automatic percentage discount is capped at 80% to protect paid mock integrity.
+                Evaluated server-side across spending tiers and billing countries. Only the highest qualifying active tier applies per checkout (no multi-tier stacking); inactive tiers remain hidden from students.
               </p>
             </div>
             <div className="flex gap-2">
@@ -357,7 +371,7 @@ function CommerceContent() {
                 className="ps-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-semibold"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Add Rule</span>
+                <span>Add Discount Tier</span>
               </button>
               <button
                 type="submit"
@@ -374,29 +388,54 @@ function CommerceContent() {
             {discountRules.map((rule, idx) => (
               <div key={rule.id} className="ps-card-muted rounded-2xl p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono font-bold" style={{ color: "var(--ps-blue)" }}>
-                    Rule #{idx + 1} · {rule.id}
-                  </span>
-                  <label className="flex items-center gap-2 font-semibold" style={{ color: "var(--ps-text)" }}>
-                    <input
-                      type="checkbox"
-                      checked={rule.isActive}
-                      onChange={(e) =>
-                        setDiscountRules((prev) =>
-                          prev.map((r, i) =>
-                            i === idx ? { ...r, isActive: e.target.checked } : r
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono font-bold" style={{ color: "var(--ps-blue)" }}>
+                      Tier #{idx + 1} · {rule.id}
+                    </span>
+                    <span
+                      className="rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase"
+                      style={{
+                        background: rule.isActive ? "var(--ps-emerald-soft)" : "var(--ps-muted-surface)",
+                        color: rule.isActive ? "var(--ps-emerald)" : "var(--ps-text-muted)",
+                      }}
+                    >
+                      {rule.isActive ? "Active for Students" : "Inactive / Admin Approval Pending"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <label className="flex items-center gap-2 font-semibold" style={{ color: "var(--ps-text)" }}>
+                      <input
+                        type="checkbox"
+                        checked={rule.isActive}
+                        onChange={(e) =>
+                          setDiscountRules((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, isActive: e.target.checked } : r
+                            )
                           )
-                        )
-                      }
-                    />
-                    <span>Active</span>
-                  </label>
+                        }
+                      />
+                      <span>Active</span>
+                    </label>
+                    {discountRules.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDiscountRules((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        className="text-[11px] font-semibold hover:underline"
+                        style={{ color: "var(--ps-rose)" }}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="sm:col-span-2">
                     <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
-                      Rule Display Name
+                      Rule Name
                     </label>
                     <input
                       type="text"
@@ -412,7 +451,87 @@ function CommerceContent() {
 
                   <div>
                     <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
-                      Min Subtotal (Major Currency)
+                      Applicable Package Type
+                    </label>
+                    <select
+                      value={rule.applicablePackageType || "custom_only"}
+                      onChange={(e) =>
+                        setDiscountRules((prev) =>
+                          prev.map((r, i) =>
+                            i === idx
+                              ? {
+                                  ...r,
+                                  applicablePackageType: e.target.value as
+                                    | "custom_only"
+                                    | "predefined_only"
+                                    | "all_packages",
+                                }
+                              : r
+                          )
+                        )
+                      }
+                      className="ps-input w-full rounded-xl px-3 py-2"
+                    >
+                      <option value="custom_only">Student Custom Packages Only</option>
+                      <option value="predefined_only">Predefined Packages Only</option>
+                      <option value="all_packages">All Packages</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
+                      Student Eligibility
+                    </label>
+                    <select
+                      value={rule.studentEligibility || "all"}
+                      onChange={(e) =>
+                        setDiscountRules((prev) =>
+                          prev.map((r, i) =>
+                            i === idx
+                              ? {
+                                  ...r,
+                                  studentEligibility: e.target.value as
+                                    | "all"
+                                    | "new_registered"
+                                    | "existing_students",
+                                }
+                              : r
+                          )
+                        )
+                      }
+                      className="ps-input w-full rounded-xl px-3 py-2"
+                    >
+                      <option value="all">All Registered Students</option>
+                      <option value="new_registered">Newly Registered Students Only</option>
+                      <option value="existing_students">Existing Students Only</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
+                      Threshold Operator
+                    </label>
+                    <select
+                      value={rule.thresholdOperator || "gt"}
+                      onChange={(e) =>
+                        setDiscountRules((prev) =>
+                          prev.map((r, i) =>
+                            i === idx
+                              ? { ...r, thresholdOperator: e.target.value as "gt" | "gte" }
+                              : r
+                          )
+                        )
+                      }
+                      className="ps-input w-full rounded-xl px-3 py-2"
+                    >
+                      <option value="gt">Strictly Greater Than (&gt;)</option>
+                      <option value="gte">At Least (&ge;)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
+                      Min Eligible Subtotal (Major)
                     </label>
                     <input
                       type="number"
@@ -436,24 +555,58 @@ function CommerceContent() {
 
                   <div>
                     <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
-                      Min Distinct Services
+                      Max Subtotal Cap (Major, optional)
                     </label>
                     <input
                       type="number"
-                      min={1}
-                      max={20}
-                      value={rule.minDistinctServices}
+                      min={0}
+                      placeholder="No upper limit"
+                      value={
+                        rule.maxSubtotalMinorUnits ? Math.round(rule.maxSubtotalMinorUnits / 100) : ""
+                      }
                       onChange={(e) =>
                         setDiscountRules((prev) =>
                           prev.map((r, i) =>
                             i === idx
-                              ? { ...r, minDistinctServices: Number(e.target.value || 1) }
+                              ? {
+                                  ...r,
+                                  maxSubtotalMinorUnits: e.target.value
+                                    ? Math.max(0, Number(e.target.value) * 100)
+                                    : null,
+                                }
                               : r
                           )
                         )
                       }
                       className="ps-input w-full rounded-xl px-3 py-2"
                     />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
+                      Calculation Basis
+                    </label>
+                    <select
+                      value={rule.calculationBasis || "entire_subtotal"}
+                      onChange={(e) =>
+                        setDiscountRules((prev) =>
+                          prev.map((r, i) =>
+                            i === idx
+                              ? {
+                                  ...r,
+                                  calculationBasis: e.target.value as
+                                    | "entire_subtotal"
+                                    | "excess_over_threshold",
+                                }
+                              : r
+                          )
+                        )
+                      }
+                      className="ps-input w-full rounded-xl px-3 py-2"
+                    >
+                      <option value="entire_subtotal">Entire Eligible Subtotal</option>
+                      <option value="excess_over_threshold">Amount Exceeding Threshold Only</option>
+                    </select>
                   </div>
 
                   <div>
@@ -483,7 +636,7 @@ function CommerceContent() {
 
                   <div>
                     <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
-                      Discount Value ({rule.discountType === "percentage" ? "%" : "Minor"})
+                      Discount Value ({rule.discountType === "percentage" ? "%" : "Minor Units"})
                     </label>
                     <input
                       type="number"
@@ -505,22 +658,107 @@ function CommerceContent() {
 
                   <div>
                     <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
-                      Priority Order
+                      Min Distinct Services / Priority
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="number"
+                        min={1}
+                        max={20}
+                        title="Min Distinct Services"
+                        value={rule.minDistinctServices}
+                        onChange={(e) =>
+                          setDiscountRules((prev) =>
+                            prev.map((r, i) =>
+                              i === idx
+                                ? { ...r, minDistinctServices: Number(e.target.value || 1) }
+                                : r
+                            )
+                          )
+                        }
+                        className="ps-input w-full rounded-xl px-2.5 py-2"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        max={100}
+                        title="Rule Priority"
+                        value={rule.priority}
+                        onChange={(e) =>
+                          setDiscountRules((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, priority: Number(e.target.value || 1) } : r
+                            )
+                          )
+                        }
+                        className="ps-input w-full rounded-xl px-2.5 py-2"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
+                      Billing Countries (comma codes)
                     </label>
                     <input
-                      type="number"
-                      min={1}
-                      max={100}
-                      value={rule.priority}
+                      type="text"
+                      placeholder="IN (empty = Global)"
+                      value={(rule.applicableCountries || []).join(", ")}
                       onChange={(e) =>
                         setDiscountRules((prev) =>
                           prev.map((r, i) =>
-                            i === idx ? { ...r, priority: Number(e.target.value || 1) } : r
+                            i === idx
+                              ? {
+                                  ...r,
+                                  applicableCountries: e.target.value
+                                    .split(",")
+                                    .map((c) => c.trim().toUpperCase())
+                                    .filter(Boolean),
+                                }
+                              : r
                           )
                         )
                       }
                       className="ps-input w-full rounded-xl px-3 py-2"
                     />
+                  </div>
+
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <label className="mb-1 block font-medium" style={{ color: "var(--ps-text-muted)" }}>
+                      Applicable Currencies
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {SUPPORTED_CURRENCIES.map((cur) => {
+                        const checked = rule.applicableCurrencies.includes(cur);
+                        return (
+                          <label
+                            key={cur}
+                            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px]"
+                            style={{ borderColor: "var(--ps-border)", color: "var(--ps-text)" }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) =>
+                                setDiscountRules((prev) =>
+                                  prev.map((r, i) =>
+                                    i === idx
+                                      ? {
+                                          ...r,
+                                          applicableCurrencies: e.target.checked
+                                            ? Array.from(new Set([...r.applicableCurrencies, cur]))
+                                            : r.applicableCurrencies.filter((c) => c !== cur),
+                                        }
+                                      : r
+                                  )
+                                )
+                              }
+                            />
+                            <span>{cur}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   <div className="flex items-end pb-2">
