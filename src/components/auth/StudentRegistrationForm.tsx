@@ -6,6 +6,7 @@ import {
   AlertCircle,
   Camera,
   CheckCircle2,
+  Crop,
   Globe2,
   Loader2,
   MailCheck,
@@ -85,6 +86,7 @@ export function StudentRegistrationForm() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
   const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(null);
+  const [originalPhotoSource, setOriginalPhotoSource] = useState<string | null>(null);
   const [cropSource, setCropSource] = useState<string | null>(null);
 
   const [destinationDecision, setDestinationDecision] = useState<"decided" | "not_decided">(
@@ -162,10 +164,12 @@ export function StudentRegistrationForm() {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
+        setOriginalPhotoSource(reader.result);
         setCropSource(reader.result);
       }
     };
     reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   const handleDecisionChange = (decision: "decided" | "not_decided") => {
@@ -414,7 +418,7 @@ export function StudentRegistrationForm() {
               Profile Photograph (Optional for Registration, Used on 3D Student ID)
             </h2>
             <p className="mt-1 text-xs text-slate-400">
-              Upload a clear headshot (JPEG, PNG, or WebP). You can crop and center it before saving.
+              Upload a clear headshot (JPEG, PNG, or WebP). Drag to reposition and zoom to adjust before saving.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <label className="btn-cerulean cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold">
@@ -427,14 +431,27 @@ export function StudentRegistrationForm() {
                 />
               </label>
               {avatarDataUrl && (
-                <button
-                  type="button"
-                  onClick={() => setAvatarDataUrl(null)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-xs text-slate-300 hover:bg-white/5"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Remove</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setCropSource(originalPhotoSource || avatarDataUrl)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-2 text-xs font-semibold text-[#FFE5A0] hover:bg-[#D4AF37]/20"
+                  >
+                    <Crop className="h-3.5 w-3.5" />
+                    <span>Adjust Photo</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAvatarDataUrl(null);
+                      setOriginalPhotoSource(null);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-xs text-slate-300 hover:bg-white/5"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Remove</span>
+                  </button>
+                </>
               )}
             </div>
           </div>
