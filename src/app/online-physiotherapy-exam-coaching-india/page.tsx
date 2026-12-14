@@ -205,8 +205,14 @@ export default function PanIndiaOnlineCoachingPage() {
         <div id="pan-india-form" className="scroll-mt-24">
           <SmartEnquiryForm
             sourcePage="/online-physiotherapy-exam-coaching-india/"
-            heading="Start Your Online Licensure Preparation From Anywhere in India"
-            subheading="Tell us your city, qualification, and preferred country to schedule a 1-on-1 counseling call."
+            formId="online_coaching_enquiry_form"
+            formType="coaching_enquiry"
+            formName="Online Coaching Enquiry Form"
+            leadSubsource="online_coaching"
+            interestedServiceName="Examination Coaching Programme"
+            submitLabel="Get Personalised Guidance"
+            heading="Enquire About Online Licensure Preparation From Anywhere in India"
+            subheading="Tell us your qualification, target country, and exam timeline so our faculty can recommend a structured study roadmap."
           />
         </div>
       </section>

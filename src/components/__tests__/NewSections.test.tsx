@@ -40,13 +40,11 @@ describe("New cinematic sections & interactive features", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("validates required Full Name in consultation form and renders exact design credit in footer", () => {
+  it("validates mandatory fields in LeadCaptureForm and renders exact design credit in footer", () => {
     render(<ContactFooterSection defaultPathwayId="npte" />);
 
-    // Clicking Send via WhatsApp with empty name triggers accessible alert
-    const waBtn = screen.getByRole("link", { name: /Send via WhatsApp/i });
-    fireEvent.click(waBtn);
-    expect(screen.getByRole("alert")).toHaveTextContent(/enter your full name/i);
+    fireEvent.click(screen.getByRole("button", { name: /Submit My Enquiry/i }));
+    expect(screen.getAllByRole("alert").length).toBeGreaterThanOrEqual(3);
 
     // Exact mandatory design credit line
     expect(

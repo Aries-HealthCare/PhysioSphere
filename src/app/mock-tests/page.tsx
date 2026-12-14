@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { LeadCaptureForm } from "@/components/LeadCaptureForm";
 import { FullMockTestTool } from "@/components/tools/FullMockTestTool";
 import { ALL_PATHWAY_DETAILS } from "@/data/pathwayDetails";
 import { buildPageMetadata } from "@/lib/seo";
@@ -96,6 +97,22 @@ export default function MockTestsPage() {
               <span>View Published Books</span>
             </Link>
           </div>
+        </div>
+
+        <div id="mock-test-enquiry" className="scroll-mt-24">
+          <LeadCaptureForm
+            formType="mock_test_enquiry"
+            formName="Mock Tests Enquiry Form"
+            formId="mock_tests_enquiry_form"
+            originatingPage="/mock-tests/"
+            leadSubsource="mock_tests"
+            defaultPathwayId="dha"
+            interestedServiceName="Paid Mock Examination Series"
+            badgeText="Exam Simulation & Question Bank Guidance"
+            heading="Enquire About Full-Length Paid Mock Examination Packages"
+            subheading="Want recommendations on DHA Prometric, DOH, MOH, NPTE, CPTE, or APC mock test bundles matched to your exam date? Submit an enquiry below."
+            submitLabel="Enquire About Mock Tests"
+          />
         </div>
       </section>
     </PageShell>

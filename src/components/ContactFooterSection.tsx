@@ -1,47 +1,31 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
-  Calendar,
-  Check,
   ChevronRight,
-  Copy,
-  Globe2,
-  GraduationCap,
   Instagram,
   Layers,
   Mail,
   MessageCircle,
-  PencilLine,
   Phone,
   Plane,
   ShieldCheck,
   Target,
-  User,
   Users,
 } from "lucide-react";
 import { PATHWAYS } from "@/data/pathways";
 import {
   CONTACT,
   buildDesignerWhatsAppUrl,
-  buildMailtoUrl,
   buildWhatsAppUrl,
-  formatConsultationMessage,
 } from "@/lib/contact";
 import { BrandMark } from "@/components/BrandMark";
+import { LeadCaptureForm } from "@/components/LeadCaptureForm";
 import { MobileStickyCta } from "@/components/MobileStickyCta";
 import { trackEvent } from "@/lib/analytics";
-
-const QUALIFICATIONS = [
-  "BPT Graduate",
-  "MPT Graduate",
-  "Final Year Student",
-  "Practicing Physiotherapist",
-  "Other",
-] as const;
 
 const MENTORSHIP_PILLARS = [
   { icon: ShieldCheck, label: "Personalized Guidance" },
@@ -59,75 +43,19 @@ interface ContactFooterSectionProps {
 export function ContactFooterSection({
   defaultPathwayId = "dha",
 }: ContactFooterSectionProps) {
-  const [name, setName] = useState("");
-  const [pathwayId, setPathwayId] = useState(defaultPathwayId);
-  const [qualification, setQualification] = useState<string>(QUALIFICATIONS[0]);
-  const [message, setMessage] = useState("");
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   const [showFloatingWa, setShowFloatingWa] = useState(true);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    setPathwayId(defaultPathwayId);
-  }, [defaultPathwayId]);
 
   useEffect(() => {
     setShowFloatingWa(true);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    };
-  }, []);
-
   const selectedPathway =
-    PATHWAYS.find((p) => p.id === pathwayId) ?? PATHWAYS[0];
+    PATHWAYS.find((p) => p.id === defaultPathwayId) ?? PATHWAYS[0];
   const pathwayLabel = `${selectedPathway.code} (${selectedPathway.country})`;
 
-  const formattedMessage = formatConsultationMessage({
-    name,
-    pathwayName: pathwayLabel,
-    qualification,
-    message,
-  });
-
-  const waHref = buildWhatsAppUrl(formattedMessage);
-  const mailHref = buildMailtoUrl(
-    `PhysioSphere 1-on-1 Counseling — ${selectedPathway.code}`,
-    formattedMessage
-  );
   const floatingWaHref = buildWhatsAppUrl(
     `Hello Dr. Khyati & PhysioSphere Team, I would like 1-on-1 counseling for ${pathwayLabel} physiotherapy licensure.`
   );
-
-  const handleActionClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!name.trim()) {
-      e.preventDefault();
-      setNameError("Please enter your full name so we can personalize your brief.");
-      document.getElementById("consult-name")?.focus();
-      return;
-    }
-    setNameError(null);
-  };
-
-  const handleCopy = async () => {
-    if (!name.trim()) {
-      setNameError("Please enter your full name before copying your brief.");
-      document.getElementById("consult-name")?.focus();
-      return;
-    }
-    setNameError(null);
-    try {
-      await navigator.clipboard.writeText(formattedMessage);
-      setCopyStatus("copied");
-    } catch {
-      setCopyStatus("failed");
-    }
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => setCopyStatus("idle"), 2800);
-  };
 
   return (
     <>
@@ -284,171 +212,23 @@ export function ContactFooterSection({
               </div>
             </div>
 
-            {/* Right Column: Illuminated Gold-Bordered Consultation Brief Form */}
-            <div className="glass-obsidian rounded-3xl border-[#E2B765]/55 p-6 shadow-[0_24px_65px_-22px_rgba(0,0,0,0.85),0_0_32px_-12px_rgba(226,183,101,0.28)] sm:p-8 lg:col-span-6">
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E2B765]/50 bg-[#E2B765]/15 text-[#FFE5A0]">
-                  <Calendar className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="font-serif text-2xl font-bold text-white">
-                    Book Your{" "}
-                    <span className="text-gold-gradient">1-on-1</span>{" "}
-                    Profile Evaluation
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                    Fill in your details below to open a pre-filled brief in
-                    WhatsApp or Email, or copy it directly.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="consult-name"
-                    className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#FFE5A0] uppercase"
-                  >
-                    <User className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      Full Name <span className="text-rose-400">*</span>
-                    </span>
-                  </label>
-                  <input
-                    id="consult-name"
-                    type="text"
-                    required
-                    aria-invalid={Boolean(nameError)}
-                    aria-describedby={nameError ? "consult-name-error" : undefined}
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      if (nameError && e.target.value.trim()) setNameError(null);
-                    }}
-                    placeholder="Dr. / Your Full Name"
-                    className="mt-1.5 w-full rounded-xl border border-white/18 bg-[#050D1A]/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
-                  />
-                  {nameError && (
-                    <p
-                      id="consult-name-error"
-                      role="alert"
-                      className="mt-1.5 text-xs font-medium text-rose-300"
-                    >
-                      {nameError}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="consult-qualification"
-                    className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#FFE5A0] uppercase"
-                  >
-                    <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      Current Qualification{" "}
-                      <span className="text-rose-400">*</span>
-                    </span>
-                  </label>
-                  <select
-                    id="consult-qualification"
-                    value={qualification}
-                    onChange={(e) => setQualification(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-white/18 bg-[#050D1A]/95 px-4 py-3 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
-                  >
-                    {QUALIFICATIONS.map((q) => (
-                      <option key={q} value={q} className="bg-[#050D1A]">
-                        {q}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="consult-pathway"
-                    className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#FFE5A0] uppercase"
-                  >
-                    <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      Target Country / Licensure Pathway{" "}
-                      <span className="text-rose-400">*</span>
-                    </span>
-                  </label>
-                  <select
-                    id="consult-pathway"
-                    value={pathwayId}
-                    onChange={(e) => setPathwayId(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-white/18 bg-[#050D1A]/95 px-4 py-3 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
-                  >
-                    {PATHWAYS.map((p) => (
-                      <option key={p.id} value={p.id} className="bg-[#050D1A]">
-                        {p.code} — {p.authority} ({p.country})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="consult-message"
-                    className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#FFE5A0] uppercase"
-                  >
-                    <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Your Question or Exam Timeline (Optional)</span>
-                  </label>
-                  <textarea
-                    id="consult-message"
-                    rows={3}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="E.g., Looking for DHA Prometric coaching starting next month, or comparing HCPC vs. CORU..."
-                    className="mt-1.5 w-full rounded-xl border border-white/18 bg-[#050D1A]/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleActionClick}
-                  className="btn-emerald inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3.5 text-sm font-semibold"
-                >
-                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Send via WhatsApp</span>
-                </a>
-
-                <a
-                  href={mailHref}
-                  onClick={handleActionClick}
-                  className="btn-gold inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3.5 text-sm font-bold"
-                >
-                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Send via Email</span>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#E2B765]/40 bg-white/5 px-4 py-3.5 text-xs font-semibold text-slate-200 transition-colors hover:border-[#FFE5A0] hover:bg-white/10"
-                >
-                  {copyStatus === "copied" ? (
-                    <>
-                      <Check className="h-4 w-4 text-emerald-400" />
-                      <span>Brief Copied</span>
-                    </>
-                  ) : copyStatus === "failed" ? (
-                    <span>Copy Unavailable</span>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" />
-                      <span>Copy Brief</span>
-                    </>
-                  )}
-                </button>
-              </div>
+            {/* Right Column: Standardised Central Lead Capture Form */}
+            <div className="lg:col-span-6">
+              <LeadCaptureForm
+                formType="homepage_enquiry"
+                formName="Homepage Enquiry Form"
+                formId="homepage_enquiry_form"
+                originatingPage="/"
+                leadSubsource="homepage"
+                defaultPathwayId={defaultPathwayId}
+                badgeText="Free Global Career Guidance & Profile Evaluation"
+                heading="Get Personalised International Career Guidance"
+                subheading="Share your details below. Your enquiry is recorded directly in our PhysioSphere counselling system so an advisor can help map your licensure pathway."
+                submitLabel="Submit My Enquiry"
+                enableWhatsAppContinuation
+                enableEmailContinuation
+                enableCopyBrief
+              />
             </div>
           </div>
 

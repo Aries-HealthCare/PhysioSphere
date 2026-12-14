@@ -81,11 +81,17 @@ interface OverviewResponse {
   generatedAt: string;
   leads?: {
     totalLeads: number;
+    totalEnquiries?: number;
+    repeatEnquiries?: number;
+    googleSearchLeads?: number;
+    registeredLeads?: number;
+    duplicateConflictsPending?: number;
     newLeads: number;
     qualifiedLeads: number;
     followUpLeads: number;
     convertedLeads: number;
     leadConversionRatePercent: number;
+    leadToRegistrationRatePercent?: number;
     leadsBySource: { source: string; count: number }[];
   };
   students: {
@@ -858,12 +864,17 @@ export default function AdminDashboardPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <span style={{ color: "var(--ps-text-secondary)" }}>
-                Total Leads:{" "}
+                Unique Leads / Enquiries:{" "}
                 <strong style={{ color: "var(--ps-text-primary)" }}>
-                  {overview?.leads?.totalLeads ?? 0}
+                  {overview?.leads?.totalLeads ?? 0} /{" "}
+                  {overview?.leads?.totalEnquiries ?? overview?.leads?.totalLeads ?? 0}
                 </strong>{" "}
-                ({overview?.leads?.qualifiedLeads ?? 0} qualified ·{" "}
-                {overview?.leads?.leadConversionRatePercent ?? 0}% conv.)
+                ({overview?.leads?.registeredLeads ?? 0} reg. ·{" "}
+                {overview?.leads?.leadConversionRatePercent ?? 0}% paid conv.
+                {(overview?.leads?.duplicateConflictsPending ?? 0) > 0
+                  ? ` · ${overview?.leads?.duplicateConflictsPending} conflicts`
+                  : ""}
+                )
               </span>
               {overview?.financial && (
                 <>

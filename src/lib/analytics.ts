@@ -49,9 +49,14 @@ const BLOCKED_PII_KEYS = new Set([
   "email",
   "phone",
   "mobile",
+  "mobilenumber",
+  "callingcode",
+  "countrycallingcode",
+  "normalizedphone",
   "whatsapp",
   "address",
   "message",
+  "enquirymessage",
 ]);
 
 declare global {
@@ -143,16 +148,36 @@ export function deriveLeadSource(
     return "paid_ads";
   }
 
+  if (medium === "email" || source.includes("email") || source.includes("newsletter")) {
+    return "email_campaign";
+  }
+
+  if (source.includes("college") || source.includes("university") || medium === "campus") {
+    return "college_campaign";
+  }
+
+  if (source.includes("student_ref") || medium === "student_referral") {
+    return "student_referral";
+  }
+
   if (source.includes("whatsapp") || source === "wa" || medium === "whatsapp") {
     return "whatsapp";
   }
 
-  if (
-    medium === "social" ||
-    ["instagram", "facebook", "fb", "linkedin", "youtube", "twitter", "x"].some((s) =>
-      source.includes(s)
-    )
-  ) {
+  if (source.includes("instagram") || referrer.includes("instagram.com")) {
+    return "instagram";
+  }
+  if (source.includes("facebook") || source === "fb" || referrer.includes("facebook.com")) {
+    return "facebook";
+  }
+  if (source.includes("linkedin") || referrer.includes("linkedin.com")) {
+    return "linkedin";
+  }
+  if (source.includes("youtube") || referrer.includes("youtube.com")) {
+    return "youtube";
+  }
+
+  if (medium === "social" || source.includes("social")) {
     return "social_media";
   }
 
@@ -160,15 +185,28 @@ export function deriveLeadSource(
     return "referral";
   }
 
-  if (
-    ["google.", "bing.", "duckduckgo.", "yahoo."].some((engine) =>
-      referrer.includes(engine)
-    )
-  ) {
+  if (referrer.includes("google.")) {
+    return "google_organic";
+  }
+  if (referrer.includes("bing.")) {
+    return "bing_organic";
+  }
+  if (referrer.includes("duckduckgo.") || referrer.includes("yahoo.")) {
     return "organic_search";
   }
 
-  return "direct_website";
+  if (!referrer || referrer === "direct" || referrer === "none") {
+    return "direct_website";
+  }
+
+  if (referrer.startsWith("http")) {
+    if (referrer.includes("physiosphere.in")) {
+      return "direct_website";
+    }
+    return "referral";
+  }
+
+  return "unknown";
 }
 
 export function trackEvent(

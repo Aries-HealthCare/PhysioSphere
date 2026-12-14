@@ -596,13 +596,20 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
           </div>
         </div>
 
-        {/* 23 & 24. Smart Consultation Form */}
+        {/* 23 & 24. Country-Specific Enquiry Form */}
         <div id="book-evaluation" className="mt-12 scroll-mt-24">
           <SmartEnquiryForm
             defaultPathwayId={pathway.id}
             sourcePage={pathway.slug}
-            heading={`Book Your ${pathway.code} (${pathway.country}) Profile Evaluation`}
-            subheading={`Speak with Dr. Khyati M. Shah's team to review your BPT/MPT credentials, timeline, and personalized ${pathway.code} preparation plan across India.`}
+            formId={`pathway_${pathway.id}_enquiry`}
+            formType="country_pathway_enquiry"
+            formName={`${pathway.code} (${pathway.country}) Pathway Enquiry Form`}
+            leadSubsource="country_pathway"
+            defaultCountry={pathway.country}
+            defaultExamination={pathway.code}
+            submitLabel="Request Profile Evaluation"
+            heading={`Request Your ${pathway.code} (${pathway.country}) Profile Evaluation`}
+            subheading={`Speak with Dr. Khyati M. Shah's team to review your BPT/MPT credentials, timeline, and personalised ${pathway.code} preparation strategy.`}
           />
         </div>
 

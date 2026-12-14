@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ExternalLink, MessageCircle } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { LeadCaptureForm } from "@/components/LeadCaptureForm";
 import { BOOKS } from "@/data/books";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { buildPageMetadata } from "@/lib/seo";
@@ -128,8 +129,24 @@ export default function BooksPage() {
             href="/physiotherapy-career-evaluation/"
             className="btn-gold mt-4 inline-flex shrink-0 items-center rounded-xl px-5 py-3 text-sm font-semibold sm:mt-0"
           >
-            Book Study Plan Call
+            Run Career Eligibility Checker
           </Link>
+        </div>
+
+        <div id="books-enquiry" className="mt-10 scroll-mt-24">
+          <LeadCaptureForm
+            formType="book_study_material_enquiry"
+            formName="Study Materials & Books Enquiry Form"
+            formId="books_study_material_enquiry_form"
+            originatingPage="/books/"
+            leadSubsource="books_study_materials"
+            defaultPathwayId="dha"
+            interestedServiceName="Physiotherapy Study Materials & Published Books"
+            badgeText="Published Licensure Study Resources"
+            heading="Enquire About Licensure Books & Study Material Bundles"
+            subheading="Tell us which exam you are preparing for and we will suggest the right print books, revision manuals, and structured MCQ practice resources."
+            submitLabel="Get Personalised Guidance"
+          />
         </div>
       </section>
     </PageShell>

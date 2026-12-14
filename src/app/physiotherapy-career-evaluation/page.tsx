@@ -56,11 +56,18 @@ export default function CareerEvaluationPage() {
 
       <section className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
         <EligibilityCheckerTool />
-        <SmartEnquiryForm
-          sourcePage="/physiotherapy-career-evaluation/"
-          heading="Request Your Personalized 1-on-1 Profile Evaluation"
-          subheading="Receive honest, transparent feedback on your academic syllabus, clinical experience letters, and realistic timelines across all 9 countries."
-        />
+        <div id="career-evaluation-form" className="scroll-mt-24">
+          <SmartEnquiryForm
+            sourcePage="/physiotherapy-career-evaluation/"
+            formId="career_evaluation_enquiry_form"
+            formType="profile_evaluation"
+            formName="Career Evaluation & Eligibility Enquiry Form"
+            leadSubsource="career_evaluation"
+            submitLabel="Request Profile Evaluation"
+            heading="Request Your Personalized 1-on-1 Profile Evaluation"
+            subheading="Receive honest, transparent feedback on your academic syllabus, clinical experience letters, and realistic timelines across all 9 countries."
+          />
+        </div>
       </section>
     </PageShell>
   );

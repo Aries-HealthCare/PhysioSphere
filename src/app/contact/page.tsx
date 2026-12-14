@@ -119,7 +119,16 @@ export default function ContactPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <SmartEnquiryForm sourcePage="/contact/" />
+            <SmartEnquiryForm
+              sourcePage="/contact/"
+              formId="contact_us_enquiry_form"
+              formType="contact_us"
+              formName="Contact Us Enquiry Form"
+              leadSubsource="contact_us"
+              submitLabel="Submit My Enquiry"
+              heading="Send Your Career Enquiry to PhysioSphere"
+              subheading="Enter your contact details and career questions below. Your enquiry is securely saved in our CRM so our counselling team can guide you."
+            />
           </div>
         </div>
       </section>

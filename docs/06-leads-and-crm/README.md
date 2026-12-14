@@ -1,7 +1,7 @@
 # Volume 06 — Lead Management, Student CRM & Career Pathways Handbook
 
-**Document ID:** `PS-HB-VOL06` · **Version:** 1.0 · **Publication Date:** 2026-12-14  
-**Authoritative Modules:** `/admin/leads/` · `/admin/students/` · `/admin/crm/` · `/admin/pathways/` · `/admin/compliance/` · `leads/*` · `adminCrm.service.ts` · `pathways/*` · `documents/*` · `hcpc/*` · `coru/*`  
+**Document ID:** `PS-HB-VOL06` · **Version:** 1.1 · **Publication Date:** 2026-12-14  
+**Authoritative Modules:** `/admin/leads/` · `/admin/students/` · `/admin/crm/` · `/admin/pathways/` · `/admin/compliance/` · `LeadCaptureForm.tsx` · `leadCapture.service.ts` · `leads/*` · `adminCrm.service.ts` · `pathways/*` · `documents/*` · `hcpc/*` · `coru/*`  
 
 ---
 
@@ -17,41 +17,89 @@
 
 ## 1. Website Lead Acquisition & Conversion Workflow
 
-PhysioSphere captures prospective student leads automatically and manually through `POST /api/v1/public/leads` and `POST /api/v1/leads`.
+PhysioSphere captures every prospective student enquiry across **17 standardised public website pages** through the centralised **`LeadCaptureForm`** React component (`SmartEnquiryForm` wrapper on country/evaluation pages), proxied via `POST /api/leads/` to the central backend endpoint **`POST /api/v1/public/leads`** (`leadCapture.service.ts`). WhatsApp (`Continue on WhatsApp`), email (`Send via Email`), and `Copy Brief` actions are unlocked **only after** MongoDB confirms `persisted: true` — preventing unrecorded or lost website leads.
 
-![Website Enquiry Form](../screenshots/raw/01-public-auth/public-enquiry-form.png)
-*Figure 06-01 — Public Website Lead Enquiry Form (`public-enquiry-form.png`).*
+![Standardised Website Lead Capture Form — Desktop](../screenshots/lead-forms/homepage-enquiry-desktop-light.png)
+*Figure 06-01 — Standardised `LeadCaptureForm` on Homepage `/` (`homepage-enquiry-desktop-light.png`).*
 
-### Supported Lead Sources (`LeadModel.leadSource`)
-`direct_website`, `organic_search`, `paid_ads`, `social_media`, `whatsapp`, `cold_calling`, `email_enquiry`, `referral`, `campaign`, `manual_entry`, `csv_import`, `registered_not_purchased`.
+![Standardised Website Lead Capture Form — Mobile 390px](../screenshots/lead-forms/homepage-enquiry-mobile.png)
+*Figure 06-02 — Mobile Responsive `LeadCaptureForm` (`390×844`, `scrollWidth === innerWidth`, `homepage-enquiry-mobile.png`).*
 
-### Public Enquiry Form Field Reference (`Full Name`, `Mobile Number`, `Qualification`, `Target Country`, `Question / Exam Timeline`)
+### Dynamic Form Options & Supported Lead Sources
+- **Live Backend Dropdown Sync (`GET /api/v1/public/form-options`):** Fetches active destinations, licensing authorities, qualifications, and `privacyPolicyVersion` directly from MongoDB so public pathway dropdowns remain synchronised with Admin Configurations. Alias mapping (`cpte -> capr`, `npte -> fsbpt`, `moh -> mohap`) and non-seeded country preservation (`germany`) ensure every pathway page pre-selects its matching licensing track automatically.
+- **Supported Lead Sources (`LeadModel.leadSource`):** `direct_website`, `organic_search`, `google_organic`, `bing_organic`, `paid_ads`, `google_ads`, `meta_ads`, `social_media`, `instagram`, `facebook`, `youtube`, `linkedin`, `whatsapp`, `cold_calling`, `email_enquiry`, `referral`, `campaign`, `country_pathway`, `homepage_form`, `contact_us_form`, `mock_test_enquiry`, `manual_entry`, `csv_import`, `registered_not_purchased`.
 
-| UI Field | Backend Field | Validation & Attribution Behaviour |
+### Public Enquiry Form Field Reference
+
+| UI Field | Backend Field(s) | Validation & Attribution Behaviour |
 |---|---|---|
-| **Full Name** | `fullName` | Required (2–120 chars). Stored directly on `LeadModel`. |
-| **Mobile Number** | `phone` | Required international phone string. Primary key alongside `email` for **duplicate lead detection**. |
-| **Qualification** | `qualification` | `BPT`, `MPT`, `DPT`, `Final Year BPT`, `Other` — informs eligibility and counsellor script. |
-| **Target Country** | `preferredPathway` / `targetCountryCode` | `UK`, `IE`, `US`, `CA`, `AU`, `AE`, `Not Decided`. |
-| **Your Question or Exam Timeline (Optional)** | `enquiryMessage` | Captured directly into the first CRM activity note. |
+| **Full Name \*** | `fullName` | Required (`2–120` chars, letters/spaces/hyphens/apostrophes; rejects HTML/XSS tags). |
+| **Mobile / WhatsApp Number \*** | `countryCallingCode`, `mobileNumber`, `normalizedPhone` | Required (`+91` default with searchable calling-code selector covering 31+ countries). Validated and normalised server-side to **E.164** (e.g., `+919820123456`, `+447911223344`). |
+| **Email Address \*** | `email`, `normalizedEmail` | Required valid email, trimmed and lowercased. Does **not** require email OTP merely to submit an enquiry. |
+| **Current Qualification \*** | `qualification`, `qualificationOther` | 9 standardised options (`BPT — Currently Studying` .. `Other`). Selecting `Other` reveals mandatory custom specification (`qualificationOther`). |
+| **Target Country / Licensing Pathway \*** | `preferredPathway`, `targetCareerCountry`, `licensingPathway`, `interestedExamination` | Dynamically populated from `/api/v1/public/form-options`; auto-populated on country pages while preserving raw `originatingPage` separately. |
+| **Your Question or Exam Timeline (Optional)** | `questionOrTimeline` / `enquiryMessage` | Optional multiline notes sanitised server-side (`stripUnsafeHtml`) and recorded inside `enquiryActivities[]`. |
+| **Contact Permission & Marketing Opt-In** | `consent.contactPermission`, `consent.marketingConsent` | Explicit contact permission required prior to submission; separate timestamped marketing consent tracked with `privacyPolicyVersion`. |
+| **Security & Anti-Abuse** | `companyWebsite` (honeypot), `x-idempotency-key` | Non-empty honeypot returns `400 SPAM_BLOCKED`; client-injected CRM fields (`status`, `assignedCounsellorId`, etc.) return `400 FORBIDDEN_PUBLIC_FIELDS` on `/public/leads` and are stripped at the `/api/leads` proxy; repeated submits replay safely via `x-idempotency-key`. |
 
-**End-to-End Capture Lifecycle:** Website visitor submits form (`POST /api/v1/public/leads`) -> Backend validates phone/email -> **Duplicate Detection** merges or flags repeat enquiries instead of fragmenting CRM -> Captures UTM/source attribution -> Assigns `status: "New"` & `leadId` (`PS-XXXXXX`) -> Pushes to Admin Lead Kanban (`/admin/leads/`) & notifies Admins. When the prospect subsequently completes `/register/`, their `Lead` links (`convertedStudentUserId`) cleanly and advances to `Converted`. Students who register for free but make zero purchases within 48h+ are surfaced in **Unconverted Students / Future Prospects**!
+### Standardised 17-Route Form Inventory (`LeadCaptureForm`)
+
+| # | Route | Form Type | Default Context / Auto-Population |
+|---|---|---|---|
+| 1 | `/` | `homepage_enquiry` | Global Career Desk (`#contact`) |
+| 2 | `/contact/` | `contact_us` | General / Country Guidance |
+| 3 | `/physiotherapy-career-evaluation/` | `career_evaluation` | International Profile Evaluation |
+| 4 | `/online-physiotherapy-exam-coaching-india/` | `coaching_enquiry` | Structured Exam Coaching |
+| 5 | `/dha-physiotherapy-exam/` | `country_pathway_enquiry` | UAE — `DHA` |
+| 6 | `/doh-haad-physiotherapy-exam/` | `country_pathway_enquiry` | UAE — `DOH` |
+| 7 | `/moh-physiotherapy-exam/` | `country_pathway_enquiry` | UAE — `MOHAP` |
+| 8 | `/hcpc-registration-physiotherapy/` | `country_pathway_enquiry` | UK — `HCPC` |
+| 9 | `/cpte-canada-physiotherapy-exam/` | `country_pathway_enquiry` | Canada — `CAPR` (`CPTE Written`) |
+| 10 | `/npte-exam-preparation/` | `country_pathway_enquiry` | USA — `FSBPT` (`NPTE-PT`) |
+| 11 | `/apc-australia-physiotherapy/` | `country_pathway_enquiry` | Australia — `APC` |
+| 12 | `/coru-registration-physiotherapy/` | `country_pathway_enquiry` | Ireland — `CORU` |
+| 13 | `/germany-physiotherapy-recognition/` | `country_pathway_enquiry` | Germany — `Anerkennung` |
+| 14 | `/mock-tests/` | `mock_test_enquiry` | Paid Mock Examination Series |
+| 15 | `/books/` | `study_material_enquiry` | Preparatory Books & Study Materials |
+| 16 | `/country-comparison/` | `country_selection_counselling` | `Not Decided Yet` + Comparison Tool CTA |
+| 17 | `/pathways/` | `country_selection_counselling` | Global Pathways Guidance |
+
+### End-to-End Capture, Deduplication & Registration Linking Lifecycle
+
+![CPTE Pathway Auto-Populated Form](../screenshots/lead-forms/cpte-pathway-autopopulated-desktop.png)
+*Figure 06-03 — Country Pathway Auto-Population on `/cpte-canada-physiotherapy-exam/` (`cpte-pathway-autopopulated-desktop.png`).*
+
+![Post-Persistence Confirmation & Actions](../screenshots/lead-forms/cpte-pathway-confirmation-desktop.png)
+*Figure 06-04 — Animated Confirmation Card unlocked strictly after backend persistence (`cpte-pathway-confirmation-desktop.png`).*
+
+![Zero-PII Registration Prefill](../screenshots/lead-forms/register-prefilled-from-lead.png)
+*Figure 06-05 — Free Student Registration (`/register/`) safely prefilled via `sessionStorage` with zero PII in URL query parameters (`register-prefilled-from-lead.png`).*
+
+1. **Persistence & Acknowledgement:** Visitor submits form -> `/api/leads` proxies to `POST /api/v1/public/leads` -> `LeadModel` assigns `leadId` (`PS-XXXXXXXX`) and `enquiryRef` (`ENQ-XXXXXXXX`), schedules a 24-hour counsellor follow-up task, dispatches an immediate **Lead Acknowledgement Email** (`send_lead_acknowledgement_email` background retry queue on transient SMTP failures), and fans out an Admin in-app notification pointing directly to `/admin/leads/?leadId=<leadId>`.
+2. **Repeat Deduplication vs Conflict Protection:** Repeat submissions matching both normalised email and E.164 phone preserve the original `leadId` and `firstTouchAttribution`, increment `enquiryCount`, append to `enquiryActivities[]`, and update `latestTouchAttribution`. Cross-identity collisions (e.g., Email A + Phone B) do **not** overwrite either profile — `duplicateFlags.hasConflict` flags all involved leads for authorised Admin resolution (`PATCH /api/v1/leads/:leadId/duplicate-review`).
+3. **Zero-PII Student Registration Prefill & Paid Conversion Separation:** Clicking `Create Your Free Student Account` stores short-lived (30-min TTL) form metadata in `sessionStorage` (`physiosphere_lead_reg_prefill_v1`) so `/register/` opens with zero PII in `window.location.search`. Completing free registration/email verification links `linkedStudentId` and updates `registrationStatus` (`registered_unverified` -> `registered_verified`) **without** falsifying commercial status (`status` stays in pre-purchase CRM progression until verified payment webhook/reconciliation promotes `status: "Converted"` / `paymentStatus: "paid"`).
 
 ---
 
 ## 2. Lead Management & Sales Pipeline Operations
 
-![Admin Lead Pipeline Kanban Annotated](../screenshots/annotated/fig-10-admin-leads-kanban-annotated.png)
-*Figure 10 — Lead Management Kanban Pipeline & Attribution Filters (`fig-10-admin-leads-kanban-annotated.png`).*
+![Admin Notification Deep Link](../screenshots/lead-forms/admin-notification-bell.png)
+*Figure 06-06 — Admin Notification Bell surfacing new website enquiries with one-click deep-link to `/admin/leads/?leadId=...` (`admin-notification-bell.png`).*
+
+![Admin Lead CRM Drawer — Light Mode](../screenshots/lead-forms/admin-leads-crm-light.png)
+*Figure 06-07 — Admin Lead Details Drawer in Light Mode showing E.164 phone, attribution, enquiry timeline, and status indicators (`admin-leads-crm-light.png`).*
+
+![Admin Lead CRM Drawer — Dark Mode](../screenshots/lead-forms/admin-leads-crm-dark.png)
+*Figure 06-08 — Admin Lead Management Table & Drawer in Dark Mode (`admin-leads-crm-dark.png`).*
 
 **Navigation:** `Admin Dashboard -> Executive Workspace -> Lead Management (/admin/leads/)`  
-**Required Permission:** `leads:read` (Modify/Assign/Convert: `leads:write`). Note: Counsellors see assigned/permitted scopes; restricted sales staff do not freely pull other reps' confidential logs unless authorised.
+**Required Permission:** `leads:read` (Modify/Assign/Conflict Review/Convert: `leads:write`; CSV Export: `leads:export`). Note: Counsellors see assigned/permitted country scopes; restricted sales staff do not freely pull other reps' confidential logs unless authorised.
 
 ### Lead Operations Step-by-Step
 - **Manual Lead Creation & CSV/Excel Import:** Click **+ Add New Lead** or **Import CSV** (`POST /api/v1/leads/import`) -> upload prospect rows -> duplicates are detected and logged.
-- **Kanban Board & Table Switcher:** Drag/advance leads across configurable stages (`New` -> `Contacted` -> `Qualified` -> `FollowUp` -> `FutureProspect` -> `Converted` -> `Closed`) OR switch to **Table View** for bulk inspection.
-- **Slide-Over Lead Drawer (`leads-drawer-dark.png`):** Inspect contact details, source attribution, qualified score, add **Counselling Notes** (with date/author stamp), record **Communication History** (Call, Email, WhatsApp), **Assign Counsellor**, schedule **Next Follow-Up Date** (generates follow-up alerts under *Follow-ups (N)* tab), recommend specific Master Service / Package, enter **Expected Purchase Amount**, and record reasons under **Future Prospects**.
-- **Export & Reports:** Filter by stage, source, employee, date range -> view **Stage & Source Reporting** conversion rates *(computed from actual database ratios — never fabricated)* -> **Export CSV**.
+- **16-Stage Granular Pipeline + Board/Table Switcher:** Inspect leads across coarse stages (`New` -> `Contacted` -> `Qualified` -> `FollowUp` -> `FutureProspect` -> `Converted` -> `Closed`) and 16 granular CRM `pipelineStatus` milestones (`New Lead` -> `Student Registered` -> `Package Interested` -> `Payment Pending` -> `Converted` -> `Archived`). Toggle between **Table View**, **Kanban View**, **Follow-ups**, and **Stage & Source Reporting**.
+- **Deep-Linked Slide-Over Lead Drawer:** Opening `/admin/leads/?leadId=<leadId>` automatically opens the full CRM dossier: independent status pills (`pipelineStatus`, `registrationStatus`, `emailVerifiedStatus`, `paymentStatus`, `acknowledgementEmail.status`), duplicate conflict review panel (`kept_separate` / `linked_manual`), **First-Touch vs Latest-Touch Attribution**, chronological `enquiryActivities[]` timeline, **Communication Logger** (`POST /api/v1/leads/:leadId/communications`), **Link Student Account** (`POST /api/v1/leads/:leadId/link-student`), counsellor assignment dropdown, notes, and follow-up scheduler.
+- **Export & Reports:** Filter by target country, pathway, qualification, originating page, registration status, source, or date range -> inspect real DB ratios under **Stage & Source Reporting** (distinguishing unique `totalLeads` from `totalEnquiries`, repeat enquiries, Google organic leads, registration conversion rate, and paid conversion rate) -> **Export CSV** (`GET /api/v1/leads/export/csv`).
 
 ---
 

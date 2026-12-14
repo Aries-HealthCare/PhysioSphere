@@ -145,6 +145,8 @@ describe("Lead Validation & Analytics PII Protection", () => {
       valid: true,
       normalized: "+919769940263",
       isIndianMobile: true,
+      callingCode: "+91",
+      error: undefined,
     });
     expect(normalizeAndValidatePhone("+91 98201-12345").normalized).toBe("+919820112345");
     expect(normalizeAndValidatePhone("12345").valid).toBe(false);
@@ -236,7 +238,7 @@ describe("Lead Validation & Analytics PII Protection", () => {
         utmTerm: "",
         utmContent: "",
       })
-    ).toBe("organic_search");
+    ).toBe("google_organic");
 
     expect(
       deriveLeadSource({

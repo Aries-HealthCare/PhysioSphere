@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Calendar, GraduationCap } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { LeadCaptureForm } from "@/components/LeadCaptureForm";
 import { CountryComparisonTool } from "@/components/tools/CountryComparisonTool";
 import { buildPageMetadata, LAST_REGULATORY_REVIEW_DATE } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
@@ -105,6 +106,22 @@ export default function CountryComparisonPage() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div id="country-selection-enquiry" className="scroll-mt-24">
+          <LeadCaptureForm
+            formType="country_selection_counselling"
+            formName="Country Selection Counselling Enquiry Form"
+            formId="country_comparison_enquiry_form"
+            originatingPage="/country-comparison/"
+            leadSubsource="country_comparison"
+            defaultPathwayId="undecided"
+            interestedServiceName="Country Selection Counselling"
+            badgeText="Side-by-Side Country Selection Counselling"
+            heading="Still Comparing Countries? Get Personalised Selection Guidance"
+            subheading="Share your degree, clinical experience, and timeline to receive an honest comparison of UAE, UK, USA, Canada, Australia, Ireland, and Germany options."
+            submitLabel="Get Country Selection Guidance"
+          />
         </div>
       </section>
     </PageShell>

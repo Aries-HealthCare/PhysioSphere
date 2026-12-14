@@ -35,20 +35,13 @@ describe("BooksSection, FaqSection, and ContactFooterSection", () => {
     expect(buttons[0]).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("encodes special characters safely in consultation links and displays verified contact channels", () => {
+  it("renders centralised LeadCaptureForm in ContactFooterSection and verified contact/credit channels", () => {
     render(<ContactFooterSection defaultPathwayId="dha" />);
 
-    const nameInput = screen.getByLabelText(/Full Name/i);
-    fireEvent.change(nameInput, { target: { value: "Riya & Dev #1" } });
-
-    const waSubmit = screen.getByRole("link", { name: /Send via WhatsApp/i });
-    expect(waSubmit.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/919769940263\?text=/);
-    expect(waSubmit.getAttribute("href")).toContain("%26");
-    expect(waSubmit.getAttribute("href")).toContain("%231");
-    expect(waSubmit.getAttribute("href")).not.toContain("undefined");
-
-    const emailSubmit = screen.getByRole("link", { name: /Send via Email/i });
-    expect(emailSubmit.getAttribute("href")).toMatch(/^mailto:Physiosphereinc@gmail\.com\?subject=/);
+    expect(screen.getByLabelText(/Full Name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Mobile \/ WhatsApp Number/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Submit My Enquiry/i })).toBeInTheDocument();
 
     // Verified direct contact channels
     expect(screen.getAllByRole("link", { name: /\+91 97699 40263/i }).length).toBeGreaterThanOrEqual(1);

@@ -430,6 +430,18 @@ export function AdminShellFrame({
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [notifications, setNotifications] = useState<
+    Array<{
+      _id: string;
+      eventType: string;
+      title: string;
+      body: string;
+      actionUrl: string | null;
+      deliveryStatus: string;
+      createdAt: string;
+    }>
+  >([]);
+  const [unreadNotifCount, setUnreadNotifCount] = useState(0);
 
   const normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
 
@@ -464,8 +476,35 @@ export function AdminShellFrame({
       .catch(() => {
         // Fallback gracefully to permission-filtered ADMIN_NAV_GROUPS
       });
+    const fetchNotifs = () => {
+      apiClient
+        .get<{
+          notifications?: Array<{
+            _id: string;
+            eventType: string;
+            title: string;
+            body: string;
+            actionUrl: string | null;
+            deliveryStatus: string;
+            createdAt: string;
+          }>;
+          unreadCount?: number;
+        }>("/notifications/me")
+        .then((res) => {
+          if (active && res && Array.isArray(res.notifications)) {
+            setNotifications(res.notifications.slice(0, 8));
+            setUnreadNotifCount(res.unreadCount ?? 0);
+          }
+        })
+        .catch(() => {
+          // Ignore when unauthenticated or in unit tests
+        });
+    };
+    fetchNotifs();
+    const timer = setInterval(fetchNotifs, 30_000);
     return () => {
       active = false;
+      clearInterval(timer);
     };
   }, [normalizedPath]);
 
@@ -606,13 +645,14 @@ export function AdminShellFrame({
     router.push(q ? `/admin/students/?search=${encodeURIComponent(q)}` : "/admin/students/");
   };
 
-  const totalAlerts = counters
-    ? counters.unverifiedStudents +
-      counters.pendingDocuments +
-      counters.openTickets +
-      counters.activeInterventions +
-      counters.deadLetterJobs
-    : 0;
+  const totalAlerts =
+    (counters
+      ? counters.unverifiedStudents +
+        counters.pendingDocuments +
+        counters.openTickets +
+        counters.activeInterventions +
+        counters.deadLetterJobs
+      : 0) + unreadNotifCount;
 
   const initials = getInitials(adminProfile?.fullName, user?.email);
   const roleLabel = (user?.roleKeys[0] || "super_admin").replace(/_/g, " ");
@@ -1055,9 +1095,84 @@ export function AdminShellFrame({
               </button>
               {notifOpen && (
                 <div
-                  className="ps-card absolute right-0 mt-2 w-72 space-y-2 rounded-2xl p-3 text-xs shadow-xl"
+                  className="ps-card absolute right-0 mt-2 w-80 max-h-[75vh] overflow-y-auto space-y-2.5 rounded-2xl p-3 text-xs shadow-xl"
                   style={{ backgroundColor: "var(--ps-surface)" }}
                 >
+                  {notifications.length > 0 && (
+                    <div className="space-y-1.5 border-b pb-2.5" style={{ borderColor: "var(--ps-border)" }}>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-bold" style={{ color: "var(--ps-text-primary)" }}>
+                          Recent Enquiry &amp; System Alerts
+                        </p>
+                        {unreadNotifCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              apiClient
+                                .patch("/notifications/read-all", {})
+                                .then(() => {
+                                  setUnreadNotifCount(0);
+                                  setNotifications((prev) =>
+                                    prev.map((n) => ({ ...n, deliveryStatus: "read" }))
+                                  );
+                                })
+                                .catch(() => {});
+                            }}
+                            className="text-[10px] font-semibold hover:underline"
+                            style={{ color: "var(--ps-blue)" }}
+                          >
+                            Mark all read
+                          </button>
+                        )}
+                      </div>
+                      {notifications.slice(0, 5).map((n) => (
+                        <Link
+                          key={n._id}
+                          href={n.actionUrl || "/admin/leads/"}
+                          onClick={() => {
+                            setNotifOpen(false);
+                            if (n.deliveryStatus !== "read") {
+                              apiClient
+                                .patch(`/notifications/${n._id}/read`, {})
+                                .then(() => {
+                                  setUnreadNotifCount((c) => Math.max(0, c - 1));
+                                  setNotifications((prev) =>
+                                    prev.map((x) =>
+                                      x._id === n._id ? { ...x, deliveryStatus: "read" } : x
+                                    )
+                                  );
+                                })
+                                .catch(() => {});
+                            }
+                          }}
+                          className="block rounded-xl border px-2.5 py-2 transition-colors hover:bg-slate-500/10"
+                          style={{
+                            borderColor:
+                              n.deliveryStatus !== "read" ? "var(--ps-accent)" : "var(--ps-border)",
+                          }}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold" style={{ color: "var(--ps-text-primary)" }}>
+                              {n.title}
+                            </span>
+                            {n.deliveryStatus !== "read" && (
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: "var(--ps-accent)" }}
+                              />
+                            )}
+                          </div>
+                          <p className="mt-0.5 line-clamp-2 text-[11px]" style={{ color: "var(--ps-text-secondary)" }}>
+                            {n.body}
+                          </p>
+                          <span className="mt-1 inline-block text-[10px] font-semibold" style={{ color: "var(--ps-blue)" }}>
+                            View Lead →
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
                   <p className="font-bold" style={{ color: "var(--ps-text-primary)" }}>
                     Operational Queue Alerts
                   </p>

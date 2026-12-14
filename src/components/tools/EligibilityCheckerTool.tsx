@@ -511,21 +511,41 @@ export function EligibilityCheckerTool() {
                 for a personalized 1-on-1 profile review.
               </p>
             </div>
-            <a
-              href={waSummaryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() =>
-                trackEvent("whatsapp_click", {
-                  pathway: topRec?.code || "general",
-                  label: "eligibility_checker_result",
-                })
-              }
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#2AD369] to-[#1DA952] px-5 py-3 text-sm font-semibold text-white shadow-lg"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Discuss My Roadmap on WhatsApp</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  if (topRec?.id) {
+                    window.dispatchEvent(
+                      new CustomEvent("physiosphere:select-pathway", {
+                        detail: { pathwayId: topRec.id },
+                      })
+                    );
+                  }
+                  const el = document.getElementById("career-evaluation-form");
+                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="btn-gold inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
+              >
+                <span>Get Personalised Guidance for {topRec?.code || "My Pathway"}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <a
+                href={waSummaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("whatsapp_click", {
+                    pathway: topRec?.code || "general",
+                    label: "eligibility_checker_result",
+                  })
+                }
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-5 py-3 text-sm font-semibold text-emerald-100 hover:bg-emerald-500/25"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>Discuss on WhatsApp</span>
+              </a>
+            </div>
           </div>
         </div>
       ) : null}

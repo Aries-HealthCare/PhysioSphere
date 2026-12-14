@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -10,10 +10,16 @@ import {
   Loader2,
   MailCheck,
   ShieldCheck,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
 import { PhotoCropperModal } from "@/components/auth/PhotoCropperModal";
+import { CALLING_CODES } from "@/lib/callingCodes";
+import {
+  clearLeadRegistrationPrefill,
+  peekLeadRegistrationPrefill,
+} from "@/lib/leads";
 
 const COUNTRY_OPTIONS = [
   { code: "UK", label: "United Kingdom (HCPC)" },
@@ -29,8 +35,6 @@ const UAE_AUTHORITIES = [
   { code: "DOH", label: "DOH – Abu Dhabi" },
   { code: "MOHAP", label: "MOHAP – UAE" },
 ] as const;
-
-const PHONE_CODES = ["+91", "+971", "+44", "+1", "+61", "+353", "+49", "+65"] as const;
 
 const RESIDENTIAL_COUNTRIES = [
   "India",
@@ -82,6 +86,42 @@ export function StudentRegistrationForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [registrationResult, setRegistrationResult] = useState<RegisterResponse | null>(null);
+  const [prefillInfo, setPrefillInfo] = useState<{ leadId: string; enquiryRef?: string } | null>(
+    null
+  );
+
+  const phoneCodeOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { code: string; label: string }[] = [];
+    for (const c of CALLING_CODES) {
+      if (!seen.has(c.code)) {
+        seen.add(c.code);
+        list.push({ code: c.code, label: `${c.code} (${c.iso})` });
+      }
+    }
+    if (phoneCountryCode && !seen.has(phoneCountryCode)) {
+      list.unshift({ code: phoneCountryCode, label: phoneCountryCode });
+    }
+    return list;
+  }, [phoneCountryCode]);
+
+  useEffect(() => {
+    const prefill = peekLeadRegistrationPrefill();
+    if (!prefill) return;
+    if (prefill.fullName) setFullName(prefill.fullName);
+    if (prefill.callingCode) setPhoneCountryCode(prefill.callingCode);
+    if (prefill.localPhone) setPhoneNumber(prefill.localPhone);
+    if (prefill.email) setEmail(prefill.email);
+    setDestinationDecision(prefill.destinationDecision);
+    if (prefill.destinationDecision === "decided" && prefill.targetCountryCode) {
+      setTargetCountryCode(prefill.targetCountryCode);
+      setTargetAuthorityCode(prefill.targetAuthorityCode || "");
+    } else {
+      setTargetCountryCode("");
+      setTargetAuthorityCode("");
+    }
+    setPrefillInfo({ leadId: prefill.leadId, enquiryRef: prefill.enquiryRef });
+  }, []);
 
   const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -149,6 +189,7 @@ export function StudentRegistrationForm() {
       const res = await apiClient.post<RegisterResponse>("/auth/register", payload, {
         skipAuth: true,
       });
+      clearLeadRegistrationPrefill();
       setRegistrationResult(res);
     } catch (err) {
       if (err instanceof ApiClientError) {
@@ -224,6 +265,27 @@ export function StudentRegistrationForm() {
         className="glass-obsidian mx-auto max-w-4xl rounded-3xl p-6 shadow-2xl sm:p-10"
         noValidate
       >
+        {prefillInfo && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2B765]/45 bg-[#0A1E3D]/85 p-4 text-xs text-slate-200">
+            <div className="flex items-start gap-2.5">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#FFE5A0]" aria-hidden="true" />
+              <p className="leading-relaxed">
+                We prefilled your contact details and career preference from your recent enquiry (Ref:{" "}
+                <strong className="font-mono text-[#FFE5A0]">
+                  {prefillInfo.enquiryRef || prefillInfo.leadId}
+                </strong>
+                ). Complete your remaining profile details and set a password to activate your free Student Portal account.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPrefillInfo(null)}
+              className="text-slate-400 underline-offset-4 hover:text-white hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
         {errorMessage && (
           <div
             role="alert"
@@ -382,11 +444,11 @@ export function StudentRegistrationForm() {
                 aria-label="Country calling code"
                 value={phoneCountryCode}
                 onChange={(e) => setPhoneCountryCode(e.target.value)}
-                className="w-24 shrink-0 rounded-xl border border-white/15 bg-[#071426] px-2.5 py-3 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
+                className="w-28 shrink-0 rounded-xl border border-white/15 bg-[#071426] px-2 py-3 text-sm text-white focus:border-[#38BDF8] focus:outline-none"
               >
-                {PHONE_CODES.map((code) => (
-                  <option key={code} value={code}>
-                    {code}
+                {phoneCodeOptions.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.label}
                   </option>
                 ))}
               </select>

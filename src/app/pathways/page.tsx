@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Globe2, GraduationCap } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CountryFlag } from "@/components/Flags";
+import { LeadCaptureForm } from "@/components/LeadCaptureForm";
 import { ALL_PATHWAY_DETAILS } from "@/data/pathwayDetails";
 import { buildPageMetadata, LAST_REGULATORY_REVIEW_DATE } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
@@ -147,6 +148,22 @@ export default function PathwaysHubPage() {
               </div>
             </article>
           ))}
+        </div>
+
+        <div id="global-career-enquiry" className="mt-14 scroll-mt-24">
+          <LeadCaptureForm
+            formType="international_career_guidance"
+            formName="International Career Guidance Enquiry Form"
+            formId="pathways_directory_enquiry_form"
+            originatingPage="/pathways/"
+            leadSubsource="pathways_directory"
+            defaultPathwayId="undecided"
+            interestedServiceName="International Career Counselling"
+            badgeText="Global Physiotherapy Career Desk"
+            heading="Help Me Plan My Global Physiotherapy Career"
+            subheading="Unsure whether to prioritise UAE Prometric, HCPC UK, CORU Ireland, NPTE USA, CPTE Canada, or APC Australia? Submit your details for structured pathway advice."
+            submitLabel="Help Me Plan My Global Career"
+          />
         </div>
       </section>
     </PageShell>

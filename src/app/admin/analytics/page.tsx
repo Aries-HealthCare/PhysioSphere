@@ -86,9 +86,14 @@ interface EnterpriseReportData {
   window: { period: ReportPeriod; start: string; end: string; days: number };
   executive: {
     totalLeads: number;
+    totalEnquiries?: number;
+    repeatEnquiries?: number;
+    googleSearchLeads?: number;
     websiteLeads: number;
     convertedLeads: number;
+    registeredLeads?: number;
     leadConversionRatePercent: number;
+    leadToRegistrationRatePercent?: number;
     studentRegistrations: number;
     emailVerifiedStudents: number;
     paidStudents: number;
@@ -503,11 +508,20 @@ function AnalyticsContent() {
         <div className="space-y-6 text-xs">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
             {[
-              ["Total Leads", enterprise.executive.totalLeads],
-              ["Website Leads", enterprise.executive.websiteLeads],
+              [
+                "Unique Leads / Enquiries",
+                `${enterprise.executive.totalLeads} / ${enterprise.executive.totalEnquiries ?? enterprise.executive.totalLeads}`,
+              ],
+              [
+                "Website / Google Organic",
+                `${enterprise.executive.websiteLeads} / ${enterprise.executive.googleSearchLeads ?? 0}`,
+              ],
+              [
+                "Registered From Leads",
+                `${enterprise.executive.registeredLeads ?? 0} (${enterprise.executive.leadToRegistrationRatePercent ?? 0}%)`,
+              ],
               ["Converted Leads", `${enterprise.executive.convertedLeads} (${enterprise.executive.leadConversionRatePercent}%)`],
-              ["Registered Students", enterprise.executive.studentRegistrations],
-              ["Paid Students", enterprise.executive.paidStudents],
+              ["Registered / Paid Students", `${enterprise.executive.studentRegistrations} / ${enterprise.executive.paidStudents}`],
             ].map(([label, val]) => (
               <div key={String(label)} className="ps-card rounded-2xl p-4">
                 <p className="text-[11px] font-medium text-[var(--ps-text-secondary)] uppercase">
