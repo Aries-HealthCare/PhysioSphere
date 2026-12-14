@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink, GraduationCap } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { DocumentationChecklistTool } from "@/components/tools/DocumentationChecklistTool";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { ALL_PATHWAY_DETAILS } from "@/data/pathwayDetails";
 import { buildPageMetadata } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
@@ -140,6 +141,12 @@ export default function ResourcesPage() {
             ))}
           </div>
         </div>
+        <CompactRegistrationBanner
+          originatingPage="/resources/"
+          careerInterest="credential_docs"
+          heading="Manage Your Document Checklist Inside Your Free Student Portal."
+          subheading="Create your free PhysioSphere Student Account to save country checklists, explore credential evaluation support, and book expert career guidance."
+        />
       </section>
     </PageShell>
   );

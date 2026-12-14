@@ -206,6 +206,31 @@ interface EnterpriseReportData {
       packageSales: TargetBlock;
     };
   } | null;
+  marketingRegistrationKpis?: {
+    todayRegistrations: number;
+    weeklyRegistrations: number;
+    monthlyRegistrations: number;
+    organicRegistrations: number;
+    verifiedRegistrations: number;
+    totalRegistrationsInWindow: number;
+    registrationConversionRatePercent: number;
+    registrationUniverseViews: number;
+    registrationUniverseCtaClicks: number;
+    registrationUniverseRegistrations: number;
+    registrationUniverseConversionRatePercent: number;
+    registrationsByCountryInterest: Array<{ countryCode: string; count: number }>;
+    registrationsByOriginatingPage: Array<{ originatingPage: string; count: number }>;
+    mostExploredServiceSpheres: Array<{ sphereKey: string; eventCount: number }>;
+    newStudentConsultationConversions: number;
+    leadToRegistrationRatePercent: number;
+    registrationToPaidConversionRatePercent: number;
+    dailyTargets: {
+      initial: number;
+      growth: number;
+      advanced: number;
+      activeTarget: number;
+    };
+  };
   metricDefinitions: { metric: string; formula: string; source: string }[];
 }
 
@@ -229,6 +254,9 @@ function AnalyticsContent() {
   const [exportMsg, setExportMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [showDefinitions, setShowDefinitions] = useState(false);
   const [followUpInputs, setFollowUpInputs] = useState<Record<string, string>>({});
+  const [dailyTargetValue, setDailyTargetValue] = useState<number>(50);
+  const [savingDailyTarget, setSavingDailyTarget] = useState(false);
+  const [dailyTargetStatus, setDailyTargetStatus] = useState<string | null>(null);
 
   useEffect(() => {
     const t = searchParams.get("tab");
@@ -251,6 +279,9 @@ function AnalyticsContent() {
         `/reports/enterprise?${buildWindowQuery()}`
       );
       setEnterprise(data);
+      if (data?.marketingRegistrationKpis?.dailyTargets?.activeTarget) {
+        setDailyTargetValue(data.marketingRegistrationKpis.dailyTargets.activeTarget);
+      }
     } catch {
       setEnterprise(null);
     }
@@ -289,6 +320,39 @@ function AnalyticsContent() {
   useEffect(() => {
     void loadInterventions();
   }, [loadInterventions]);
+
+  const handleSaveDailyTarget = async (nextTarget: number) => {
+    setSavingDailyTarget(true);
+    setDailyTargetStatus(null);
+    try {
+      const current = await apiClient.get<Record<string, number>>("/dashboard/business-targets");
+      await apiClient.put("/dashboard/business-targets", {
+        monthlyRevenueTargetInr: current.monthlyRevenueTargetInr ?? 1_000_000,
+        weeklyLeadTarget: current.weeklyLeadTarget ?? 50,
+        monthlyRegistrationTarget: Math.max(
+          current.monthlyRegistrationTarget ?? 100,
+          nextTarget * 30
+        ),
+        dailyRegistrationTargetInitial: current.dailyRegistrationTargetInitial ?? 50,
+        dailyRegistrationTargetGrowth: current.dailyRegistrationTargetGrowth ?? 100,
+        dailyRegistrationTargetAdvanced: current.dailyRegistrationTargetAdvanced ?? 300,
+        activeDailyRegistrationTarget: nextTarget,
+        monthlyConsultationTarget: current.monthlyConsultationTarget ?? 30,
+        monthlyMockExamSalesTarget: current.monthlyMockExamSalesTarget ?? 40,
+        monthlyPackageSalesTarget: current.monthlyPackageSalesTarget ?? 20,
+        monthlyOperatingExpensesInr: current.monthlyOperatingExpensesInr ?? 0,
+      });
+      setDailyTargetValue(nextTarget);
+      setDailyTargetStatus(`Saved active daily registration target: ${nextTarget}/day`);
+      void loadEnterprise();
+    } catch (err) {
+      setDailyTargetStatus(
+        err instanceof ApiClientError ? err.message : "Could not update daily registration target."
+      );
+    } finally {
+      setSavingDailyTarget(false);
+    }
+  };
 
   const activeExportType =
     tab === "countries"
@@ -605,6 +669,163 @@ function AnalyticsContent() {
               )}
             </div>
           </div>
+
+          {/* Free Student Registration & Registration Universe Marketing KPIs */}
+          {enterprise.marketingRegistrationKpis && (
+            <div className="ps-card rounded-2xl p-6 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--ps-text-primary)]">
+                    <BarChart3 className="h-5 w-5 text-[var(--ps-accent)]" />
+                    <span>Free Student Registration &amp; Registration Universe KPIs</span>
+                  </h2>
+                  <p className="mt-1 text-xs text-[var(--ps-text-secondary)]">
+                    Real-time organic, Registration Universe funnel, and conversion telemetry (targets are editable business objectives: Initial 50, Growth 100, Advanced 300/day).
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    ["Initial (50)", enterprise.marketingRegistrationKpis.dailyTargets.initial],
+                    ["Growth (100)", enterprise.marketingRegistrationKpis.dailyTargets.growth],
+                    ["Advanced (300)", enterprise.marketingRegistrationKpis.dailyTargets.advanced],
+                  ].map(([label, targetVal]) => (
+                    <button
+                      key={String(label)}
+                      type="button"
+                      disabled={savingDailyTarget}
+                      onClick={() => void handleSaveDailyTarget(Number(targetVal))}
+                      className={`rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                        dailyTargetValue === Number(targetVal)
+                          ? "border-[var(--ps-accent)] bg-[var(--ps-accent-soft)] text-[var(--ps-accent)]"
+                          : "border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={1}
+                    max={50000}
+                    aria-label="Custom daily registration target"
+                    value={dailyTargetValue}
+                    onChange={(e) => setDailyTargetValue(Math.max(1, Number(e.target.value) || 1))}
+                    className="ps-input w-20 rounded-xl px-2.5 py-1.5 text-xs"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingDailyTarget}
+                    onClick={() => void handleSaveDailyTarget(dailyTargetValue)}
+                    className="ps-btn-accent rounded-xl px-3 py-1.5 text-[11px] font-semibold"
+                  >
+                    {savingDailyTarget ? "Saving..." : "Set Target"}
+                  </button>
+                </div>
+              </div>
+
+              {dailyTargetStatus && (
+                <p className="text-[11px] font-semibold text-[var(--ps-emerald)]">
+                  {dailyTargetStatus}
+                </p>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                {[
+                  [
+                    "Today's Free Regs",
+                    `${enterprise.marketingRegistrationKpis.todayRegistrations} / ${enterprise.marketingRegistrationKpis.dailyTargets.activeTarget}`,
+                  ],
+                  ["Weekly Registrations", enterprise.marketingRegistrationKpis.weeklyRegistrations],
+                  ["Monthly Registrations", enterprise.marketingRegistrationKpis.monthlyRegistrations],
+                  ["Organic Registrations", enterprise.marketingRegistrationKpis.organicRegistrations],
+                  [
+                    "Verified Regs (%)",
+                    `${enterprise.marketingRegistrationKpis.verifiedRegistrations} (${enterprise.marketingRegistrationKpis.registrationConversionRatePercent}%)`,
+                  ],
+                  [
+                    "Universe Views / CTA Clicks",
+                    `${enterprise.marketingRegistrationKpis.registrationUniverseViews} / ${enterprise.marketingRegistrationKpis.registrationUniverseCtaClicks}`,
+                  ],
+                  [
+                    "Universe Regs (Conv %)",
+                    `${enterprise.marketingRegistrationKpis.registrationUniverseRegistrations} (${enterprise.marketingRegistrationKpis.registrationUniverseConversionRatePercent}%)`,
+                  ],
+                  [
+                    "Lead-to-Reg Rate",
+                    `${enterprise.marketingRegistrationKpis.leadToRegistrationRatePercent}%`,
+                  ],
+                  [
+                    "Reg-to-Paid Rate",
+                    `${enterprise.marketingRegistrationKpis.registrationToPaidConversionRatePercent}%`,
+                  ],
+                  [
+                    "Consult Conversions",
+                    enterprise.marketingRegistrationKpis.newStudentConsultationConversions,
+                  ],
+                ].map(([label, val]) => (
+                  <div key={String(label)} className="ps-card-muted rounded-xl p-3">
+                    <p className="text-[10px] font-medium text-[var(--ps-text-secondary)] uppercase">
+                      {label}
+                    </p>
+                    <p className="mt-1 font-serif text-lg font-bold text-[var(--ps-text-primary)]">
+                      {val}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className="ps-card-muted rounded-xl p-3.5 space-y-2">
+                  <p className="text-[11px] font-semibold text-[var(--ps-text-primary)]">
+                    Registrations by Country Interest
+                  </p>
+                  {enterprise.marketingRegistrationKpis.registrationsByCountryInterest.length === 0 ? (
+                    <p className="text-[var(--ps-text-muted)]">No registrations in window.</p>
+                  ) : (
+                    enterprise.marketingRegistrationKpis.registrationsByCountryInterest.slice(0, 6).map((c) => (
+                      <div key={c.countryCode} className="flex justify-between">
+                        <span>{c.countryCode}</span>
+                        <strong>{c.count}</strong>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="ps-card-muted rounded-xl p-3.5 space-y-2">
+                  <p className="text-[11px] font-semibold text-[var(--ps-text-primary)]">
+                    Registrations by Originating Page
+                  </p>
+                  {enterprise.marketingRegistrationKpis.registrationsByOriginatingPage.length === 0 ? (
+                    <p className="text-[var(--ps-text-muted)]">No attributed pages yet.</p>
+                  ) : (
+                    enterprise.marketingRegistrationKpis.registrationsByOriginatingPage.slice(0, 6).map((p) => (
+                      <div key={p.originatingPage} className="flex justify-between gap-2">
+                        <span className="truncate font-mono">{p.originatingPage}</span>
+                        <strong>{p.count}</strong>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="ps-card-muted rounded-xl p-3.5 space-y-2">
+                  <p className="text-[11px] font-semibold text-[var(--ps-text-primary)]">
+                    Most Explored Service Spheres
+                  </p>
+                  {enterprise.marketingRegistrationKpis.mostExploredServiceSpheres.length === 0 ? (
+                    <p className="text-[var(--ps-text-muted)]">No sphere interactions recorded.</p>
+                  ) : (
+                    enterprise.marketingRegistrationKpis.mostExploredServiceSpheres.slice(0, 6).map((s) => (
+                      <div key={s.sphereKey} className="flex justify-between gap-2">
+                        <span className="capitalize">{s.sphereKey.replace(/_/g, " ")}</span>
+                        <strong>{s.eventCount}</strong>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Metric Definitions Disclosure */}
           <div className="ps-card rounded-2xl p-5 space-y-3">

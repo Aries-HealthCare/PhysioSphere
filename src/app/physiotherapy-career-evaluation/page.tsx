@@ -2,6 +2,7 @@ import React from "react";
 import { PageShell } from "@/components/PageShell";
 import { EligibilityCheckerTool } from "@/components/tools/EligibilityCheckerTool";
 import { SmartEnquiryForm } from "@/components/SmartEnquiryForm";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { buildPageMetadata } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
 
@@ -68,6 +69,12 @@ export default function CareerEvaluationPage() {
             subheading="Receive honest, transparent feedback on your academic syllabus, clinical experience letters, and realistic timelines across all 9 countries."
           />
         </div>
+        <CompactRegistrationBanner
+          originatingPage="/physiotherapy-career-evaluation/"
+          careerInterest="career_guidance"
+          heading="Ready to Begin Your Personalised Career Roadmap? Register for Free."
+          subheading="Create a free PhysioSphere Student Account to track your career milestones, access country guidance, and book a paid 1-on-1 career consultation when ready."
+        />
       </section>
     </PageShell>
   );

@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: number;
   }> = [
     { path: "/", changeFrequency: "weekly", priority: 1.0 },
+    { path: "/free-student-registration/", changeFrequency: "weekly", priority: 0.95 },
     { path: "/pathways/", changeFrequency: "weekly", priority: 0.95 },
     { path: "/physiotherapy-career-evaluation/", changeFrequency: "weekly", priority: 0.9 },
     { path: "/country-comparison/", changeFrequency: "weekly", priority: 0.9 },

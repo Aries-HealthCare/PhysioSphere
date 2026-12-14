@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ExternalLink, MessageCircle } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { LeadCaptureForm } from "@/components/LeadCaptureForm";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { BOOKS } from "@/data/books";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { buildPageMetadata } from "@/lib/seo";
@@ -148,6 +149,12 @@ export default function BooksPage() {
             submitLabel="Get Personalised Guidance"
           />
         </div>
+        <CompactRegistrationBanner
+          originatingPage="/books/"
+          careerInterest="learning"
+          heading="Pair Preparatory Books With Your Free PhysioSphere Student Account."
+          subheading="Register free to access pathway planners, question banks, and study material guidance matched to your target international licensing examination."
+        />
       </section>
     </PageShell>
   );

@@ -12,6 +12,7 @@ import { FounderSection } from "@/components/FounderSection";
 import { BooksSection } from "@/components/BooksSection";
 import { FaqSection } from "@/components/FaqSection";
 import { ContactFooterSection } from "@/components/ContactFooterSection";
+import { RegistrationUniverseSection } from "@/components/universe/RegistrationUniverseSection";
 
 export function PhysioSphereExperience() {
   const [activePathwayId, setActivePathwayId] = useState<string>("hcpc");
@@ -50,6 +51,9 @@ export function PhysioSphereExperience() {
           onStartMockTest={() => scrollToElement("mock-test")}
           onExplorePathway={handleExplorePathway}
         />
+
+        {/* Signature 3D Registration Universe — 100% Free Student Registration Ecosystem */}
+        <RegistrationUniverseSection originatingPage="/" />
 
         {/* Section 03: Global Licensure Pathway Explorer (9 Landmark Cards) */}
         <PathwaysSection

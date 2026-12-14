@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Globe2, MapPin, MessageCircle } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { SmartEnquiryForm } from "@/components/SmartEnquiryForm";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { ALL_PATHWAY_DETAILS } from "@/data/pathwayDetails";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { buildPageMetadata } from "@/lib/seo";
@@ -215,6 +216,12 @@ export default function PanIndiaOnlineCoachingPage() {
             subheading="Tell us your qualification, target country, and exam timeline so our faculty can recommend a structured study roadmap."
           />
         </div>
+        <CompactRegistrationBanner
+          originatingPage="/online-physiotherapy-exam-coaching-india/"
+          careerInterest="online_lectures"
+          heading="Join Online Coaching & Study Resources Starting With Free Registration."
+          subheading="Open your free PhysioSphere Student Account to view active exam coaching programmes, mentor schedules, and structured practice tools across India."
+        />
       </section>
     </PageShell>
   );

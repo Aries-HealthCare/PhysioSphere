@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { BLOG_ARTICLES } from "@/data/blogArticles";
 import { buildPageMetadata } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
@@ -84,6 +85,12 @@ export default function BlogIndexPage() {
             </article>
           ))}
         </div>
+        <CompactRegistrationBanner
+          originatingPage="/blog/"
+          careerInterest="career_guidance"
+          heading="Turn Career Research Into Action With 100% Free Student Registration."
+          subheading="Register free on PhysioSphere to unlock country roadmaps, clinical mock tests, study planners, and personalised career guidance."
+        />
       </section>
     </PageShell>
   );

@@ -20,6 +20,7 @@ import {
 import { PageShell } from "@/components/PageShell";
 import { CountryFlag } from "@/components/Flags";
 import { SmartEnquiryForm } from "@/components/SmartEnquiryForm";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { PathwayViewTracker } from "@/components/PathwayViewTracker";
 import { BOOKS } from "@/data/books";
 import {
@@ -595,6 +596,14 @@ export function PathwayLandingPage({ pathway }: { pathway: PathwayDetail }) {
             ))}
           </div>
         </div>
+
+        {/* Contextual Free Student Registration CTA */}
+        <CompactRegistrationBanner
+          originatingPage={pathway.slug}
+          pathwayCode={pathway.code}
+          countryName={pathway.country}
+          careerInterest={`pathway_${pathway.id}`}
+        />
 
         {/* 23 & 24. Country-Specific Enquiry Form */}
         <div id="book-evaluation" className="mt-12 scroll-mt-24">

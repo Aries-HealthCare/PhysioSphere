@@ -4,6 +4,7 @@ import { Calendar, GraduationCap } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { LeadCaptureForm } from "@/components/LeadCaptureForm";
 import { CountryComparisonTool } from "@/components/tools/CountryComparisonTool";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { buildPageMetadata, LAST_REGULATORY_REVIEW_DATE } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
 
@@ -123,6 +124,12 @@ export default function CountryComparisonPage() {
             submitLabel="Get Country Selection Guidance"
           />
         </div>
+        <CompactRegistrationBanner
+          originatingPage="/country-comparison/"
+          careerInterest="country_guidance"
+          heading="Haven't Decided a Destination Yet? Start With 100% Free Registration."
+          subheading="Select 'Not Decided Yet' on your free student registration to explore all supported licensing destinations, documentation rules and counselling options inside your Student Portal."
+        />
       </section>
     </PageShell>
   );

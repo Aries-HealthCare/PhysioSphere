@@ -14,11 +14,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "International Physiotherapy Exam Coaching in India | PhysioSphere",
+    default: "International Physiotherapy Career Guidance & Mock Tests | PhysioSphere",
     template: "%s | PhysioSphere",
   },
   description:
-    "Prepare for DHA, DOH, MOH, NPTE, CPTE and APC pathways with PhysioSphere. Get HCPC, CORU and Germany registration guidance. Book a profile evaluation.",
+    "Register for free on PhysioSphere. Explore international physiotherapy career guidance, country selection, personalised consultations, mock tests and online learning resources.",
   alternates: {
     canonical: `${SITE_URL}/`,
   },
@@ -38,9 +38,9 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_IN",
     url: `${SITE_URL}/`,
-    title: "International Physiotherapy Exam Coaching in India | PhysioSphere",
+    title: "International Physiotherapy Career Guidance & Mock Tests | PhysioSphere",
     description:
-      "Prepare for DHA, DOH, MOH, NPTE, CPTE and APC pathways with PhysioSphere. Get HCPC, CORU and Germany registration guidance by Dr. Khyati M. Shah (Est. 2012).",
+      "Register for free on PhysioSphere. Explore international physiotherapy career guidance, country selection, personalised consultations, mock tests and online learning resources.",
     images: [
       {
         url: `${SITE_URL}${DEFAULT_OG_IMAGE}`,

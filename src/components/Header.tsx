@@ -7,7 +7,8 @@ import { BrandMark } from "@/components/BrandMark";
 import { CountryFlag } from "@/components/Flags";
 import { useOptionalAuth } from "@/context/AuthContext";
 import { PATHWAYS } from "@/data/pathways";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackRegistrationFunnelEvent } from "@/lib/analytics";
+import { saveRegistrationUniverseAttribution } from "@/lib/registrationAttribution";
 
 const HOME_NAV_LINKS = [
   { id: "pathways", href: "#pathways", pageHref: "/pathways/", label: "Pathways", hasDropdown: true },
@@ -180,7 +181,7 @@ export function Header({
                     aria-expanded={dropdownOpen}
                     aria-haspopup="menu"
                     onClick={() => setDropdownOpen((o) => !o)}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-medium transition-all ${pillClass}`}
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-sm font-medium transition-all xl:px-3 ${pillClass}`}
                   >
                     <span>{item.label}</span>
                     <ChevronDown
@@ -251,7 +252,7 @@ export function Header({
                 <a
                   key={item.id}
                   href={item.href}
-                  className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-all ${pillClass}`}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-sm font-medium transition-all xl:px-3 ${pillClass}`}
                 >
                   {item.label}
                 </a>
@@ -262,7 +263,7 @@ export function Header({
               <Link
                 key={item.id}
                 href={item.href}
-                className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-all ${pillClass}`}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-sm font-medium transition-all xl:px-3 ${pillClass}`}
               >
                 {item.label}
               </Link>
@@ -274,7 +275,7 @@ export function Header({
           {auth?.isAuthenticated ? (
             <Link
               href={portalHref}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/10 px-3.5 py-2 text-sm font-medium text-[#7DD3FC] transition-colors hover:bg-[#38BDF8]/20"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/10 px-3.5 py-2 text-sm font-medium text-[#7DD3FC] transition-colors hover:bg-[#38BDF8]/20"
             >
               <span>{auth.user?.accountType === "admin" ? "Admin Portal" : "Student Portal"}</span>
             </Link>
@@ -282,17 +283,27 @@ export function Header({
             <>
               <Link
                 href="/login/"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-[#E2B765]/50 hover:text-[#FFE5A0]"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-[#E2B765]/50 hover:text-[#FFE5A0]"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Login</span>
               </Link>
               <Link
                 href="/register/"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-sm font-medium text-sky-200 transition-colors hover:bg-[#38BDF8]/20"
+                onClick={() => {
+                  saveRegistrationUniverseAttribution({
+                    component: "Header Register CTA",
+                    originatingPage: currentPath,
+                  });
+                  trackRegistrationFunnelEvent("free_registration_cta_clicked", {
+                    originatingPage: currentPath,
+                    label: "header_register_free",
+                  });
+                }}
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F2D99C]/65 bg-[#D4AF70]/18 px-3.5 py-2 text-sm font-semibold text-[#F2D99C] transition-colors hover:bg-[#D4AF70]/30"
               >
                 <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Register</span>
+                <span>Register Free</span>
               </Link>
             </>
           )}
@@ -411,10 +422,20 @@ export function Header({
                   </Link>
                   <Link
                     href="/register/"
-                    onClick={() => setMenuOpen(false)}
-                    className="rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-center text-sm font-medium text-sky-200"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      saveRegistrationUniverseAttribution({
+                        component: "Header Register CTA",
+                        originatingPage: currentPath,
+                      });
+                      trackRegistrationFunnelEvent("free_registration_cta_clicked", {
+                        originatingPage: currentPath,
+                        label: "mobile_drawer_register_free",
+                      });
+                    }}
+                    className="rounded-xl border border-[#F2D99C]/60 bg-[#D4AF70]/18 px-3 py-2 text-center text-sm font-semibold text-[#F2D99C]"
                   >
-                    Register
+                    Register Free
                   </Link>
                 </>
               )}

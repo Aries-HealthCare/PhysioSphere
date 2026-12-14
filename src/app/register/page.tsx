@@ -4,9 +4,9 @@ import { StudentRegistrationForm } from "@/components/auth/StudentRegistrationFo
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Student Registration — Create Your PhysioSphere Account",
+  title: "Free Physiotherapy Student Registration | PhysioSphere",
   description:
-    "Register for your PhysioSphere Student ID to manage international physiotherapy licensing pathways, documentation, and mock examinations.",
+    "Create your free PhysioSphere student account and explore international career guidance, consultations, mock tests, credential assistance and physiotherapy education.",
   path: "/register/",
   noIndex: true,
 });

@@ -15,7 +15,21 @@ export type AnalyticsEventName =
   | "eligibility_check_start"
   | "eligibility_check_complete"
   | "book_view"
-  | "resource_download";
+  | "resource_download"
+  | "registration_universe_view"
+  | "registration_sphere_interaction"
+  | "consultation_sphere_selected"
+  | "career_guidance_sphere_selected"
+  | "country_guidance_sphere_selected"
+  | "credential_documentation_sphere_selected"
+  | "mock_tests_sphere_selected"
+  | "subject_mock_tests_sphere_selected"
+  | "learning_sphere_selected"
+  | "online_lectures_sphere_selected"
+  | "free_registration_cta_clicked"
+  | "registration_form_started"
+  | "registration_completed"
+  | "student_email_verified";
 
 export interface AnalyticsParams {
   pathway?: string;
@@ -235,5 +249,88 @@ export function trackEvent(
   // Dispatch to GA4 gtag when configured
   if (typeof window.gtag === "function") {
     window.gtag("event", eventName, payload);
+  }
+}
+
+const BACKEND_FUNNEL_EVENTS = new Set<string>([
+  "registration_universe_view",
+  "registration_sphere_interaction",
+  "consultation_sphere_selected",
+  "career_guidance_sphere_selected",
+  "country_guidance_sphere_selected",
+  "credential_documentation_sphere_selected",
+  "mock_tests_sphere_selected",
+  "subject_mock_tests_sphere_selected",
+  "learning_sphere_selected",
+  "online_lectures_sphere_selected",
+  "free_registration_cta_clicked",
+]);
+
+const SENT_VIEW_PAGES = new Set<string>();
+
+/**
+ * Tracks a strictly non-PII Registration Universe or free-registration conversion event
+ * across GA4/GTM (`trackEvent`) and the central backend telemetry collection.
+ */
+export function trackRegistrationFunnelEvent(
+  eventName: AnalyticsEventName,
+  options: {
+    sphereKey?: string;
+    originatingPage?: string;
+    countryContext?: string;
+    label?: string;
+    pathway?: string;
+    campaign?: string;
+  } = {}
+): void {
+  const originatingPage =
+    options.originatingPage ||
+    (typeof window !== "undefined" ? window.location.pathname || "/" : "/");
+
+  if (eventName === "registration_universe_view") {
+    if (SENT_VIEW_PAGES.has(originatingPage)) return;
+    SENT_VIEW_PAGES.add(originatingPage);
+  }
+
+  trackEvent(eventName, {
+    ...(options.sphereKey ? { sphere: options.sphereKey } : {}),
+    ...(options.pathway ? { pathway: options.pathway } : {}),
+    ...(options.countryContext ? { country_context: options.countryContext } : {}),
+    ...(options.label ? { label: options.label } : {}),
+    campaign: options.campaign || "Free Student Registration",
+    landing_page: originatingPage,
+  });
+
+  if (typeof window === "undefined" || !BACKEND_FUNNEL_EVENTS.has(eventName)) return;
+
+  const attribution = captureAttribution();
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "http://localhost:4000/api/v1"
+  ).replace(/\/$/, "");
+  const body = JSON.stringify({
+    eventName,
+    sphereKey: options.sphereKey || null,
+    originatingPage,
+    deviceType: getDeviceCategory(),
+    campaign: options.campaign || "Free Student Registration",
+    trafficSource: attribution.utmSource || deriveLeadSource(attribution),
+    countryContext: options.countryContext || null,
+  });
+
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const blob = new Blob([body], { type: "application/json" });
+      if (navigator.sendBeacon(`${baseUrl}/public/registration-events`, blob)) {
+        return;
+      }
+    }
+    void fetch(`${baseUrl}/public/registration-events`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Telemetry must never break UX
   }
 }

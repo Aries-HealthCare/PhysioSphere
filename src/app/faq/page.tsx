@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { FAQS } from "@/data/faqs";
 import { buildPageMetadata, LAST_REGULATORY_REVIEW_DATE } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
@@ -132,6 +133,12 @@ export default function FaqPage() {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
+        <CompactRegistrationBanner
+          originatingPage="/faq/"
+          careerInterest="career_guidance"
+          heading="Explore All Answers & Career Tools With Free Registration."
+          subheading="No Registration Fees. No Compulsory Package Purchase. Start exploring your destination options today."
+        />
       </section>
     </PageShell>
   );

@@ -167,6 +167,22 @@ interface OverviewResponse {
   } | null;
   businessTargets?: BusinessTargetItem[];
   businessTargetsConfig?: BusinessTargetsConfig;
+  marketingRegistrationKpis?: {
+    todayRegistrations: number;
+    weeklyRegistrations: number;
+    monthlyRegistrations: number;
+    organicRegistrations: number;
+    verifiedRegistrations: number;
+    registrationUniverseCtaClicks: number;
+    registrationUniverseRegistrations: number;
+    registrationUniverseConversionRatePercent: number;
+    dailyTargets: {
+      initial: number;
+      growth: number;
+      advanced: number;
+      activeTarget: number;
+    };
+  };
   charts?: {
     registrationTrend: { date: string; count: number }[];
     revenueTrend: { month: string; grossInrMinorUnits: number; ordersCount?: number }[];
@@ -1042,6 +1058,41 @@ export default function AdminDashboardPage() {
                   <p className="text-[11px] font-semibold" style={{ color: "var(--ps-emerald)" }}>
                     {targetsFeedback}
                   </p>
+                )}
+
+                {overview.marketingRegistrationKpis && (
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-xs"
+                    style={{ borderColor: "var(--ps-border)" }}
+                  >
+                    <div className="flex flex-wrap items-center gap-4">
+                      <span>
+                        <strong style={{ color: "var(--ps-text-primary)" }}>Today&apos;s Free Regs:</strong>{" "}
+                        <span className="font-bold tabular-nums" style={{ color: "var(--ps-blue)" }}>
+                          {overview.marketingRegistrationKpis.todayRegistrations} /{" "}
+                          {overview.marketingRegistrationKpis.dailyTargets.activeTarget}
+                        </span>{" "}
+                        <span style={{ color: "var(--ps-text-muted)" }}>
+                          (Tiers: {overview.marketingRegistrationKpis.dailyTargets.initial}/
+                          {overview.marketingRegistrationKpis.dailyTargets.growth}/
+                          {overview.marketingRegistrationKpis.dailyTargets.advanced})
+                        </span>
+                      </span>
+                      <span>
+                        <strong style={{ color: "var(--ps-text-primary)" }}>Universe Funnel:</strong>{" "}
+                        {overview.marketingRegistrationKpis.registrationUniverseCtaClicks} clicks →{" "}
+                        {overview.marketingRegistrationKpis.registrationUniverseRegistrations} regs (
+                        {overview.marketingRegistrationKpis.registrationUniverseConversionRatePercent}%)
+                      </span>
+                    </div>
+                    <Link
+                      href="/admin/analytics/"
+                      className="font-semibold hover:underline"
+                      style={{ color: "var(--ps-accent)" }}
+                    >
+                      Configure Growth Targets →
+                    </Link>
+                  </div>
                 )}
               </PortalCard>
             )}

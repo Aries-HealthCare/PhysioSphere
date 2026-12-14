@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { LeadCaptureForm } from "@/components/LeadCaptureForm";
 import { FullMockTestTool } from "@/components/tools/FullMockTestTool";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { ALL_PATHWAY_DETAILS } from "@/data/pathwayDetails";
 import { buildPageMetadata } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
@@ -114,6 +115,12 @@ export default function MockTestsPage() {
             submitLabel="Enquire About Mock Tests"
           />
         </div>
+        <CompactRegistrationBanner
+          originatingPage="/mock-tests/"
+          careerInterest="intl_mocks"
+          heading="Unlock Paid Mock Test Libraries With One Free Student Registration."
+          subheading="Create your free PhysioSphere Student Account to preview compatible NPTE, CPTE, DHA, DOH, MOHAP and APC mock examination series and performance analytics."
+        />
       </section>
     </PageShell>
   );

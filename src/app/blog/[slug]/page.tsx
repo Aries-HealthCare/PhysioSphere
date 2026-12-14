@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Calendar, CheckCircle2, Clock, ExternalLink, MessageCircle } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { BLOG_ARTICLES, getBlogArticleBySlug } from "@/data/blogArticles";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { buildPageMetadata, LAST_REGULATORY_REVIEW_DATE } from "@/lib/seo";
@@ -211,6 +212,12 @@ export default async function BlogArticlePage({
         </div>
 
         {/* Related Guides */}
+        <CompactRegistrationBanner
+          originatingPage={`/blog/${article.slug}/`}
+          careerInterest={article.relatedPathwayId}
+          heading="Begin Your International Physiotherapy Career Plan — Register for Free."
+          subheading="Create your free PhysioSphere Student Account to turn these licensing insights into an actionable roadmap with mock tests, documentation checklists, and consultations."
+        />
         <div className="mt-12 border-t border-white/10 pt-8">
           <h2 className="font-serif text-xl font-bold text-white">More Physiotherapy Guides</h2>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">

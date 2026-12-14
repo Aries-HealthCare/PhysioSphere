@@ -2,6 +2,7 @@ import { CONTACT } from "@/lib/contact";
 import { SITE_URL, canonicalUrl, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { BOOKS } from "@/data/books";
 import { FAQS } from "@/data/faqs";
+import { REGISTRATION_UNIVERSE_FAQS } from "@/data/registrationUniverse";
 
 export interface BreadcrumbItem {
   name: string;
@@ -131,13 +132,30 @@ export function buildStructuredDataGraph(): Record<string, unknown> {
         "@type": "WebPage",
         "@id": `${SITE_URL}/#webpage`,
         url: `${SITE_URL}/`,
-        name: "International Physiotherapy Exam Coaching in India | PhysioSphere",
+        name: "International Physiotherapy Career Guidance & Mock Tests | PhysioSphere",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         about: { "@id": `${SITE_URL}/#organization` },
         inLanguage: "en-IN",
       },
+      {
+        "@type": "Service",
+        "@id": `${SITE_URL}/#registration-universe-service`,
+        name: "PhysioSphere Free Student Account & International Career Ecosystem",
+        serviceType: "Physiotherapy Career Guidance, Mock Examinations & Documentation Support",
+        provider: { "@id": `${SITE_URL}/#organization` },
+        areaServed: [
+          { "@type": "Country", name: "India" },
+          { "@type": "Country", name: "United Arab Emirates" },
+          { "@type": "Country", name: "United Kingdom" },
+          { "@type": "Country", name: "Canada" },
+          { "@type": "Country", name: "United States" },
+          { "@type": "Country", name: "Australia" },
+          { "@type": "Country", name: "Ireland" },
+        ],
+        url: canonicalUrl("/free-student-registration/"),
+      },
       ...buildBookSchemas(),
-      buildFaqSchema(FAQS),
+      buildFaqSchema([...FAQS, ...REGISTRATION_UNIVERSE_FAQS]),
     ],
   };
 }

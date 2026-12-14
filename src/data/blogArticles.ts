@@ -469,6 +469,100 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
   },
+  {
+    slug: "subject-wise-physiotherapy-exam-preparation-clinical-reasoning",
+    title: "Subject-Wise Physiotherapy Exam Preparation & Clinical Reasoning Guide",
+    seoTitle: "Subject-Wise Physiotherapy Exam Preparation & Clinical Reasoning",
+    description:
+      "How Indian BPT and MPT graduates can structure subject-wise mock tests across Musculoskeletal, Neurological, Cardiopulmonary, Paediatrics, and Clinical Reasoning for NPTE, CPTE, DHA, and APC.",
+    category: "Exam Strategy",
+    readingTime: "7 min read",
+    publishedAt: LAST_REGULATORY_REVIEW_ISO,
+    updatedAt: LAST_REGULATORY_REVIEW_ISO,
+    relatedPathwayId: "cpte",
+    relatedPathwaySlug: "/mock-tests/",
+    relatedPathwayLabel: "Practice Subject-Wise Mock Tests",
+    quickAnswer:
+      "Subject-wise physiotherapy preparation isolates specific domain weaknesses—such as cranial nerve localisation, post-CABG mobilisation precautions, or lumbar radiculopathy staging—before combining them under full-length timed CBT fatigue.",
+    sections: [
+      {
+        heading: "1. Core Systems Tested Across Global Licensing Blueprints",
+        paragraphs: [
+          "Although weighting differs across FSBPT NPTE, CAPR CPTE, APC Written, and UAE Prometric (DHA/DOH/MOHAP), the highest-frequency clinical systems consistently anchor around Musculoskeletal (MSK), Neuromuscular, Cardiopulmonary, Non-System / Differential Screening, and Professional Practice.",
+        ],
+        bullets: [
+          "Musculoskeletal Physiotherapy: Orthopaedic special tests, joint mobilisation grades, tendon loading protocols, and fracture/post-op timelines.",
+          "Neurological Physiotherapy: UMN vs LMN signs, stroke rehabilitation stages, spinal cord dermatomes/myotomes, and vestibular progression.",
+          "Cardiopulmonary Physiotherapy: ECG rhythm red flags, ABG interpretation, ICU weaning criteria, and cardiac rehab intensity ceilings.",
+          "Clinical Reasoning & Safety Screening: Systemic pathology mimic detection, urgent medical referral triggers, and evidence-based outcome selection.",
+        ],
+      },
+      {
+        heading: "2. Building Clinical Reasoning During BPT & Early Practice",
+        paragraphs: [
+          "Final-year BPT students and interns do not need to wait until graduation to train clinical reasoning. Converting daily clinical posting cases into differential-diagnosis questions ('What vitals change makes exercise unsafe today?') builds natural licensing readiness over 12–18 months.",
+        ],
+      },
+    ],
+    officialSources: [
+      { name: "FSBPT NPTE Content Outline", url: "https://www.fsbpt.org" },
+      { name: "CAPR Examination Resources", url: "https://alliancept.org" },
+      { name: "Australian Physiotherapy Council", url: "https://physiocouncil.com.au" },
+    ],
+    faqs: [
+      {
+        question: "Should I start with subject-wise quizzes or full-length mock tests?",
+        answer:
+          "Use subject-wise practice blocks while learning or remediating individual clinical systems, then graduate to full-length 3–5 hour simulated exams to test endurance, time pacing, and cross-system switching.",
+      },
+    ],
+  },
+  {
+    slug: "common-international-physiotherapy-documentation-mistakes",
+    title: "Common International Physiotherapy Documentation Mistakes & How to Avoid Them",
+    seoTitle: "International Physiotherapy Documentation Mistakes & PSV Checklist",
+    description:
+      "Avoid costly verification delays in UK HCPC, Ireland CORU, UAE DataFlow PSV, CAPR Canada, and FSBPT CWT credential evaluation with accurate academic syllabi and clinical hours records.",
+    category: "Documentation & Licensing",
+    readingTime: "6 min read",
+    publishedAt: LAST_REGULATORY_REVIEW_ISO,
+    updatedAt: LAST_REGULATORY_REVIEW_ISO,
+    relatedPathwayId: "hcpc",
+    relatedPathwaySlug: "/resources/",
+    relatedPathwayLabel: "Open Documentation Checklists",
+    quickAnswer:
+      "Most avoidable credential delays occur due to missing university course-hour breakdowns, vague clinical experience letters lacking working hours or supervision specifics, and unaligned BPT internship dates.",
+    sections: [
+      {
+        heading: "1. Incomplete University Syllabi & Clinical Hour Logs",
+        paragraphs: [
+          "Regulators such as UK HCPC, Ireland CORU, and U.S. FCCPT require detailed confirmation of your classroom theory hours alongside supervised clinical placement hours—not merely final percentage marksheets.",
+        ],
+        bullets: [
+          "Request stamped university syllabi broken down semester-by-semester with theory vs clinical hour totals.",
+          "Verify that your 6-month rotating clinical internship dates match transcript and council registration dates cleanly.",
+        ],
+      },
+      {
+        heading: "2. Ambiguous Employment & Good Standing Documents",
+        paragraphs: [
+          "For UAE DataFlow Primary Source Verification (PSV) and scrutiny boards, hospital experience letters must be on official letterhead with exact start/end dates, designation as Physiotherapist, full-time weekly hours, and verifiable HR/director contact details.",
+        ],
+      },
+    ],
+    officialSources: [
+      { name: "HCPC International Registration", url: "https://www.hcpc-uk.org" },
+      { name: "CORU Registration Board", url: "https://www.coru.ie" },
+      { name: "Dubai Health Authority (DHA)", url: "https://www.dha.gov.ae" },
+    ],
+    faqs: [
+      {
+        question: "Does PhysioSphere guarantee regulatory approval once documents are prepared?",
+        answer:
+          "No ethical advisory service can guarantee approval by an independent statutory regulator. PhysioSphere helps you organise complete, accurate, well-structured documentation before submission to minimise avoidable administrative queries.",
+      },
+    ],
+  },
 ];
 
 export function getBlogArticleBySlug(slug: string): BlogArticle | undefined {

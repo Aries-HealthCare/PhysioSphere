@@ -14,12 +14,17 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
+import { trackRegistrationFunnelEvent } from "@/lib/analytics";
 import { PhotoCropperModal } from "@/components/auth/PhotoCropperModal";
 import { CALLING_CODES } from "@/lib/callingCodes";
 import {
   clearLeadRegistrationPrefill,
   peekLeadRegistrationPrefill,
 } from "@/lib/leads";
+import {
+  clearRegistrationUniverseAttribution,
+  peekRegistrationUniverseAttribution,
+} from "@/lib/registrationAttribution";
 
 const COUNTRY_OPTIONS = [
   { code: "UK", label: "United Kingdom (HCPC)" },
@@ -89,6 +94,18 @@ export function StudentRegistrationForm() {
   const [prefillInfo, setPrefillInfo] = useState<{ leadId: string; enquiryRef?: string } | null>(
     null
   );
+  const formStartedTrackedRef = React.useRef(false);
+
+  const handleFormInteractionStart = () => {
+    if (formStartedTrackedRef.current) return;
+    formStartedTrackedRef.current = true;
+    const attr = peekRegistrationUniverseAttribution();
+    trackRegistrationFunnelEvent("registration_form_started", {
+      originatingPage: attr?.originatingPage || "/register/",
+      sphereKey: attr?.careerInterest || undefined,
+      label: attr?.component || "direct_register_page",
+    });
+  };
 
   const phoneCodeOptions = useMemo(() => {
     const seen = new Set<string>();
@@ -163,6 +180,7 @@ export function StudentRegistrationForm() {
     setSubmitting(true);
 
     try {
+      const regAttr = peekRegistrationUniverseAttribution();
       const payload = {
         fullName: fullName.trim(),
         age: Number(age),
@@ -184,12 +202,20 @@ export function StudentRegistrationForm() {
         termsAccepted,
         privacyAccepted,
         marketingConsent,
+        ...(regAttr ? { registrationAttribution: regAttr } : {}),
       };
 
       const res = await apiClient.post<RegisterResponse>("/auth/register", payload, {
         skipAuth: true,
       });
+      trackRegistrationFunnelEvent("registration_completed", {
+        originatingPage: regAttr?.originatingPage || "/register/",
+        sphereKey: regAttr?.careerInterest || undefined,
+        countryContext: destinationDecision === "decided" ? targetCountryCode : "UNDECIDED",
+        label: regAttr?.component || "student_registration",
+      });
       clearLeadRegistrationPrefill();
+      clearRegistrationUniverseAttribution();
       setRegistrationResult(res);
     } catch (err) {
       if (err instanceof ApiClientError) {
@@ -262,6 +288,7 @@ export function StudentRegistrationForm() {
 
       <form
         onSubmit={handleSubmit}
+        onFocus={handleFormInteractionStart}
         className="glass-obsidian mx-auto max-w-4xl rounded-3xl p-6 shadow-2xl sm:p-10"
         noValidate
       >

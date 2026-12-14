@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, Mail } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { apiClient, ApiClientError } from "@/lib/apiClient";
+import { trackRegistrationFunnelEvent } from "@/lib/analytics";
 
 interface VerifyEmailResponse {
   verified: boolean;
@@ -40,6 +41,10 @@ function VerifyEmailClient() {
       );
       setResult(res);
       setStatus("success");
+      trackRegistrationFunnelEvent("student_email_verified", {
+        originatingPage: "/verify-email/",
+        label: "email_verification_success",
+      });
     } catch (err) {
       setStatus("error");
       setErrorMessage(

@@ -2,6 +2,7 @@ import React from "react";
 import { Instagram, Mail, MessageCircle, Phone, Globe2 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { SmartEnquiryForm } from "@/components/SmartEnquiryForm";
+import { CompactRegistrationBanner } from "@/components/universe/CompactRegistrationBanner";
 import { CONTACT, buildWhatsAppUrl } from "@/lib/contact";
 import { buildPageMetadata } from "@/lib/seo";
 import { buildGenericPageGraph } from "@/lib/structuredData";
@@ -131,6 +132,12 @@ export default function ContactPage() {
             />
           </div>
         </div>
+        <CompactRegistrationBanner
+          originatingPage="/contact/"
+          careerInterest="consultation"
+          heading="Prefer to Explore Self-Service First? Register Free Today."
+          subheading="Create your 100% free PhysioSphere Student Account in under two minutes to access career pathways, mock tests, and consultation options."
+        />
       </section>
     </PageShell>
   );
