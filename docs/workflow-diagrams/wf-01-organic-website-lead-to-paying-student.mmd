@@ -1,0 +1,11 @@
+flowchart LR
+    V["Website Visitor<br/>(www.physiosphere.in)"] --> E["Submits Enquiry Form<br/>(Name, Mobile, Qualification, Target Country, Question)"]
+    E --> POST["POST /api/v1/public/leads"]
+    POST --> DEDUP["Duplicate Check & Attribution<br/>Create Lead (Status: New)"]
+    DEDUP --> CRM["Appears in Admin Lead Kanban<br/>(/admin/leads/)"]
+    CRM --> ASSIGN["Assign Counsellor &<br/>Schedule Follow-Up Task"]
+    ASSIGN --> CALL["Counselling Call & Notes"]
+    CALL --> REG["Student Completes Free Registration<br/>& Email Verification"]
+    REG --> LINK["Lead Linked to PS-YYYY-XXXXXX<br/>& Marked Converted"]
+    LINK --> BUY["Student Purchases Consultation / Package"]
+    BUY --> ENT["Verified Payment -> Order -> Invoice -> Entitlements Activated"]

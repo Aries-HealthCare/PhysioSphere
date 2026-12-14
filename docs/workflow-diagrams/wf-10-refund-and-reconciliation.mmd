@@ -1,0 +1,8 @@
+flowchart LR
+    REQ["Refund Request / Admin Initiation (/admin/refunds/)"] --> REV{"Verify Eligibility &<br/>Consumed Services"}
+    REV -- Rejected --> REJ["Record Rejection + Notify Student"]
+    REV -- Approved --> CALC["Calculate Refund Amount (Account for Proportional Package Discounts)"]
+    CALC --> GW["Execute Refund via Razorpay / Record External Ref"]
+    GW --> DB["Create Refund Record + Update Order/Payment Status"]
+    DB --> ENTL["Revoke or Prorate Linked Entitlements (+ Restore Promo iff restoreOnRefund=true)"]
+    ENTL --> RECON["Update Reconciliation Ledger & Financial Reports + Notify Student"]

@@ -1,0 +1,17 @@
+flowchart LR
+    U["Authenticated Admin/Staff User"] --> MFA{"Privileged Role<br/>Requires MFA?"}
+    MFA -- Yes & Enrolled --> TOTP["Verify 6-digit TOTP or Recovery Code"]
+    MFA -- Enrollment Required --> SETUP["Force MFA Enrollment"]
+    TOTP --> TOK["Issue JWT Access (15m) + HttpOnly Refresh Cookie (7d)"]
+    TOK --> WS["GET /api/v1/admin/me/workspace"]
+    WS --> DET{"detectWorkspaceType()<br/>Role Keys + Backend Permissions"}
+    DET --> SA["Super Admin (20-Item Section 7 Shell)"]
+    DET --> PR["Professor (Assigned Students, Classes, Results)"]
+    DET --> MN["Mentor (Mentees, Journeys, Study Plans, Consultations)"]
+    DET --> CO["Counsellor (Leads Pipeline, Country Guidance, Admissions)"]
+    DET --> FI["Finance Manager (Orders, Payments, Invoices, Refunds, Revenue)"]
+    DET --> EX["Exam Manager (Mock Tests, QBank, XML Import, Exam Configs)"]
+    DET --> DO["Documentation Exec (Document Vault, HCPC SOP, CORU)"]
+    DET --> SU["Support Desk (Support Tickets, Student Lookup, Comms)"]
+    DET --> CU["Custom Role (Dynamic Permission-Filtered Groups)"]
+    SA & PR & MN & CO & FI & EX & DO & SU & CU --> API["Backend Route Enforcement<br/>requirePermission() + Country Scope + Assigned-Student Filter"]

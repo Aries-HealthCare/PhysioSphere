@@ -1,0 +1,10 @@
+flowchart LR
+    E["Student Holds Active Consultation/Mentorship Entitlement"] --> SLOTS["View Available Mentors & Calendar Slots"]
+    SLOTS --> PICK["Select Date, Time & Topic -> POST /api/v1/appointments"]
+    PICK --> CONF{"Slot Available &<br/>Credits >= 1?"}
+    CONF -- Conflict --> REJ["HTTP 409 Conflict — Prevent Double Booking"]
+    CONF -- Valid --> MEET["Google Calendar Event + Meet Link (if OAuth connected) or Honest 'Not Configured'"]
+    MEET --> NOTIF["Email + In-App + WhatsApp Notification Dispatch"]
+    NOTIF --> ACT{"Session Outcome"}
+    ACT -- Cancelled/Rescheduled --> REL["Release / Re-assign Slot (No Extra Credit Lost)"]
+    ACT -- Completed / No-Show --> CON["Consume 1 Credit per Consumption Policy + Save Notes"]
